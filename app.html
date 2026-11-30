@@ -170,6 +170,8 @@ load();
    ============================================================ */
 const $ = id => document.getElementById(id);
 function color(s){ return `var(--${s})`; }
+function plusLeft(sj){ return BLOCKS.filter(x=>x.day==="bank"&&x.subj===sj).flatMap(x=>x.items).filter(it=>!store.res[it.id]).length; }
+let TMPB=[];
 function blocksOf(day){ return BLOCKS.filter(b=>b.day===day).sort((a,b)=>(a.slot??99)-(b.slot??99)); }
 function toMin(t){ const [h,m]=t.split(":").map(Number); return h*60+m; }
 function fmtClock(min){ const h=Math.floor(min/60), m=min%60; return `${h}:${String(m).padStart(2,"0")}`; }
@@ -201,7 +203,7 @@ function renderHome(){
     const label = st.done ? scoreLabel(st) : (i===fo ? "▶ つぎ" : "");
     return `<div class="blk ${st.done?"done":""}" style="--c:${color(b.subj)}">
       <div class="tm"><b>${fmtClock(start)}〜</b>${b.min}分</div>
-      <div class="tt">${b.title}<small>${SUBJ[b.subj]}${b.items?`・${b.items.length}問`:""}${b.type==="weak"?`・まだ✕ ${remaining(it=>it._subj===b.subj).length}問${recheckItems(it=>it._subj===b.subj).length?`＋もう一度 ${recheckItems(it=>it._subj===b.subj).length}問`:""}`:""}${b.type==="explain"?"　👪 おうちの人が聞く":""}${b.type==="task"&&b.subs&&b.subs.length?"　"+b.subs.map(id=>SUBST[store.sub[id]||0]).join("・"):""}${b.type==="weak-all"?`・まだ✕ ${remaining().length}問${recheckItems().length?`＋もう一度 ${recheckItems().length}問`:""}`:""}</small></div>
+      <div class="tt">${b.title}<small>${SUBJ[b.subj]}${b.items?`・${b.items.length}問`:""}${b.type==="weak"?`・まだ✕ ${remaining(it=>it._subj===b.subj).length}問${recheckItems(it=>it._subj===b.subj).length?`＋もう一度 ${recheckItems(it=>it._subj===b.subj).length}問`:""}`:""}${b.type==="explain"?"　👪 おうちの人が聞く":""}${b.type==="task"&&b.subs&&b.subs.length?"　"+b.subs.map(id=>SUBST[store.sub[id]||0]).join("・"):""}${b.type==="weak-plus"?`・まだ✕ ${remaining(it=>it._subj===b.subj).length}問＋もう一度 ${recheckItems(it=>it._subj===b.subj).length}問＋弱点プラス ${plusLeft(b.subj)}問`:""}${b.type==="weak-all"?`・まだ✕ ${remaining().length}問${recheckItems().length?`＋もう一度 ${recheckItems().length}問`:""}`:""}</small></div>
       <div class="st">${label}</div>
       <button class="btn sm ${st.done?"":"primary"}" onclick="startBlock('${b.id}')">${st.done?"もう一度":"はじめる"}</button>
     </div>`;
@@ -209,13 +211,13 @@ function renderHome(){
     const next=DAYS[store.day].slots[si+1];
     if(next){ const gap=toMin(next[0])-toMin(sl[1]); if(gap>0) html += `<div class="gap">${gap>=180?(toMin(next[0])>=toMin("22:00")?"🍚 夕食・風呂・塾":"⏸ 休み"):gap>=60?(toMin(next[0])<=toMin("14:00")?"🍙 昼食・休けい":"🍚 夕食・風呂・休けい"):"☕ 休けい"}（${gap}分）${gap<60?"：立つ・水を飲む・顔を洗う。スマホは見ない。":""}</div>`; }
   });
-  const opt = bs.filter(b=>b.slot==null);
+  const opt = bs.filter(b=>b.slot==null&&!b.anyday).concat(BLOCKS.filter(b=>b.anyday && (b.day===store.day || (DAYS[b.day]&&!(store.blocks[b.id]||{}).done))));
   if(opt.length){
     html += `<div class="slothead" style="color:var(--sub)">＋ 時間があれば（予定外・やらなくてもOK）</div>`;
     html += opt.map(b=>{ const st=store.blocks[b.id]||{};
       return `<div class="blk ${st.done?"done":""}" style="--c:${color(b.subj)}">
       <div class="tm"><b>任意</b>${b.min}分</div>
-      <div class="tt">${b.title}<small>${SUBJ[b.subj]}${b.items?`・${b.items.length}問`:""}</small></div>
+      <div class="tt">${b.title}<small>${SUBJ[b.subj]}${b.items?`・${b.items.length}問`:""}${b.anyday?"・返ってきた日にやる":""}</small></div>
       <div class="st">${scoreLabel(st)}</div>
       <button class="btn sm" onclick="startBlock('${b.id}')">${st.done?"もう一度":"はじめる"}</button></div>`; }).join("");
   }
@@ -242,9 +244,9 @@ function renderWeak(){
     <div class="lead">まちがえた問題と、時間内に解けなかった問題が集まります。<b>今 ${rem.length}問</b>（うち時間切れ ${un}問）。<br>
     まちがえた問題は、数字や聞き方を変えた<b>類似問題</b>で出ます。正解すると消えます。</div></div>`;
   SJ.forEach(sj=>{
-    const n=rem.filter(it=>it._subj===sj).length; const b=BLOCKS.find(x=>x.id==="w-"+sj); if(!b) return;
+    const n0=rem.filter(it=>it._subj===sj).length, rc=recheckItems(it=>it._subj===sj).length, pl=plusLeft(sj), n=n0+rc+pl; const b=BLOCKS.find(x=>x.id==="w-"+sj); if(!b) return;
     html+=`<div class="blk" style="--c:${color(sj)}"><div class="tm"><b>${n}問</b>目安${Math.ceil(n*1.2)}分</div>
-      <div class="tt">${b.title}<small>まだ✕・時間切れの問題</small></div><div class="st"></div>
+      <div class="tt">${b.title}<small>まだ✕ ${n0}問・もう一度 ${rc}問・弱点プラス ${pl}問</small></div><div class="st"></div>
       <button class="btn sm ${n?"primary":""}" ${n?"":"disabled"} onclick="startBlock('w-${sj}')">はじめる</button></div>`;
   });
   html+=importHtml();
@@ -293,11 +295,11 @@ function pickDay(d){ store.day=d; save(); renderHome(); }
    ============================================================ */
 let run=null, clockTimer=null;
 function startBlock(id){
-  let b = BLOCKS.concat(revBlocks()).find(x=>x.id===id);
+  let b = BLOCKS.concat(revBlocks(),TMPB).find(x=>x.id===id);
   run = { b, t0:Date.now(), idx:0, queue:[], round:1, ok:0, n:0, phase:"intro" };
-  if(b.type==="mix"||b.type==="weak"||b.type==="weak-all") run.items = mixItems(b);
+  if(b.type==="mix"||b.type==="weak"||b.type==="weak-all"||b.type==="weak-plus") run.items = mixItems(b);
   else run.items = (b.items||[]).slice();
-  if(b.type==="weak" && !b.min){ run.b = Object.assign({}, b, { min: Math.max(5, Math.ceil(run.items.length*1.2)) }); }
+  if((b.type==="weak"||b.type==="weak-plus") && !b.min){ run.b = Object.assign({}, b, { min: Math.max(5, Math.ceil(run.items.length*1.2)) }); }
   run.per = Math.max(15, Math.round(run.b.min*60/Math.max(1,run.items.length))); run.times=[]; run.qt0=null;
   $("home").classList.add("hidden"); $("run").classList.remove("hidden");
   document.documentElement.style.setProperty("--c", color(b.subj));
@@ -354,9 +356,9 @@ function showIntro(){
   if(b.points) h += `<ul class="points">${b.points.map(p=>`<li>${p}</li>`).join("")}</ul>`;
   if(run.items.length && b.type!=="explain"){ const sec=Math.round(b.min*60/run.items.length);
     h += `<div class="hintbox">⏱ ${run.items.length}問を${b.min}分で。目安は<b>1問 ${sec>=60?Math.floor(sec/60)+"分"+(sec%60?sec%60+"秒":""):sec+"秒"}</b>。迷ったら書いて答え合わせ、止まらない。</div>`; }
-  if((b.type==="mix"||b.type==="weak"||b.type==="weak-all") && !run.items.length) h += `<div class="lead" style="margin-top:8px">まちがえた問題はありません！ このブロックは終わりにしてOK。</div>`;
+  if((b.type==="mix"||b.type==="weak"||b.type==="weak-all"||b.type==="weak-plus") && !run.items.length) h += `<div class="lead" style="margin-top:8px">まちがえた問題はありません！ このブロックは終わりにしてOK。</div>`;
   h += `</div><div class="tools"><button class="btn" id="voiceBtn" onclick="toggleGuide()">🔊 もう一度聞く</button><div class="sp"></div>`;
-  h += ((b.type==="mix"||b.type==="weak"||b.type==="weak-all") && !run.items.length)
+  h += ((b.type==="mix"||b.type==="weak"||b.type==="weak-all"||b.type==="weak-plus") && !run.items.length)
     ? `<button class="btn primary" onclick="finishBlock(null)">終わる</button>`
     : `<button class="btn primary" onclick="nextItem()">${b.points?"ポイントを読んだ → 問題へ":"はじめる"}</button>`;
   $("stage").innerHTML = h + `</div>`;
@@ -440,7 +442,19 @@ function workEnd(){
   store.work=store.work||{}; store.work[run.b.id]=w.log.filter(Boolean); save();
   const done=w.log.filter(x=>x&&!x.part).length, all=run.b.work.length;
   run.xsum = `ワーク ${done}/${all} 終了。`+w.log.filter(Boolean).map(x=>`${x.label} ${fmt(x.sec)}（目安${x.plan}分）${x.sec>x.plan*60?"⚠":""}`).join("／");
+  const left=Math.floor((run.b.min*60-(Date.now()-run.t0)/1000)/60), sj=run.b.subj, day=run.b.day;
   finishBlock(null);
+  if(left>=3 && SUBJ[sj] && sj!=="mix"){
+    const box=document.createElement("div"); box.className="tools";
+    box.innerHTML=`<div class="sp"></div><button class="btn primary" onclick="startWeakNow('${sj}',${left},'${day}')">のこり${left}分 → ${SUBJ[sj]}の弱点をやる</button>`;
+    $("stage").appendChild(box);
+  }
+}
+function startWeakNow(sj,min,day){
+  const id="x-"+sj+"-"+Date.now();
+  TMPB.push({ id, day, slot:null, subj:sj, type:"weak-plus", min, title:`${SUBJ[sj]} 弱点（のこり時間）`, lead:"まだ✕ → もう一度 → 弱点プラス（新しい問題）の順に出ます。まちがえたら類似問題。" });
+  store.extra=store.extra||[]; store.extra.push({ id, subj:sj, min, day, ts:Date.now() }); save();
+  startBlock(id);
 }
 function workTick(sec, lim){
   $("rClock").textContent = `のこり ${fmt(lim-sec)}`; $("rClock").classList.toggle("over", sec>lim);
@@ -464,7 +478,7 @@ function nextItem(){
   }
   const list = run.items;
   if(run.idx < list.length && el >= lim && run.b.type!=="explain"){
-    if(run.b.type!=="weak" && run.b.type!=="mix" && run.b.type!=="weak-all"){
+    if(run.b.type!=="weak" && run.b.type!=="mix" && run.b.type!=="weak-all" && run.b.type!=="weak-plus"){
       list.slice(run.idx).forEach(it=>{ if(!store.res[it.id]||store.res[it.id].untried) store.res[it.id]={ ok:false, untried:true, day:run.b.day, subj:run.b.subj, ts:Date.now() }; });
       run.untried=list.length-run.idx; save();
     }
@@ -647,6 +661,10 @@ function recheckItems(filter){ const t0=todayStart(), low=lowBlocks();
 function mixItems(b){
   /* その日にまちがえて、まだ直っていない問題だけ（月曜は月曜分、火曜は火曜分） */
   if(b.type==="weak") return remaining(it=>it._subj===b.subj).map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems(it=>it._subj===b.subj));
+  if(b.type==="weak-plus"){ const f=it=>it._subj===b.subj;
+    const w=remaining(f).map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems(f));
+    const plus=BLOCKS.filter(x=>x.day==="bank"&&x.subj===b.subj).flatMap(x=>x.items.map(it=>Object.assign({},it,{_subj:x.subj,_day:"bank"}))).filter(it=>!store.res[it.id]);
+    return w.concat(plus); }
   if(b.type==="weak-all") return remaining().map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems());
   return remaining(it=>(store.res[it.id].day||it._day)===b.day);
 }
@@ -660,7 +678,7 @@ function finishBlock(score){
   const hist=((prevB&&prevB.hist)||[]).concat(prevB&&prevB.done?[{score:prevB.score, sec:prevB.sec, ts:prevB.ts}]:[]).slice(-9);
   store.blocks[b.id] = { done:true, score: score!=null ? score+"%" : null, sec, ts:Date.now(), hist }; save();
   clearInterval(clockTimer); hidePad(); speechSynthesis?.cancel?.(); run.qt0=null; $("qPaceBar").style.width="0%"; $("rPace").textContent="";
-  const left = (b.type==="mix"||b.type==="weak") ? remaining(it=>run.items.some(x=>x.id===it.id)).length
+  const left = (b.type==="mix"||b.type==="weak"||b.type==="weak-plus") ? remaining(it=>run.items.some(x=>x.id===it.id)).length
              : (b.items||[]).filter(it=>store.res[it.id]&&!store.res[it.id].ok).length;
   let msg = score==null ? "おつかれさま！" : (score>=80 ? "よくできました！" : score>=50 ? "もう少し！" : "ここからが本番。");
   if(run.timeUp) msg += "<br>時間になったので、ここで終わりにしました。"+(run.untried?`（解けなかった ${run.untried}問は「弱点」タブへ）`:"");
@@ -856,8 +874,8 @@ function record(ok){
   /* 2回目で〇でも、1回目の✕は総復習に残す（同じ日に3回目を出すため）。総復習で〇になったら消える */
   const prev=store.res[it.id];
   /* 1回目✕ → ok:false。2回目・まとめ・水曜で〇 → ok:true（fixed） */
-  const day = (run.b.type==="weak"||run.b.type==="weak-all") ? (prev?.day||"weak") : run.b.day;
-  if(run.round===1 && run.b.type!=="mix" && run.b.type!=="weak" && run.b.type!=="weak-all")
+  const day = (run.b.type==="weak"||run.b.type==="weak-all"||run.b.type==="weak-plus") ? (prev?.day||(it._day==="bank"?"bank":"weak")) : run.b.day;
+  if(run.round===1 && ((run.b.type!=="mix" && run.b.type!=="weak" && run.b.type!=="weak-all" && run.b.type!=="weak-plus") || (run.b.type==="weak-plus" && !prev)))
     store.res[it.id]={ ok, ts:Date.now(), tries:(prev?.tries||0)+1, day, subj:run.b.subj, wrong1: !ok, sec:qs, per:run.per };
   else
     store.res[it.id]=Object.assign({}, prev||{day,subj:run.b.subj}, { ok: ok || false, fixed: ok, untried:false, ts:Date.now(), tries:(prev?.tries||0)+1, vi: it._vk!=null ? it._vk+1 : (prev?.vi||0) });
@@ -906,6 +924,7 @@ function analysisText(){
       const hs=(s?.hist||[]).map(h=>h.score).filter(Boolean);
       t+=`・${b.title}：${s?.done?`${s.score||"済"}／${Math.round((s.sec||0)/60)}分（目安${b.min}分）${hs.length?`／これまで ${hs.join("→")}→${s.score||"済"}（${hs.length+1}回目）`:""}`:"未実施"}\n`;
       const wl=(store.work||{})[b.id]; if(wl&&wl.length) wl.forEach(x=>{ t+=`　- ${x.label}：${Math.floor(x.sec/60)}分${String(x.sec%60).padStart(2,"0")}秒（目安${x.plan}分）${x.sec>x.plan*60?" ⚠オーバー":""}${x.part?"（途中）":""}\n`; }); }); });
+  if((store.extra||[]).length){ t+=`\n■のこり時間でやった弱点\n`; store.extra.forEach(x=>{ const s=store.blocks[x.id]; const dt=new Date(x.ts); t+=`・${dt.getMonth()+1}/${dt.getDate()} ${dt.getHours()}:${String(dt.getMinutes()).padStart(2,"0")} ${SUBJ[x.subj]}（のこり${x.min}分）：${s&&s.done?`${s.score||"済"}／${Math.round((s.sec||0)/60)}分`:"途中"}\n`; }); }
   t+=`\n■教科別（1回目の正答率・1問の平均時間）\n`;
   const plan=[];
   SJ.forEach(sj=>{
