@@ -1108,14 +1108,23 @@ async function sayEN(text, slow){
 }
 
 /* ---------- 録音（WAV）＋ 聞き取り ---------- */
+/* マイクはページを開いている間ずっと1回だけ取得して使い回す（ファイルで開くと Chrome が許可を覚えないため） */
+let MIC=null;
+async function getMic(){
+  if(MIC && MIC.stream.getAudioTracks().some(t=>t.readyState==="live")) return MIC;
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  const ac=new (window.AudioContext||window.webkitAudioContext)();
+  const src=ac.createMediaStreamSource(stream), pr=ac.createScriptProcessor(4096,1,1);
+  MIC={ stream, ac, src, pr, sink:null }; pr.onaudioprocess=e=>{ if(MIC.sink) MIC.sink.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+  src.connect(pr); pr.connect(ac.destination); return MIC;
+}
+function useSR(){ return store.ondSR!==false && !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
 async function recStart(){
   const st={ chunks:[], text:"", interim:"" };
-  st.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
-  st.ac=new (window.AudioContext||window.webkitAudioContext)(); st.src=st.ac.createMediaStreamSource(st.stream);
-  st.pr=st.ac.createScriptProcessor(4096,1,1); st.pr.onaudioprocess=e=>st.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
-  st.src.connect(st.pr); st.pr.connect(st.ac.destination);
+  const M=await getMic(); if(M.ac.state==="suspended") await M.ac.resume();
+  st.ac=M.ac; M.sink=st.chunks;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(SR){ try{ const r=new SR(); r.lang="en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
+  if(SR && useSR()){ try{ const r=new SR(); r.lang="en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
     r.onresult=e=>{ let f="", it=""; for(let i=0;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) f+=t+" "; else it+=t; } st.text=f; st.interim=it; const h=$("ondHeard"); if(h) h.textContent=(f+it).trim(); };
     r.onerror=e=>{ st.srErr=e.error; }; r.start(); st.sr=r; }catch(e){ st.srErr=String(e); } } else st.srErr="unsupported";
   st.t0=Date.now(); return st;
@@ -1123,8 +1132,8 @@ async function recStart(){
 async function recStop(st){
   try{ st.sr&&st.sr.stop(); }catch(e){}
   await new Promise(ok=>setTimeout(ok, st.sr?700:50));
-  try{ st.pr.disconnect(); st.src.disconnect(); }catch(e){} st.stream.getTracks().forEach(t=>t.stop());
-  const rate=st.ac.sampleRate; try{ st.ac.close(); }catch(e){}
+  if(MIC) MIC.sink=null;
+  const rate=st.ac.sampleRate;
   const len=st.chunks.reduce((s,c)=>s+c.length,0), all=new Float32Array(len); let o=0; st.chunks.forEach(c=>{ all.set(c,o); o+=c.length; });
   const to=16000, ratio=rate/to, n=Math.floor(len/ratio), pcm=new Int16Array(n);
   for(let i=0;i<n;i++){ const s=Math.max(-1,Math.min(1,all[Math.floor(i*ratio)]||0)); pcm[i]=s<0?s*0x8000:s*0x7fff; }
@@ -1156,7 +1165,8 @@ function renderOndoku(){
   const rl=ondRetryList(), bw=ondBadWords().slice(0,12);
   let h=`<div class="card"><div style="font-size:18px;font-weight:800">🗣 音読（耳から覚える）</div>
     <div class="lead">① お手本を聞く → ② 🎤 で読む → ③ 赤い単語を聞き直して、もう一度。合格したら次の文へ。<br>お手本の声：<b>${voiceLabel()}</b>
-    <br><button class="btn sm" onclick="sayEN('Hello. Let\\'s read English aloud together.')">🔊 声のテスト</button> <button class="btn sm" onclick="micTest()">🎤 マイクのテスト</button> <span id="micMsg" style="font-size:13px"></span></div></div>`;
+    <br><button class="btn sm" onclick="sayEN('Hello. Let\\'s read English aloud together.')">🔊 声のテスト</button> <button class="btn sm" onclick="micTest()">🎤 マイクのテスト</button> <span id="micMsg" style="font-size:13px"></span>
+    <br><label style="font-size:13px"><input type="checkbox" ${store.ondSR!==false?"checked":""} onchange="store.ondSR=this.checked;save()"> 端末の聞き取りも使う（読むたびにマイクの許可が出るときは外す → 判定は Gemini だけ）</label></div></div>`;
   if(bw.length) h+=`<div class="card"><div style="font-weight:800">つまずいた単語</div><div class="lead">${bw.map(([w,c])=>`<button class="btn sm" onclick="sayEN('${w.replace(/'/g,"\\'")}',true)">🔊 ${esc(w)}${c>1?`×${c}`:""}</button>`).join(" ")}</div></div>`;
   if(rl.length) h+=`<div class="blk" style="--c:${color("eigo")}"><div class="tm"><b>${rl.length}文</b>もう一度</div><div class="tt">🔁 合格していない文<small>前にうまく読めなかった文だけ</small></div><div class="st"></div><button class="btn sm primary" onclick="ondStart('retry',0)">はじめる</button></div>`;
   ["文","文章"].forEach(k=>{ h+=`<div class="slothead">${k==="文"?"文法・単語・発音の文（1セット10文）":"短い文章（6文・最後に通し読み）"}</div>`;
@@ -1166,7 +1176,7 @@ function renderOndoku(){
   $("blockList").innerHTML=h; $("dayBar").style.width=Math.round(ONDOKU.reduce((s,x)=>s+ondPassCount(x),0)/ONDOKU.reduce((s,x)=>s+x.s.length,0)*100)+"%";
   $("modeNote").innerHTML="お手本はゆっくり（🐢）でも聞けます。単語をタップするとその単語だけ聞けます。判定には Gemini キーを使います（キーがないと単語の聞き取りだけで判定）。";
 }
-async function micTest(){ const m=$("micMsg"); m.textContent="…"; try{ const s=await navigator.mediaDevices.getUserMedia({audio:true}); s.getTracks().forEach(t=>t.stop());
+async function micTest(){ const m=$("micMsg"); m.textContent="…"; try{ await getMic();
   m.textContent="✅ マイクOK"+((window.SpeechRecognition||window.webkitSpeechRecognition)?"・聞き取りOK":"・聞き取りは Gemini で"); }catch(e){ m.textContent="⚠ マイクが使えません（"+(e.name||e)+"）。Chrome の設定でマイクを許可してください。"; } }
 function ondNext(){ const rl=ondRetryList(); if(rl.length>=3) return ondStart("retry",0);
   const set=ONDOKU.find(s=>ondPassCount(s)<s.s.length)||ONDOKU[0]; ondStart(set.id, Math.max(0,set.s.findIndex((_,i)=>!(ondRes(set.id,i)||{}).pass))); }
