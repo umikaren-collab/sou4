@@ -1158,6 +1158,9 @@ const BLOCKS = [
 { id:"k01-2", day:"d1201", slot:2, subj:"eigo", type:"weak-plus", min:50, title:"英語 弱点（まだ✕・もう一度＋弱点プラス）", lead:"単語のつづり・間接疑問の語順・英訳。まちがえた単語はノートに3回書く。", xwork:[["✕の問題に印。どこで間ちがえたか書く", 5], ["答えを見ないで解き直す（ノートに式・理由まで）", 25], ["解けなかった問題は解説を読んで、ノートにまとめる", 15], ["もう一度、何も見ないで解く", 5]] },
 { id:"d-d1201", day:"d1201", slot:3, subj:"mix", type:"task", min:50, title:"✏️ いつものドリル（5教科10問）", subs:[], lead:"いつもの10問ドリル（5教科）を開いてやります。終わったら「終わる」。" },
 { id:"k-su", day:"d1202", slot:0, subj:"sugaku", type:"work", min:50, title:"📝 数学テストのやり直し", lead:"47点（知技33・思判表11）。✕は 1・2(1)・3・4(1)・6(1)(3)・7(1)(2)③④・7(3)①②④・8(2)(3)・9・10(3)・11・12。式・理由まで書いて解き直す。終わったら✕の問題を📸取り込みしておくと、次から類似問題で出せます。", work:[["✕の問題に印。どこで間ちがえたか書く",5],["答えを見ないで解き直す（ノートに式・理由まで）",25],["解けなかった問題は解説を読んで、ノートにまとめる",15],["もう一度、何も見ないで解く",5]] },
+{ id:"od-d1202", day:"d1202", slot:null, subj:"eigo", type:"ondoku", min:10, title:"🗣 音読10分（お手本を聞いて読む）" },
+{ id:"od-d1203", day:"d1203", slot:null, subj:"eigo", type:"ondoku", min:10, title:"🗣 音読10分（お手本を聞いて読む）" },
+{ id:"od-d1204", day:"d1204", slot:null, subj:"eigo", type:"ondoku", min:10, title:"🗣 音読10分（お手本を聞いて読む）" },
 { id:"k-ko", day:"d1203", slot:null, anyday:true, subj:"kokugo", type:"work", min:50, title:"📝 国語テストのやり直し（返ってきたら）", lead:"返ってきたテストを使います。終わったら✕の問題を📸取り込みしておくと、次から類似問題で出せます。", work:[["✕の問題に印。どこで間ちがえたか書く",5],["答えを見ないで解き直す（ノートに理由・根拠まで）",25],["解けなかった問題は解説を読んで、ノートにまとめる",15],["もう一度、何も見ないで解く",5]] },
 /* 12/2（水）塾 */
 { id:"k02-0", day:"d1202", slot:null, subj:"rika", type:"weak-plus", min:50, title:"理科 弱点（まだ✕・もう一度＋弱点プラス）", lead:"天体の計算（南中高度・年周運動・透明半球）を中心に。まちがえた問題は類似問題で直す。", xwork:[["✕の問題に印。どこで間ちがえたか書く", 5], ["答えを見ないで解き直す（ノートに式・理由まで）", 25], ["解けなかった問題は解説を読んで、ノートにまとめる", 15], ["もう一度、何も見ないで解く", 5]] },
@@ -1403,4 +1406,256 @@ const SUBREV = [];
 const IMPORTS = [];
 /* 「2回目」のコマは、元のコマの問題をそのまま使う（記録は同じ問題に積み上がる） */
 BLOCKS.forEach(b=>{ if(b.ref){ const s=BLOCKS.find(x=>x.id===b.ref); b.items=s.items; b.subj=b.subj||s.subj; if(!b.points&&s.points) b.points=s.points; } });
-const DATAVER = { at:"12/2 0:30", note:"英語・理科の期末テスト類似問題を追加（木21:00 英語、金17:00 理科）" };
+/* ===== 🗣 音読（オリジナルの文。教科書の本文ではない）===== */
+const ONDOKU = [
+{
+"id": "o1",
+"kind": "文",
+"title": "後置修飾（〜している・〜された）",
+"tip": "名詞のうしろに説明がつく文。The boy playing soccer で切らずにひと息で。",
+"s": [
+"The boy playing soccer over there is my brother.",
+"The girl reading a book under the tree is Mika.",
+"Look at the man running in the park.",
+"I know the woman talking with Ms. Brown.",
+"This is a camera made in Japan.",
+"The house built eighty years ago is still beautiful.",
+"English is a language spoken all over the world.",
+"The boy called Ken was very kind to me.",
+"I have a friend living in the next town.",
+"The soup cooked by my sister is delicious."
+]
+},
+{
+"id": "o2",
+"kind": "文",
+"title": "関係代名詞・名詞＋主語＋動詞",
+"tip": "the movie I want to see のように、名詞のあとの説明をひと息で。",
+"s": [
+"This is the movie I want to see.",
+"That is the girl I met at the station.",
+"This is the book I read last night.",
+"I have an uncle who lives in Canada.",
+"She is the teacher who teaches us English.",
+"That is a train that goes to Tokyo.",
+"This is the house which Mr. Brown built.",
+"Is this the desk Tom made?",
+"The bag he is carrying looks heavy.",
+"I have a bike which is newer than yours."
+]
+},
+{
+"id": "o3",
+"kind": "文",
+"title": "間接疑問・不定詞",
+"tip": "疑問詞のあとは「主語＋動詞」の順。語順を声で覚える。",
+"s": [
+"Do you know why Mika was angry?",
+"I don't know where he lives.",
+"Can you tell me where the library is?",
+"I know what Ken likes.",
+"Please tell me how to get to the station.",
+"I don't know what to do next.",
+"Could you tell me what time it is?",
+"Do you know who that man is?",
+"I want you to come to my house.",
+"It is important for us to protect nature."
+]
+},
+{
+"id": "o4",
+"kind": "文",
+"title": "現在完了・会話の表現",
+"tip": "会話は気持ちをこめて。疑問文は最後を上げる。",
+"s": [
+"I have lived in Kagawa for fifteen years.",
+"Have you ever been to Kyoto?",
+"I have just finished my homework.",
+"She has been busy since yesterday.",
+"How long have you studied English?",
+"Shall I carry your bag?",
+"Would you like me to help you?",
+"Could you open the window, please?",
+"Would you like something to drink?",
+"Excuse me. Can I help you?"
+]
+},
+{
+"id": "o5",
+"kind": "文",
+"title": "苦手な単語を入れた文",
+"tip": "encourage・protest・independence・sudden など。",
+"s": [
+"Our coach always encourages us to do our best.",
+"Many people protested against the war.",
+"The country gained its independence many years ago.",
+"We must not use nuclear weapons again.",
+"A sudden earthquake hit the town last night.",
+"The president gave a speech about peace.",
+"We should prepare for an emergency.",
+"After a while, the baby stopped crying.",
+"The fire extinguisher is near the door.",
+"These tomatoes are no longer fresh."
+]
+},
+{
+"id": "o6",
+"kind": "文",
+"title": "発音（th・r と l・v と b・語尾の音）",
+"tip": "th は舌を歯ではさむ。r は舌をどこにもつけない。語尾の d・s を落とさない。",
+"s": [
+"I think this is the third one.",
+"Thank you for these beautiful flowers.",
+"The light on the right is red.",
+"Lily really likes her new library.",
+"We visited a very big village.",
+"I have a lot of books and maps.",
+"He played baseball and watched TV.",
+"Look at that cute little cat.",
+"Could you check it out?",
+"What are you going to do this weekend?"
+]
+},
+{
+"id": "p1",
+"kind": "文章",
+"title": "台風（防災）",
+"tip": "1文ずつ合格したら、最後に通して読む。",
+"s": [
+"Every year, about ten typhoons hit Japan.",
+"Last summer, a big typhoon came to my town.",
+"The river near my house became very high.",
+"My family stayed at home until the typhoon left.",
+"We stayed away from the windows.",
+"I learned that we should always prepare for an emergency."
+]
+},
+{
+"id": "p2",
+"kind": "文章",
+"title": "広島と平和",
+"tip": "1文ずつ合格したら、最後に通して読む。",
+"s": [
+"Last year, I visited Hiroshima with my family.",
+"We went to the Peace Memorial Museum.",
+"I saw many pictures taken after the bomb fell.",
+"I was very sad when I saw them.",
+"I think nuclear weapons must never be used again.",
+"We should tell young people about peace."
+]
+},
+{
+"id": "p3",
+"kind": "文章",
+"title": "留学生のエマ",
+"tip": "1文ずつ合格したら、最後に通して読む。",
+"s": [
+"Emma is an exchange student from Australia.",
+"She has lived in Japan for three months.",
+"Last weekend, she went to a summer festival.",
+"She wore a yukata and ate takoyaki.",
+"She said the fireworks were beautiful.",
+"She wants to see them again next year."
+]
+},
+{
+"id": "p4",
+"kind": "文章",
+"title": "海岸のボランティア",
+"tip": "1文ずつ合格したら、最後に通して読む。",
+"s": [
+"I joined a volunteer activity last month.",
+"We cleaned the beach near our school.",
+"There was a lot of plastic trash on the sand.",
+"Some of it came from other countries.",
+"I was surprised to learn that.",
+"I want to help protect the ocean."
+]
+},
+{
+"id": "p5",
+"kind": "文章",
+"title": "香川のうどん",
+"tip": "1文ずつ合格したら、最後に通して読む。",
+"s": [
+"Kagawa is famous for udon.",
+"Many people come to Kagawa to eat it.",
+"My grandfather has made udon for forty years.",
+"He taught me how to make it.",
+"It was difficult, but it was fun.",
+"I want to tell people around the world about Kagawa."
+]
+},
+{
+"id": "p6",
+"kind": "文章",
+"title": "わたしの夢",
+"tip": "1文ずつ合格したら、最後に通して読む。",
+"s": [
+"My dream is to become a nurse.",
+"When I was ten, I was in the hospital for a week.",
+"A nurse there was very kind to me.",
+"She always encouraged me with a smile.",
+"I want to be a nurse like her.",
+"I will study hard to make my dream come true."
+]
+},
+{
+"id": "p7",
+"kind": "文章",
+"title": "ガンディー",
+"tip": "1文ずつ合格したら、最後に通して読む。",
+"s": [
+"Gandhi was a leader who worked for the independence of India.",
+"He did not use violence.",
+"He believed that peace was the most important thing.",
+"Many people followed him and protested peacefully.",
+"His ideas changed the world.",
+"Even today, many people respect him."
+]
+},
+{
+"id": "p8",
+"kind": "文章",
+"title": "スマートフォン（意見文）",
+"tip": "1文ずつ合格したら、最後に通して読む。",
+"s": [
+"Many students have their own smartphones.",
+"They are useful because we can find information quickly.",
+"However, some students use them too much.",
+"They don't sleep enough.",
+"I think we should make rules about using smartphones.",
+"What do you think?"
+]
+},
+{
+"id": "p9",
+"kind": "文章",
+"title": "フードロス",
+"tip": "1文ずつ合格したら、最後に通して読む。",
+"s": [
+"Do you know how much food is thrown away in Japan?",
+"A lot of food is wasted every day.",
+"This is called food loss.",
+"We can do something about it.",
+"For example, we can buy only the food we need.",
+"Let's think about what we can do."
+]
+},
+{
+"id": "p10",
+"kind": "文章",
+"title": "道案内（会話）",
+"tip": "1文ずつ合格したら、最後に通して読む。",
+"s": [
+"Excuse me. Could you tell me how to get to the museum?",
+"Sure. Take the Nishi Line and change trains at Heiwa.",
+"How long does it take?",
+"About twenty minutes.",
+"Shall I take you to the station?",
+"Thank you. That's very kind of you."
+]
+}
+];
+
+const DATAVER = { at:"12/2 1:00", note:"🗣 音読タブを追加（お手本→録音→判定→直す）" };
