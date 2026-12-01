@@ -1142,6 +1142,7 @@ async function recStop(st){
   v.setUint32(24,to,true); v.setUint32(28,to*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
   new Int16Array(buf,44).set(pcm);
   let bin=""; const u8=new Uint8Array(buf); for(let i=0;i<u8.length;i+=0x8000) bin+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));
+  let pk=0; for(let i=0;i<all.length;i+=50){ const x=Math.abs(all[i]); if(x>pk) pk=x; } st.peak=Math.round(pk*100);
   st.wavB64=btoa(bin); st.blob=new Blob([buf],{type:"audio/wav"}); st.sec=(Date.now()-st.t0)/1000;
   return st;
 }
@@ -1166,7 +1167,7 @@ function renderOndoku(){
   let h=`<div class="card"><div style="font-size:18px;font-weight:800">🗣 音読（耳から覚える）</div>
     <div class="lead">① お手本を聞く → ② 🎤 で読む → ③ 赤い単語を聞き直して、もう一度。合格したら次の文へ。<br>お手本の声：<b>${voiceLabel()}</b>
     <br><button class="btn sm" onclick="sayEN('Hello. Let\\'s read English aloud together.')">🔊 声のテスト</button> <button class="btn sm" onclick="micTest()">🎤 マイクのテスト</button> <span id="micMsg" style="font-size:13px"></span>
-    <br><label style="font-size:13px"><input type="checkbox" ${store.ondSR!==false?"checked":""} onchange="store.ondSR=this.checked;save()"> 端末の聞き取りも使う（読むたびにマイクの許可が出るときは外す → 判定は Gemini だけ）</label></div></div>`;
+    <br><label style="font-size:13px"><input type="checkbox" ${store.ondSR!==false?"checked":""} onchange="store.ondSR=this.checked;save()"> 端末の聞き取りも使う（ファイルで開くと、読むたびに Chrome がマイクの許可を聞きます。外すと聞き取りも Gemini がします）</label></div></div>`;
   if(bw.length) h+=`<div class="card"><div style="font-weight:800">つまずいた単語</div><div class="lead">${bw.map(([w,c])=>`<button class="btn sm" onclick="sayEN('${w.replace(/'/g,"\\'")}',true)">🔊 ${esc(w)}${c>1?`×${c}`:""}</button>`).join(" ")}</div></div>`;
   if(rl.length) h+=`<div class="blk" style="--c:${color("eigo")}"><div class="tm"><b>${rl.length}文</b>もう一度</div><div class="tt">🔁 合格していない文<small>前にうまく読めなかった文だけ</small></div><div class="st"></div><button class="btn sm primary" onclick="ondStart('retry',0)">はじめる</button></div>`;
   ["文","文章"].forEach(k=>{ h+=`<div class="slothead">${k==="文"?"文法・単語・発音の文（1セット10文）":"短い文章（6文・最後に通し読み）"}</div>`;
@@ -1209,14 +1210,16 @@ async function ondRecToggle(){
   const btn=$("ondRecBtn");
   if(!ondRec){ ondStopAudio();
     try{ ondRec=await recStart(); }catch(e){ $("ondMsg").innerHTML="⚠ マイクが使えません："+esc(e.name||String(e)); ondRec=null; return; }
-    btn.textContent="■ 読み終わった"; btn.classList.add("warn"); $("ondHeard").textContent="（聞いています…）";
+    btn.textContent="■ 読み終わった"; btn.classList.add("warn"); $("ondHeard").innerHTML=`（聞いています…）<span style="display:inline-block;width:120px;height:8px;background:#eee;border-radius:4px;vertical-align:middle;margin-left:6px"><span id="ondLv" style="display:block;height:8px;width:0;background:var(--ok);border-radius:4px"></span></span>`;
+    ondRec.lv=setInterval(()=>{ const ch=ondRec&&ondRec.chunks; if(!ch||!ch.length) return; const c=ch[ch.length-1]; let s=0; for(let i=0;i<c.length;i+=8) s=Math.max(s,Math.abs(c[i])); const el=$("ondLv"); if(el) el.style.width=Math.min(100,Math.round(s*160))+"%"; },150);
     ondRec.timer=setTimeout(()=>{ if(ondRec) ondRecToggle(); }, 25000);
     return; }
-  clearTimeout(ondRec.timer); btn.disabled=true; btn.textContent="判定中…";
+  clearTimeout(ondRec.timer); clearInterval(ondRec.lv); btn.disabled=true; btn.textContent="判定中…";
   const st=await recStop(ondRec); ondRec=null; await ondJudge(st);
 }
 async function ondJudge(st){
-  const c=ondCur(); let heard=(st.text||st.interim||"").trim(), a=align(c.t, heard), g=null;
+  const c=ondCur();
+  if(st.peak!=null && st.peak<3 && !st.text){ $("ondMsg").innerHTML="⚠ 声がほとんど録音されていません。マイクに近づいて、もう一度。"; } let heard=(st.text||st.interim||"").trim(), a=align(c.t, heard), g=null;
   if(apiKey()){
     try{ g=await callGeminiParts(`あなたは中学生に英語の発音を教える先生です。日本人の中学3年生が次の英文を音読した録音を聞いてください。
 お手本の文: "${c.t}"
@@ -1224,17 +1227,21 @@ async function ondJudge(st){
 2) 中学生が直せる重要な問題点を最大3つ、単語ごとに日本語で短く。例：「th が s になっている」「r が l に聞こえる」「語尾の d が聞こえない」「カタカナ読みで母音が入っている」「強く読む位置がちがう」「単語が抜けている」。細かすぎる指摘はしない。
 3) score：0〜100（ネイティブにはっきり伝わる＝90以上、だいたい伝わる＝75以上）。ok は score が75以上で単語の抜けがないとき true。
 JSONのみ：{"heard":"","score":0,"ok":false,"problems":[{"word":"","issue":""}],"advice":"日本語40字以内のひとこと"}`,
-      [{inline_data:{mime_type:"audio/wav",data:st.wavB64}}], 600, "low"); }
-    catch(e){ console.log("judge",e); $("ondMsg").innerHTML="⚠ Gemini の判定に失敗："+esc(e.message||String(e))+"（単語の聞き取りだけで判定します）"; }
+      [{inline_data:{mime_type:"audio/wav",data:st.wavB64}}], 2048, "minimal"); }
+    catch(e){ console.log("judge",e);
+      try{ g=await callGeminiParts(`英語の音読の録音です。聞こえた英語をそのまま書き起こしてください。お手本: "${c.t}"\nJSONのみ：{"heard":"","score":0,"ok":false,"problems":[],"advice":""}`,
+        [{inline_data:{mime_type:"audio/wav",data:st.wavB64}}], 1024, "minimal");
+        if(g){ g.score=null; g.ok=null; } }
+      catch(e2){ $("ondMsg").innerHTML="⚠ Gemini の判定に失敗："+esc(e2.message||String(e2))+"<br>録音 "+Math.round(st.sec||0)+"秒・音の大きさ "+(st.peak||0)+"%"; } }
   }
   if(!heard && g && g.heard){ heard=g.heard; a=align(c.t, heard); }
   const marks={}; a.T.forEach((w,k)=>{ marks[w]= a.ok[k] ? (marks[w]||"ok") : "ng"; });
   (g&&g.problems||[]).forEach(p=>toks(p.word||"").forEach(w=>{ if(a.T.includes(w)) marks[w]="ng"; }));
-  const rate=Math.round(a.rate*100), pass = heard ? (rate>=90 && (!g || g.ok)) : !!(g&&g.ok);
+  const rate=Math.round(a.rate*100), pass = heard ? (rate>=90 && (!g || g.ok!==false)) : !!(g&&g.ok);
   const bad=Object.keys(marks).filter(w=>marks[w]==="ng");
   const prev=ondRes(c.sid,c.i)||{}; ondSetRes(c.sid,c.i,{ pass: prev.pass||pass, tries:(prev.tries||0)+1, last:pass, rate, score:g?g.score:null, bad: pass?[]:bad, ts:Date.now() });
   store.ondLog=store.ondLog||[]; store.ondLog.push({ sid:c.sid, i:c.i, ts:Date.now(), pass, rate, score:g?g.score:null, bad }); if(store.ondLog.length>400) store.ondLog=store.ondLog.slice(-400); save();
-  let h=`<div class="res ${pass?"ok":"ng"}" style="margin-top:8px"><div class="row" style="font-weight:800">${pass?"⭕ 合格！":"もう一度！"}　単語 ${rate}%${g?`・発音 ${g.score}点`:""}</div>`;
+  let h=`<div class="res ${pass?"ok":"ng"}" style="margin-top:8px"><div class="row" style="font-weight:800">${pass?"⭕ 合格！":"もう一度！"}　単語 ${rate}%${g&&g.score!=null?`・発音 ${g.score}点`:""}</div>`;
   h+=`<div class="row" style="font-size:13px">聞こえた英語：${esc(heard||"（聞き取れませんでした）")}</div>`;
   if(g&&g.problems&&g.problems.length) h+=`<div class="row">${g.problems.map(p=>`<div>🔴 <b>${esc(p.word)}</b>：${esc(p.issue)} <button class="btn sm" onclick="sayEN('${String(p.word).replace(/[^A-Za-z' ]/g,"").replace(/'/g,"\\'")}',true)">🔊</button></div>`).join("")}</div>`;
   else if(bad.length) h+=`<div class="row">🔴 ${bad.map(w=>`<button class="btn sm" onclick="sayEN('${w.replace(/'/g,"\\'")}',true)">🔊 ${esc(w)}</button>`).join(" ")}</div>`;
