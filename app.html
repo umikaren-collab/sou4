@@ -1118,7 +1118,7 @@ async function getMic(){
   MIC={ stream, ac, src, pr, sink:null }; pr.onaudioprocess=e=>{ if(MIC.sink) MIC.sink.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
   src.connect(pr); pr.connect(ac.destination); return MIC;
 }
-function useSR(){ return store.ondSR!==false && !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
+function useSR(){ return store.ondSR===true && !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
 async function recStart(){
   const st={ chunks:[], text:"", interim:"" };
   const M=await getMic(); if(M.ac.state==="suspended") await M.ac.resume();
@@ -1163,11 +1163,12 @@ function wordSpans(text, marks){ /* marks: {lowerword: "ng"|"ok"} */
 
 /* ---------- 画面 ---------- */
 function renderOndoku(){
+  if(!MIC){ getMic().then(()=>{ const m=$("micMsg"); if(m) m.textContent="✅ マイクOK（このまま使えます）"; }).catch(e=>{ const m=$("micMsg"); if(m) m.textContent="⚠ マイクが使えません（"+(e.name||e)+"）"; }); }
   const rl=ondRetryList(), bw=ondBadWords().slice(0,12);
   let h=`<div class="card"><div style="font-size:18px;font-weight:800">🗣 音読（耳から覚える）</div>
     <div class="lead">① お手本を聞く → ② 🎤 で読む → ③ 赤い単語を聞き直して、もう一度。合格したら次の文へ。<br>お手本の声：<b>${voiceLabel()}</b>
     <br><button class="btn sm" onclick="sayEN('Hello. Let\\'s read English aloud together.')">🔊 声のテスト</button> <button class="btn sm" onclick="micTest()">🎤 マイクのテスト</button> <span id="micMsg" style="font-size:13px"></span>
-    <br><label style="font-size:13px"><input type="checkbox" ${store.ondSR!==false?"checked":""} onchange="store.ondSR=this.checked;save()"> 端末の聞き取りも使う（ファイルで開くと、読むたびに Chrome がマイクの許可を聞きます。外すと聞き取りも Gemini がします）</label></div></div>`;
+    <br><label style="font-size:13px"><input type="checkbox" ${store.ondSR===true?"checked":""} onchange="store.ondSR=this.checked;save()"> 端末の聞き取りも使う（ふつうは外したまま。入れると読むたびにマイクの許可が出ます）</label></div></div>`;
   if(bw.length) h+=`<div class="card"><div style="font-weight:800">つまずいた単語</div><div class="lead">${bw.map(([w,c])=>`<button class="btn sm" onclick="sayEN('${w.replace(/'/g,"\\'")}',true)">🔊 ${esc(w)}${c>1?`×${c}`:""}</button>`).join(" ")}</div></div>`;
   if(rl.length) h+=`<div class="blk" style="--c:${color("eigo")}"><div class="tm"><b>${rl.length}文</b>もう一度</div><div class="tt">🔁 合格していない文<small>前にうまく読めなかった文だけ</small></div><div class="st"></div><button class="btn sm primary" onclick="ondStart('retry',0)">はじめる</button></div>`;
   ["文","文章"].forEach(k=>{ h+=`<div class="slothead">${k==="文"?"文法・単語・発音の文（1セット10文）":"短い文章（6文・最後に通し読み）"}</div>`;
