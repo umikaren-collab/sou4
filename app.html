@@ -972,7 +972,7 @@ function analysisText(){
   t+=`\n■弱点の目安時間（✕1問=2分〔類似問題〕、時間がかかった1問・もう一度1問=1分）\n`;
   plan.sort((a,b)=>b[1]-a[1]).forEach(p=>t+=`${p[0]}：${p[1]}分（✕・時間切れ${p[2]}問・スピード${p[3]}問）\n`);
   t+=`合計：${plan.reduce((a,p)=>a+p[1],0)}分\n`;
-  const raw={ created:now.toISOString(), blocks:store.blocks, explain:store.explain, sub:store.sub,
+  const raw={ created:now.toISOString(), blocks:store.blocks, explain:store.explain, sub:store.sub, ond:store.ond, ondLog:(store.ondLog||[]).slice(-200),
     items:done.map(it=>Object.assign({id:it.id, ref:it.ref||"", subj:it._subj, q:stripTags(it.q||"").slice(0,80)}, store.res[it.id])) };
   t+=`\n----- データ（Claude読み取り用） -----\n`+JSON.stringify(raw);
   return t;
@@ -1159,7 +1159,7 @@ async function recStop(st){
 
 /* ---------- 単語の照合 ---------- */
 const NUMW={0:"zero",1:"one",2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",16:"sixteen",17:"seventeen",18:"eighteen",19:"nineteen",20:"twenty",30:"thirty",40:"forty",50:"fifty",60:"sixty",70:"seventy",80:"eighty",90:"ninety",100:"hundred"};
-function toks(s){ return String(s).replace(/[’‘]/g,"'").replace(/[^A-Za-z0-9' ]/g," ").split(/\s+/).filter(Boolean).flatMap(w=>{ w=w.toLowerCase(); if(/^\d+$/.test(w)&&NUMW[+w]) return [NUMW[+w]]; if(/^\d+$/.test(w)){ const n=+w; if(n<100) return [NUMW[Math.floor(n/10)*10],NUMW[n%10]]; } return [w]; }); }
+function toks(s){ return String(s).replace(/[’‘]/g,"'").replace(/[^A-Za-z0-9' ]/g," ").split(/\s+/).filter(Boolean).flatMap(w=>{ w=w.toLowerCase(); if(/^\d+$/.test(w)&&NUMW[+w]) return [NUMW[+w]]; if(/^\d+$/.test(w)){ const n=+w; if(n<100) return [NUMW[Math.floor(n/10)*10],NUMW[n%10]]; } return [w]; }).map(w=>({miss:"ms",mz:"ms",mis:"ms",mrs:"ms",missus:"ms",ok:"okay"}[w]||w)); }
 function align(target, heard){
   const T=toks(target), H=toks(heard), m=T.length, n=H.length, d=Array.from({length:m+1},()=>new Array(n+1).fill(0));
   for(let i=m-1;i>=0;i--) for(let j=n-1;j>=0;j--) d[i][j]= T[i]===H[j] ? d[i+1][j+1]+1 : Math.max(d[i+1][j],d[i][j+1]);
