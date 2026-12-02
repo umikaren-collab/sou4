@@ -226,6 +226,7 @@ function renderHome(){
       <div class="st">${scoreLabel(st)}</div>
       <button class="btn sm" onclick="startBlock('${b.id}')">${st.done?"もう一度":"はじめる"}</button></div>`; }).join("");
   }
+  if(DAYS[store.day]&&DAYS[store.day].note) html=`<div class="card" style="border-left:6px solid var(--accent);line-height:1.7;font-size:14px">${DAYS[store.day].note}</div>`+html;
   $("blockList").innerHTML = html;
   $("dayBar").style.width = Math.round(doneMin/dayTotal(store.day)*100)+"%";
   $("modeNote").innerHTML = (apiKey()
@@ -669,7 +670,7 @@ function mixItems(b){
   if(b.type==="weak") return remaining(it=>it._subj===b.subj).map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems(it=>it._subj===b.subj));
   if(b.type==="weak-plus"){ const f=it=>it._subj===b.subj;
     const w=remaining(f).map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems(f));
-    const plus=BLOCKS.filter(x=>x.day==="bank"&&x.subj===b.subj).flatMap(x=>x.items.map(it=>Object.assign({},it,{_subj:x.subj,_day:"bank"}))).filter(it=>!store.res[it.id]);
+    const plus=BLOCKS.filter(x=>x.day==="bank"&&x.subj===b.subj).reverse().flatMap(x=>x.items.map(it=>Object.assign({},it,{_subj:x.subj,_day:"bank"}))).filter(it=>!store.res[it.id]);
     return w.concat(plus); }
   if(b.type==="weak-all") return remaining().map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems());
   return remaining(it=>(store.res[it.id].day||it._day)===b.day);
