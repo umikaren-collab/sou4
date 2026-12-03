@@ -474,10 +474,11 @@ function workTick(sec, lim){
   if(left<=0 && !w["rang"+w.i]){ w["rang"+w.i]=true; beep(); }
 }
 function taskDone(k){ (run.b.subs||[]).forEach(id=>{ if(k>(store.sub[id]||0)) store.sub[id]=k; }); save();
-  const left=Math.floor((run.b.min*60-(Date.now()-run.t0)/1000)/60), sj=run.b.subj==="mix"?"all":run.b.subj, day=run.b.day;
+  const left=Math.floor((run.b.min*60-(Date.now()-run.t0)/1000)/60), sj=run.b.subj==="mix"?"all":run.b.subj, day=run.b.day, run_after=run.b.after;
   finishBlock(null);
   if(left>=3 && (sj==="all"||SUBJ[sj])){ const box=document.createElement("div"); box.className="tools";
-    box.innerHTML=`<div class="sp"></div><button class="btn primary" onclick="startWeakNow('${sj}',${left},'${day}')">のこり${left}分 → ${sj==="all"?"5教科":SUBJ[sj]}の弱点をやる</button>`; $("stage").appendChild(box); } }
+    const af=run_after? BLOCKS.find(x=>x.id===run_after):null;
+    box.innerHTML=`<div class="sp"></div>${af?`<button class="btn primary" onclick="startBlock('${af.id}')">のこり${left}分 → ${af.title}</button>`:""}<button class="btn ${af?"":"primary"}" onclick="startWeakNow('${sj}',${left},'${day}')">のこり${left}分 → ${sj==="all"?"5教科":SUBJ[sj]}の弱点をやる</button>`; $("stage").appendChild(box); } }
 function curItem(){ return run.round===1 ? run.items[run.idx] : run.queue[run.idx]; }
 function nextItem(){
   try{ speechSynthesis.cancel(); }catch(e){}
@@ -1124,25 +1125,36 @@ async function getMic(){
   src.connect(pr); pr.connect(ac.destination); return MIC;
 }
 /* 端末の聞き取りは1回だけ開始して、音読している間ずっと動かしたままにする（start のたびに許可を聞かれるため） */
-const SRG={ r:null, count:0, cur:null, want:false };
-function srEnsure(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return; SRG.want=true; if(SRG.r) return;
-  const r=new SR(); r.lang="en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1; SRG.r=r; SRG.count=0;
-  r.onresult=e=>{ SRG.count=e.results.length; const st=SRG.cur; if(!st) return; let f="", it="";
-    for(let i=st.base||0;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) f+=t+" "; else it+=t; }
-    st.text=f; st.interim=it; const h=$("ondHeard"); if(h && h.firstChild && h.firstChild.nodeType===3) h.firstChild.textContent=(f+it).trim()+" "; };
-  r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ SRG.want=false; const m=$("ondMsg"); if(m) m.innerHTML="⚠ 聞き取りが許可されていません。聞き取りは Gemini がします。"; } };
-  r.onend=()=>{ SRG.r=null; SRG.count=0; if(SRG.cur) SRG.cur.base=0; if(SRG.want) setTimeout(()=>{ if(SRG.want && !SRG.r) try{ srEnsure(); }catch(e){} }, 150); };
-  try{ r.start(); }catch(e){ SRG.r=null; }
+const SRG={ r:null, count:0, cur:null, want:false, state:"off", err:"", last:0, fails:0, timer:null };
+function srBadge(){ const b=$("srBadge"); if(!b) return;
+  const map={ on:["🎧 聞き取り中","var(--ok)"], start:["🎧 つないでいます…","var(--warn)"], retry:["🎧 つなぎ直しています…","var(--warn)"], off:["🎧 端末の聞き取りは止まっています（読み終わったら Gemini が聞き取ります）","var(--sub)"] };
+  const m=map[SRG.state]||map.off; b.innerHTML=`<span style="color:${m[1]}">${m[0]}</span>${SRG.err?`<span style="color:var(--sub)">（${esc(SRG.err)}）</span>`:""}`; }
+function srEnsure(force){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return; SRG.want=true;
+  if(!SRG.timer) SRG.timer=setInterval(()=>{ if(SRG.want && !SRG.r){ srEnsure(); } }, 1500);   /* 止まっていたら自動でつなぎ直す */
+  if(SRG.r && !force) return;
+  if(SRG.r && force){ try{ SRG.r.onend=null; SRG.r.abort(); }catch(e){} SRG.r=null; }
+  const r=new SR(); r.lang="en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1; SRG.r=r; SRG.count=0; SRG.state="start"; srBadge();
+  r.onstart=()=>{ SRG.state="on"; SRG.err=""; SRG.fails=0; SRG.last=Date.now(); srBadge(); };
+  r.onaudiostart=()=>{ SRG.last=Date.now(); };
+  r.onresult=e=>{ SRG.last=Date.now(); SRG.count=e.results.length; const st=SRG.cur; if(!st) return; let f="", it="";
+    for(let i=Math.min(st.base||0,e.results.length);i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) f+=t+" "; else it+=t; }
+    st.text=f; st.interim=it; st.gotSR=true; const h=$("ondHeardTxt"); if(h) h.textContent=(f+it).trim(); };
+  r.onerror=e=>{ SRG.err=e.error; if(SRG.cur) SRG.cur.srErr=e.error;
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ SRG.fails++; } srBadge(); };
+  r.onend=()=>{ if(SRG.r===r) SRG.r=null; SRG.count=0; if(SRG.cur) SRG.cur.base=0; SRG.state=SRG.want?"retry":"off"; srBadge();
+    if(SRG.want && SRG.fails<3) setTimeout(()=>{ if(SRG.want && !SRG.r) try{ srEnsure(); }catch(e){} }, 250);
+    else if(SRG.fails>=3){ SRG.state="off"; srBadge(); } };
+  try{ r.start(); }catch(e){ SRG.r=null; SRG.err=String(e.name||e); SRG.state="retry"; srBadge(); }
 }
-function srStop(){ SRG.want=false; SRG.cur=null; if(SRG.r){ try{ SRG.r.abort(); }catch(e){} SRG.r=null; } }
+function srStop(){ SRG.want=false; SRG.cur=null; if(SRG.timer){ clearInterval(SRG.timer); SRG.timer=null; } if(SRG.r){ try{ SRG.r.onend=null; SRG.r.abort(); }catch(e){} SRG.r=null; } SRG.state="off"; }
 function useSR(){ return store.ondSR!==false && !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
 async function recStart(){
   const st={ chunks:[], text:"", interim:"" };
   const M=await getMic(); if(M.ac.state==="suspended") await M.ac.resume();
   st.ac=M.ac; M.sink=st.chunks;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(SR && useSR()){ srEnsure(); st.base=SRG.count; SRG.cur=st; st.sr=true; } else st.srErr="unsupported";
+  if(SR && useSR()){ SRG.fails=0; const stale = SRG.r && SRG.state==="on" && Date.now()-SRG.last>20000; srEnsure(stale); st.base=SRG.r&&!stale?SRG.count:0; SRG.cur=st; st.sr=true; } else st.srErr="unsupported";
   st.t0=Date.now(); return st;
 }
 async function recStop(st){
@@ -1216,19 +1228,20 @@ function ondShow(auto, marks, resHtml){
     <div class="osent">${wordSpans(c.t, marks)}</div>
     <div class="tools" style="margin-top:6px"><button class="btn" onclick="sayEN(ondCur().t)">🔊 お手本</button><button class="btn" onclick="sayEN(ondCur().t,true)">🐢 ゆっくり</button><div class="sp"></div>
       <button class="btn primary" id="ondRecBtn" onclick="ondRecToggle()">🎤 読む</button></div>
-    <div id="ondHeard" style="min-height:22px;font-size:14px;color:var(--sub);margin-top:6px"></div><div id="ondMsg" style="font-size:13px;color:var(--sub)"></div>
+    <div id="srBadge" style="font-size:12px;margin-top:4px"></div><div id="ondHeard" style="min-height:22px;font-size:14px;color:var(--sub);margin-top:6px"></div><div id="ondMsg" style="font-size:13px;color:var(--sub)"></div>
     <div id="ondRes">${resHtml||""}</div></div>
     <div class="tools"><button class="btn" onclick="ondEnd()">おわる</button><div class="sp"></div>
       ${OND.i>0?`<button class="btn" onclick="ondMove(-1)">◀ 前</button>`:""}<button class="btn ${r.pass?"ok":""}" onclick="ondMove(1)">${OND.i+1<n?"次へ ▶":(OND.kind==="文章"&&OND.set?"通し読みへ ▶":"おしまい")}</button></div>`;
-  $("stage").innerHTML=h;
+  $("stage").innerHTML=h; if(useSR()){ srBadge(); if(!SRG.r) srEnsure(); }
   if(auto) setTimeout(()=>sayEN(c.t), 300);
 }
 async function ondRecToggle(){
   const btn=$("ondRecBtn");
   if(!ondRec){ ondStopAudio();
     try{ ondRec=await recStart(); }catch(e){ $("ondMsg").innerHTML="⚠ マイクが使えません："+esc(e.name||String(e)); ondRec=null; return; }
-    btn.textContent="■ 読み終わった"; btn.classList.add("warn"); $("ondHeard").innerHTML=`（聞いています…）<span style="display:inline-block;width:120px;height:8px;background:#eee;border-radius:4px;vertical-align:middle;margin-left:6px"><span id="ondLv" style="display:block;height:8px;width:0;background:var(--ok);border-radius:4px"></span></span>`;
-    ondRec.lv=setInterval(()=>{ const ch=ondRec&&ondRec.chunks; if(!ch||!ch.length) return; const c=ch[ch.length-1]; let s=0; for(let i=0;i<c.length;i+=8) s=Math.max(s,Math.abs(c[i])); const el=$("ondLv"); if(el) el.style.width=Math.min(100,Math.round(s*160))+"%"; },150);
+    btn.textContent="■ 読み終わった"; btn.classList.add("warn"); $("ondHeard").innerHTML=`<span id="ondHeardTxt">（聞いています…）</span> <span style="display:inline-block;width:120px;height:8px;background:#eee;border-radius:4px;vertical-align:middle;margin-left:6px"><span id="ondLv" style="display:block;height:8px;width:0;background:var(--ok);border-radius:4px"></span></span>`;
+    ondRec.lv=setInterval(()=>{ if(ondRec && !ondRec.gotSR && useSR() && Date.now()-ondRec.t0>4000 && (ondRec.peakNow||0)>0.05){ const t=$("ondHeardTxt"); if(t && !ondRec.warned){ ondRec.warned=true; t.textContent="（端末の聞き取りが反応していません。そのまま読んでOK。読み終わったら Gemini が聞き取ります）"; } }
+      const ch=ondRec&&ondRec.chunks; if(!ch||!ch.length) return; const c=ch[ch.length-1]; let s=0; for(let i=0;i<c.length;i+=8) s=Math.max(s,Math.abs(c[i])); ondRec.peakNow=s; const el=$("ondLv"); if(el) el.style.width=Math.min(100,Math.round(s*160))+"%"; },150);
     ondRec.timer=setTimeout(()=>{ if(ondRec) ondRecToggle(); }, 25000);
     return; }
   clearTimeout(ondRec.timer); clearInterval(ondRec.lv); btn.disabled=true; btn.textContent="判定中…";
@@ -1251,15 +1264,15 @@ JSONのみ：{"heard":"","score":0,"ok":false,"problems":[{"word":"","issue":""}
         if(g){ g.score=null; g.ok=null; } }
       catch(e2){ $("ondMsg").innerHTML="⚠ Gemini の判定に失敗："+esc(e2.message||String(e2))+"<br>録音 "+Math.round(st.sec||0)+"秒・音の大きさ "+(st.peak||0)+"%"; } }
   }
-  if(!heard && g && g.heard){ heard=g.heard; a=align(c.t, heard); }
+  let heardBy=heard?"端末":""; if(!heard && g && g.heard){ heard=g.heard; heardBy="Gemini"; a=align(c.t, heard); }
   const marks={}; a.T.forEach((w,k)=>{ marks[w]= a.ok[k] ? (marks[w]||"ok") : "ng"; });
   (g&&g.problems||[]).forEach(p=>toks(p.word||"").forEach(w=>{ if(a.T.includes(w)) marks[w]="ng"; }));
   const rate=Math.round(a.rate*100), pass = heard ? (rate>=90 && (!g || g.ok!==false)) : !!(g&&g.ok);
   const bad=Object.keys(marks).filter(w=>marks[w]==="ng");
   const prev=ondRes(c.sid,c.i)||{}; ondSetRes(c.sid,c.i,{ pass: prev.pass||pass, tries:(prev.tries||0)+1, last:pass, rate, score:g?g.score:null, bad: pass?[]:bad, ts:Date.now() });
-  store.ondLog=store.ondLog||[]; store.ondLog.push({ sid:c.sid, i:c.i, ts:Date.now(), pass, rate, score:g?g.score:null, bad }); if(store.ondLog.length>400) store.ondLog=store.ondLog.slice(-400); save();
+  store.ondLog=store.ondLog||[]; store.ondLog.push({ sid:c.sid, i:c.i, ts:Date.now(), pass, rate, score:g?g.score:null, bad, by:heardBy, srErr:st.srErr||"", peak:st.peak }); if(store.ondLog.length>400) store.ondLog=store.ondLog.slice(-400); save();
   let h=`<div class="res ${pass?"ok":"ng"}" style="margin-top:8px"><div class="row" style="font-weight:800">${pass?"⭕ 合格！":"もう一度！"}　単語 ${rate}%${g&&g.score!=null?`・発音 ${g.score}点`:""}</div>`;
-  h+=`<div class="row" style="font-size:13px">聞こえた英語：${esc(heard||"（聞き取れませんでした）")}</div>`;
+  h+=`<div class="row" style="font-size:13px">聞こえた英語${heardBy?`（${heardBy}）`:""}：${esc(heard||"（聞き取れませんでした）")}</div>`;
   if(g&&g.problems&&g.problems.length) h+=`<div class="row">${g.problems.map(p=>`<div>🔴 <b>${esc(p.word)}</b>：${esc(p.issue)} <button class="btn sm" onclick="sayEN('${String(p.word).replace(/[^A-Za-z' ]/g,"").replace(/'/g,"\\'")}',true)">🔊</button></div>`).join("")}</div>`;
   else if(bad.length) h+=`<div class="row">🔴 ${bad.map(w=>`<button class="btn sm" onclick="sayEN('${w.replace(/'/g,"\\'")}',true)">🔊 ${esc(w)}</button>`).join(" ")}</div>`;
   if(g&&g.advice) h+=`<div class="row">💬 ${esc(g.advice)}</div>`;
