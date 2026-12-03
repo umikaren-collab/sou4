@@ -2879,7 +2879,7 @@ async function getMic(){
   src.connect(pr); pr.connect(ac.destination); return MIC;
 }
 /* 端末の聞き取りは1回だけ開始して、音読している間ずっと動かしたままにする（start のたびに許可を聞かれるため） */
-const SRG={ r:null, count:0, cur:null, want:false, state:"off", err:"", last:0, fails:0, timer:null };
+const SRG={ r:null, count:0, cur:null, want:false, state:"off", err:"", last:0, fails:0, timer:null, audio:false, lastRes:0 };
 function srBadge(){ const b=$("srBadge"); if(!b) return;
   const map={ on:["🎧 聞き取り中","var(--ok)"], start:["🎧 つないでいます…","var(--warn)"], retry:["🎧 つなぎ直しています…","var(--warn)"], off:["🎧 端末の聞き取りは止まっています（読み終わったら Gemini が聞き取ります）","var(--sub)"] };
   const m=map[SRG.state]||map.off; b.innerHTML=`<span style="color:${m[1]}">${m[0]}</span>${SRG.err?`<span style="color:var(--sub)">（${esc(SRG.err)}）</span>`:""}`; }
@@ -2890,8 +2890,8 @@ function srEnsure(force){
   if(SRG.r && force){ try{ SRG.r.onend=null; SRG.r.abort(); }catch(e){} SRG.r=null; }
   const r=new SR(); r.lang="en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1; SRG.r=r; SRG.count=0; SRG.state="start"; srBadge();
   r.onstart=()=>{ SRG.state="on"; SRG.err=""; SRG.fails=0; SRG.last=Date.now(); srBadge(); };
-  r.onaudiostart=()=>{ SRG.last=Date.now(); };
-  r.onresult=e=>{ SRG.last=Date.now(); SRG.count=e.results.length; const st=SRG.cur; if(!st) return; let f="", it="";
+  SRG.audio=false; r.onaudiostart=()=>{ SRG.last=Date.now(); SRG.audio=true; };
+  r.onresult=e=>{ SRG.last=Date.now(); SRG.lastRes=Date.now(); SRG.count=e.results.length; const st=SRG.cur; if(!st) return; let f="", it="";
     for(let i=Math.min(st.base||0,e.results.length);i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) f+=t+" "; else it+=t; }
     st.text=f; st.interim=it; st.gotSR=true; const h=$("ondHeardTxt"); if(h) h.textContent=(f+it).trim(); };
   r.onerror=e=>{ SRG.err=e.error; if(SRG.cur) SRG.cur.srErr=e.error;
@@ -2908,7 +2908,7 @@ async function recStart(){
   const M=await getMic(); if(M.ac.state==="suspended") await M.ac.resume();
   st.ac=M.ac; M.sink=st.chunks;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(SR && useSR()){ SRG.fails=0; const stale = SRG.r && SRG.state==="on" && Date.now()-SRG.last>20000; srEnsure(stale); st.base=SRG.r&&!stale?SRG.count:0; SRG.cur=st; st.sr=true; } else st.srErr="unsupported";
+  if(SR && useSR()){ SRG.fails=0; const stale = !SRG.r || SRG.state!=="on" || !SRG.audio || Date.now()-SRG.last>20000; srEnsure(stale); st.base=SRG.r&&!stale?SRG.count:0; SRG.cur=st; st.sr=true; } else st.srErr="unsupported";
   st.t0=Date.now(); return st;
 }
 async function recStop(st){
@@ -2994,7 +2994,10 @@ async function ondRecToggle(){
   if(!ondRec){ ondStopAudio();
     try{ ondRec=await recStart(); }catch(e){ $("ondMsg").innerHTML="⚠ マイクが使えません："+esc(e.name||String(e)); ondRec=null; return; }
     btn.textContent="■ 読み終わった"; btn.classList.add("warn"); $("ondHeard").innerHTML=`<span id="ondHeardTxt">（聞いています…）</span> <span style="display:inline-block;width:120px;height:8px;background:#eee;border-radius:4px;vertical-align:middle;margin-left:6px"><span id="ondLv" style="display:block;height:8px;width:0;background:var(--ok);border-radius:4px"></span></span>`;
-    ondRec.lv=setInterval(()=>{ if(ondRec && !ondRec.gotSR && useSR() && Date.now()-ondRec.t0>4000 && (ondRec.peakNow||0)>0.05){ const t=$("ondHeardTxt"); if(t && !ondRec.warned){ ondRec.warned=true; t.textContent="（端末の聞き取りが反応していません。そのまま読んでOK。読み終わったら Gemini が聞き取ります）"; } }
+    ondRec.lv=setInterval(()=>{
+      if(ondRec && !ondRec.gotSR && useSR() && (ondRec.peakNow||0)>0.05){ ondRec.voiceAt=ondRec.voiceAt||Date.now();
+        if(Date.now()-ondRec.voiceAt>2500 && (ondRec.kicks||0)<2 && Date.now()-(ondRec.kickAt||0)>2500){ ondRec.kicks=(ondRec.kicks||0)+1; ondRec.kickAt=Date.now(); ondRec.base=0; srEnsure(true); const t=$("ondHeardTxt"); if(t) t.textContent="（聞き取りをつなぎ直しました。もう一度はじめから読んでください）"; } }
+      if(ondRec && !ondRec.gotSR && useSR() && (ondRec.kicks||0)>=2 && Date.now()-ondRec.t0>4000 && (ondRec.peakNow||0)>0.05){ const t=$("ondHeardTxt"); if(t && !ondRec.warned){ ondRec.warned=true; t.textContent="（端末の聞き取りが反応していません。そのまま読んでOK。読み終わったら Gemini が聞き取ります）"; } }
       const ch=ondRec&&ondRec.chunks; if(!ch||!ch.length) return; const c=ch[ch.length-1]; let s=0; for(let i=0;i<c.length;i+=8) s=Math.max(s,Math.abs(c[i])); ondRec.peakNow=s; const el=$("ondLv"); if(el) el.style.width=Math.min(100,Math.round(s*160))+"%"; },150);
     ondRec.timer=setTimeout(()=>{ if(ondRec) ondRecToggle(); }, 25000);
     return; }
@@ -3024,7 +3027,7 @@ JSONのみ：{"heard":"","score":0,"ok":false,"problems":[{"word":"","issue":""}
   const rate=Math.round(a.rate*100), pass = heard ? (rate>=90 && (!g || g.ok!==false)) : !!(g&&g.ok);
   const bad=Object.keys(marks).filter(w=>marks[w]==="ng");
   const prev=ondRes(c.sid,c.i)||{}; ondSetRes(c.sid,c.i,{ pass: prev.pass||pass, tries:(prev.tries||0)+1, last:pass, rate, score:g?g.score:null, bad: pass?[]:bad, ts:Date.now() });
-  store.ondLog=store.ondLog||[]; store.ondLog.push({ sid:c.sid, i:c.i, ts:Date.now(), pass, rate, score:g?g.score:null, bad, by:heardBy, srErr:st.srErr||"", peak:st.peak }); if(store.ondLog.length>400) store.ondLog=store.ondLog.slice(-400); save();
+  store.ondLog=store.ondLog||[]; store.ondLog.push({ sid:c.sid, i:c.i, ts:Date.now(), pass, rate, score:g?g.score:null, bad, by:heardBy, srErr:st.srErr||"", peak:st.peak, kicks:st.kicks||0, srAudio:SRG.audio }); if(store.ondLog.length>400) store.ondLog=store.ondLog.slice(-400); save();
   let h=`<div class="res ${pass?"ok":"ng"}" style="margin-top:8px"><div class="row" style="font-weight:800">${pass?"⭕ 合格！":"もう一度！"}　単語 ${rate}%${g&&g.score!=null?`・発音 ${g.score}点`:""}</div>`;
   h+=`<div class="row" style="font-size:13px">聞こえた英語${heardBy?`（${heardBy}）`:""}：${esc(heard||"（聞き取れませんでした）")}</div>`;
   if(g&&g.problems&&g.problems.length) h+=`<div class="row">${g.problems.map(p=>`<div>🔴 <b>${esc(p.word)}</b>：${esc(p.issue)} <button class="btn sm" onclick="sayEN('${String(p.word).replace(/[^A-Za-z' ]/g,"").replace(/'/g,"\\'")}',true)">🔊</button></div>`).join("")}</div>`;
