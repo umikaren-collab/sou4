@@ -8,7 +8,7 @@
 :root{
   --bg:#f4f1ea; --card:#fffdf8; --ink:#1f2a33; --sub:#6b7680; --line:#ddd6c8;
   --accent:#1f6f78; --ok:#2e8b57; --ng:#c0392b; --warn:#b7791f;
-  --kokugo:#b5473a; --sugaku:#2f6db5; --eigo:#7a4fb0; --shakai:#3d8b4f; --rika:#c47a1c; --mix:#1f6f78; --ongaku:#c2477f; --bijutsu:#8a5a2b; --hotai:#2a8f8f; --gika:#5b6b2f; --rest:#8a939b;
+  --kokugo:#b5473a; --sugaku:#2f6db5; --eigo:#7a4fb0; --shakai:#3d8b4f; --rika:#c47a1c; --mix:#1f6f78; --all:#1f6f78; --ongaku:#c2477f; --bijutsu:#8a5a2b; --hotai:#2a8f8f; --gika:#5b6b2f; --rest:#8a939b;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -159,7 +159,7 @@ const av=(q,a,rule,exp)=>({q,a:[].concat(a),m:"ai",rule,exp});
 const N="数字", K="漢字", KT="カタカナの記号", EN="英単語";
 
 const SUBJ = { kokugo:"国語", sugaku:"数学", eigo:"英語", shakai:"社会", rika:"理科",
-  ongaku:"音楽", bijutsu:"美術", hotai:"保体", gika:"技家", mix:"総復習" };
+  ongaku:"音楽", bijutsu:"美術", hotai:"保体", gika:"技家", mix:"総復習", all:"5教科" };
 
 const TEST = [
   ["11/27（期末）", ["ongaku","bijutsu","hotai","gika"]],
@@ -1448,7 +1448,8 @@ const BLOCKS = [
   A("kt1-26","記述のコツ：「どういうことか」と聞かれたら、文末は？","〜ということ。","正解と同じ内容なら正解。表記のゆれは可。","",[av("「なぜか」と聞かれたら、文末は？","〜から。","正解と同じ内容なら正解。表記のゆれは可。"),av("条件「〜という言葉を使う」があるとき、気をつけること","指定の言葉を必ず入れる","正解と同じ内容なら正解。表記のゆれは可。")]),
   ] },
 { id:"k04-1", day:"d1204", slot:null, type:"drill", min:50, ref:"f4", title:"国語 和歌と温かいスープ（2回目）", lead:"期末で66%。" },
-{ id:"sh1", day:"d1204", slot:2, subj:"shakai", type:"drill", min:50, title:"📝 社会 期末テストの類似問題（✕だった問題）", lead:"73点。法律名・国会の用語・衆議院の優越・直接請求（有権者で計算）・地方財政の用語。",
+{ id:"wa-d1204", day:"d1204", slot:2, subj:"all", type:"weak-plus", min:50, title:"🔁 弱点（5教科のまだ✕・もう一度）", lead:"英語・数学のまだ✕から。2回以上まちがえた問題も出ます。まちがえたら類似問題で直す。終わったら残り時間は類似問題の練習。" },
+{ id:"sh1", day:"d1204", slot:null, subj:"shakai", type:"drill", min:50, title:"📝 社会 期末テストの類似問題（✕だった問題）", lead:"73点。法律名・国会の用語・衆議院の優越・直接請求（有権者で計算）・地方財政の用語。",
   items:[
   A("sh1-1","男女がともに社会のあらゆる分野に参加する社会をめざして1999年に制定された法律","男女共同参画社会基本法","正解と同じ内容なら正解。表記のゆれは可。","「参画社会」＝あらゆる分野／「雇用機会」＝職場",[av("職場での男女の差別をなくすために1985年に制定された法律","男女雇用機会均等法","正解と同じ内容なら正解。表記のゆれは可。"),av("アイヌの人々の文化を守るために2019年に制定された法律","アイヌ民族支援法（アイヌ施策推進法）","正解と同じ内容なら正解。表記のゆれは可。")]),
   A("sh1-2","日本の選挙制度について定めている法律","公職選挙法","正解と同じ内容なら正解。表記のゆれは可。","",[av("衆議院議員選挙で、小選挙区制と比例代表制を組み合わせた制度","小選挙区比例代表並立制","正解と同じ内容なら正解。表記のゆれは可。"),av("選挙権が与えられる年齢","18歳","正解と同じ内容なら正解。表記のゆれは可。")]),
@@ -1874,7 +1875,7 @@ const ONDOKU = [
 }
 ];
 
-const DATAVER = { at:"12/3 0:30", note:"木曜：ふりかえりカード、理科の計算の型（弱点プラス②）" };
+const DATAVER = { at:"12/3 23:40", note:"金曜21:00を弱点（5教科）に。ドリルのあと残り時間で弱点" };
 
 </script>
 <script>
@@ -1938,7 +1939,7 @@ function renderHome(){
     const label = st.done ? scoreLabel(st) : (i===fo ? "▶ つぎ" : "");
     return `<div class="blk ${st.done?"done":""}" style="--c:${color(b.subj)}">
       <div class="tm"><b>${fmtClock(start)}〜</b>${b.min}分</div>
-      <div class="tt">${b.title}<small>${SUBJ[b.subj]}${b.items?`・${b.items.length}問`:""}${b.type==="weak"?`・まだ✕ ${remaining(it=>it._subj===b.subj).length}問${recheckItems(it=>it._subj===b.subj).length?`＋もう一度 ${recheckItems(it=>it._subj===b.subj).length}問`:""}`:""}${b.type==="explain"?"　👪 おうちの人が聞く":""}${b.type==="task"&&b.subs&&b.subs.length?"　"+b.subs.map(id=>SUBST[store.sub[id]||0]).join("・"):""}${b.type==="weak-plus"?`・まだ✕ ${remaining(it=>it._subj===b.subj).length}問＋もう一度 ${recheckItems(it=>it._subj===b.subj).length}問＋弱点プラス ${plusLeft(b.subj)}問`:""}${b.type==="weak-all"?`・まだ✕ ${remaining().length}問${recheckItems().length?`＋もう一度 ${recheckItems().length}問`:""}`:""}</small></div>
+      <div class="tt">${b.title}<small>${SUBJ[b.subj]}${b.items?`・${b.items.length}問`:""}${b.type==="weak"?`・まだ✕ ${remaining(it=>it._subj===b.subj).length}問${recheckItems(it=>it._subj===b.subj).length?`＋もう一度 ${recheckItems(it=>it._subj===b.subj).length}問`:""}`:""}${b.type==="explain"?"　👪 おうちの人が聞く":""}${b.type==="task"&&b.subs&&b.subs.length?"　"+b.subs.map(id=>SUBST[store.sub[id]||0]).join("・"):""}${b.type==="weak-plus"?(b.subj==="all"?`・まだ✕ ${remaining(it=>["eigo","sugaku","kokugo","shakai","rika"].includes(it._subj)).length}問＋もう一度 ${recheckItems(it=>["eigo","sugaku","kokugo","shakai","rika"].includes(it._subj)).length}問`:`・まだ✕ ${remaining(it=>it._subj===b.subj).length}問＋もう一度 ${recheckItems(it=>it._subj===b.subj).length}問＋弱点プラス ${plusLeft(b.subj)}問`):""}${b.type==="weak-all"?`・まだ✕ ${remaining().length}問${recheckItems().length?`＋もう一度 ${recheckItems().length}問`:""}`:""}</small></div>
       <div class="st">${label}</div>
       <button class="btn sm ${st.done?"":"primary"}" onclick="startBlock('${b.id}')">${st.done?"もう一度":"はじめる"}</button>
     </div>`;
@@ -2189,7 +2190,7 @@ function workEnd(){
 }
 function startWeakNow(sj,min,day){
   const id="x-"+sj+"-"+Date.now();
-  TMPB.push({ id, day, slot:null, subj:sj, type:"weak-plus", min, title:`${SUBJ[sj]} 弱点（のこり時間）`, lead:"まだ✕ → もう一度 → 弱点プラス（新しい問題）の順に出ます。まちがえたら類似問題。" });
+  TMPB.push({ id, day, slot:null, subj:sj, type:"weak-plus", min, title:`${sj==="all"?"5教科":SUBJ[sj]} 弱点（のこり時間）`, lead:"まだ✕ → もう一度 → 弱点プラス（新しい問題）の順に出ます。まちがえたら類似問題。" });
   store.extra=store.extra||[]; store.extra.push({ id, subj:sj, min, day, ts:Date.now() }); save();
   startBlock(id);
 }
@@ -2203,7 +2204,11 @@ function workTick(sec, lim){
   if(now) now.textContent = fmt(e);
   if(left<=0 && !w["rang"+w.i]){ w["rang"+w.i]=true; beep(); }
 }
-function taskDone(k){ (run.b.subs||[]).forEach(id=>{ if(k>(store.sub[id]||0)) store.sub[id]=k; }); save(); finishBlock(null); }
+function taskDone(k){ (run.b.subs||[]).forEach(id=>{ if(k>(store.sub[id]||0)) store.sub[id]=k; }); save();
+  const left=Math.floor((run.b.min*60-(Date.now()-run.t0)/1000)/60), sj=run.b.subj==="mix"?"all":run.b.subj, day=run.b.day;
+  finishBlock(null);
+  if(left>=3 && (sj==="all"||SUBJ[sj])){ const box=document.createElement("div"); box.className="tools";
+    box.innerHTML=`<div class="sp"></div><button class="btn primary" onclick="startWeakNow('${sj}',${left},'${day}')">のこり${left}分 → ${sj==="all"?"5教科":SUBJ[sj]}の弱点をやる</button>`; $("stage").appendChild(box); } }
 function curItem(){ return run.round===1 ? run.items[run.idx] : run.queue[run.idx]; }
 function nextItem(){
   try{ speechSynthesis.cancel(); }catch(e){}
@@ -2398,9 +2403,9 @@ function recheckItems(filter){ const t0=todayStart(), low=lowBlocks();
 function mixItems(b){
   /* その日にまちがえて、まだ直っていない問題だけ（月曜は月曜分、火曜は火曜分） */
   if(b.type==="weak") return remaining(it=>it._subj===b.subj).map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems(it=>it._subj===b.subj));
-  if(b.type==="weak-plus"){ const f=it=>it._subj===b.subj;
+  if(b.type==="weak-plus"){ const f=b.subj==="all" ? (it=>["eigo","sugaku","kokugo","shakai","rika"].includes(it._subj)) : (it=>it._subj===b.subj);
     const w=remaining(f).map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems(f));
-    const plus=BLOCKS.filter(x=>x.day==="bank"&&x.subj===b.subj).reverse().flatMap(x=>x.items.map(it=>Object.assign({},it,{_subj:x.subj,_day:"bank"}))).filter(it=>!store.res[it.id]);
+    const plus=b.subj==="all"?[]:BLOCKS.filter(x=>x.day==="bank"&&x.subj===b.subj).reverse().flatMap(x=>x.items.map(it=>Object.assign({},it,{_subj:x.subj,_day:"bank"}))).filter(it=>!store.res[it.id]);
     return w.concat(plus); }
   if(b.type==="weak-all") return remaining().map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems());
   return remaining(it=>(store.res[it.id].day||it._day)===b.day);
