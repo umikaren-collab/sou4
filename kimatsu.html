@@ -175,13 +175,14 @@ const DAYS = {
   tue: { hidden:true, label:"11/24（火）", slots:[["14:50","15:00"],["15:00","15:50"],["16:00","16:50"],["17:00","17:50"],["22:30","23:20"]] },
   wed: { hidden:true, label:"11/25（水）", slots:[["13:50","14:00"],["14:00","14:50"],["15:00","15:50"],["16:00","16:50"],["17:00","17:50"],["22:30","23:20"]] },
   thu: { hidden:true, label:"11/26（木）", slots:[["13:50","14:00"],["14:00","14:50"],["15:00","15:50"],["16:00","16:50"],["17:00","17:50"],["19:30","20:20"],["20:30","21:20"],["21:30","22:20"],["22:30","23:30"]] },
-  d1128: { label:"11/28（土）", slots:[["9:00","9:50"],["10:00","10:50"],["11:00","11:50"],["13:30","14:20"],["14:30","15:20"],["15:30","16:20"],["16:30","17:20"],["20:00","20:50"],["21:00","21:50"],["22:00","22:50"],["23:00","23:50"]] },
-  d1129: { label:"11/29（日）", slots:[["9:00","9:50"],["10:00","10:50"],["11:00","11:50"],["13:30","14:20"],["14:30","15:20"],["15:30","16:20"],["16:30","17:20"],["20:00","20:50"],["21:00","21:50"],["22:00","22:50"]] },
-  d1130: { label:"11/30（月）", slots:[["16:00","16:50"],["17:00","17:50"],["20:00","20:50"],["21:00","21:50"],["22:00","22:50"]] },
-  d1201: { label:"12/1（火）", slots:[["17:00","17:50"],["20:00","20:50"],["21:00","21:50"],["22:00","22:50"]] },
-  d1202: { label:"12/2（水）", slots:[["17:00","17:50"],["22:30","23:20"]] },
-  d1203: { label:"12/3（木）", note:"<b>📊 期末テストのふりかえり（自分で読もう）</b><br>\n社会73・英語49・数学47・国語45・理科33＝247点。<br>\n「知らなかった」より、<b>覚えきれていない用語</b>と<b>計算・書き方のミス</b>で落としている。あと30時間ちょっとで＋60〜80点はとれた。<br>\n・理科：計算（記録タイマー・速さ・仕事・エネルギー）を<b>式を書いて</b>解く → ＋20点<br>\n・英語：〜ing（playing / running）・熟語・語順 → ＋12点<br>\n・数学：<b>符号・分数を逆にしない・角錐は×1/3</b>を見直す → ＋12点<br>\n・国語：漢字20語と品詞・和歌の知識 → ＋12点<br>\n・社会：解答欄のずれ・「有権者で計算」を見直す → ＋8点<br>\n見直しだけで取れた点が15〜20点ある。<b>最後の5分は必ず見直し。</b>", slots:[["17:00","17:50"],["20:00","20:50"],["21:00","21:50"],["22:00","22:50"]] },
-  d1204: { label:"12/4（金）", slots:[["17:00","17:50"],["20:00","20:50"],["21:00","21:50"],["22:00","22:50"]] }
+  d1128: { hidden:true, label:"11/28（土）", slots:[["9:00","9:50"],["10:00","10:50"],["11:00","11:50"],["13:30","14:20"],["14:30","15:20"],["15:30","16:20"],["16:30","17:20"],["20:00","20:50"],["21:00","21:50"],["22:00","22:50"],["23:00","23:50"]] },
+  d1129: { hidden:true, label:"11/29（日）", slots:[["9:00","9:50"],["10:00","10:50"],["11:00","11:50"],["13:30","14:20"],["14:30","15:20"],["15:30","16:20"],["16:30","17:20"],["20:00","20:50"],["21:00","21:50"],["22:00","22:50"]] },
+  d1130: { hidden:true, label:"11/30（月）", slots:[["16:00","16:50"],["17:00","17:50"],["20:00","20:50"],["21:00","21:50"],["22:00","22:50"]] },
+  d1201: { hidden:true, label:"12/1（火）", slots:[["17:00","17:50"],["20:00","20:50"],["21:00","21:50"],["22:00","22:50"]] },
+  d1202: { hidden:true, label:"12/2（水）", slots:[["17:00","17:50"],["22:30","23:20"]] },
+  d1203: { hidden:true, label:"12/3（木）", note:"<b>📊 期末テストのふりかえり（自分で読もう）</b><br>\n社会73・英語49・数学47・国語45・理科33＝247点。<br>\n「知らなかった」より、<b>覚えきれていない用語</b>と<b>計算・書き方のミス</b>で落としている。あと30時間ちょっとで＋60〜80点はとれた。<br>\n・理科：計算（記録タイマー・速さ・仕事・エネルギー）を<b>式を書いて</b>解く → ＋20点<br>\n・英語：〜ing（playing / running）・熟語・語順 → ＋12点<br>\n・数学：<b>符号・分数を逆にしない・角錐は×1/3</b>を見直す → ＋12点<br>\n・国語：漢字20語と品詞・和歌の知識 → ＋12点<br>\n・社会：解答欄のずれ・「有権者で計算」を見直す → ＋8点<br>\n見直しだけで取れた点が15〜20点ある。<b>最後の5分は必ず見直し。</b>", slots:[["17:00","17:50"],["20:00","20:50"],["21:00","21:50"],["22:00","22:50"]] },
+  d1204: { label:"12/4（金）", slots:[["17:00","17:50"],["20:00","20:50"],["21:00","21:50"],["22:00","22:50"]] },
+  d1205: { label:"12/5（土）", slots:[["13:00","13:50"],["14:00","14:50"],["15:00","15:50"],["16:00","16:50"],["17:00","17:50"],["22:30","23:20"]] }
 };
 
 /* 提出物（範囲表より）。状態は アプリの「提出物」タブで管理 */
@@ -1311,6 +1312,16 @@ const BLOCKS = [
 { id:"od-d1203", day:"d1203", slot:null, subj:"eigo", type:"ondoku", min:10, title:"🗣 音読10分（お手本を聞いて読む）" },
 { id:"od-d1204", day:"d1204", slot:null, subj:"eigo", type:"ondoku", min:10, title:"🗣 音読10分（お手本を聞いて読む）" },
 { id:"rw-d1203", day:"d1203", slot:null, subj:"rika", type:"weak-plus", min:50, title:"理科 弱点（まだ✕・もう一度＋計算の型）", lead:"理科はテストで計算が0点に近かった。式を書いてから答える。" },
+/* 12/5（土）ワーク（写真の予定どおり）。①＝1回目、②＝2回目 */
+{ id:"j05-0", day:"d1205", slot:0, subj:"sugaku", type:"work", min:50, title:"数学 厚物 p112〜118（①）", lead:"1ページずつ「▶スタート」→「✔終わった」。p115 は予定にないので飛ばします。", work:[["数厚 p112 ①", 11], ["数厚 p113 ①", 10], ["数厚 p114 ①", 10], ["数厚 p116 ①", 10], ["数厚 p117 ①", 10], ["数厚 p118 ①", 10]] },
+{ id:"j05-1", day:"d1205", slot:1, subj:"sugaku", type:"work", min:50, title:"数学 厚物 p119〜121（①）＋p112〜118（②）", lead:"②は①で✕だった問題を中心に、1ページ5分。", work:[["数厚 p119 ①", 10], ["数厚 p120 ①", 10], ["数厚 p121 ①", 10], ["数厚 p112 ②", 5], ["数厚 p113 ②", 5], ["数厚 p114 ②", 5], ["数厚 p116 ②", 5], ["数厚 p117 ②", 5], ["数厚 p118 ②", 5]] },
+{ id:"j05-2", day:"d1205", slot:2, subj:"kokugo", type:"work", min:50, title:"数学 p119〜121（②）＋国語 厚物 p154・155", lead:"", work:[["数厚 p119 ②", 5], ["数厚 p120 ②", 5], ["数厚 p121 ②", 5], ["国厚 p154 ①", 10], ["国厚 p154 ②", 5], ["国厚 p155 ①", 10], ["国厚 p155 ②", 5]] },
+{ id:"j05-3", day:"d1205", slot:3, subj:"eigo", type:"work", min:50, title:"英語 厚物 p144〜149（①）", lead:"", work:[["英厚 p144 ①", 10], ["英厚 p145 ①", 10], ["英厚 p146 ①", 10], ["英厚 p147 ①", 10], ["英厚 p148 ①", 10], ["英厚 p149 ①", 10]] },
+{ id:"j05-4", day:"d1205", slot:4, subj:"eigo", type:"work", min:50, title:"英語 厚物 p150〜155（①）", lead:"", work:[["英厚 p150 ①", 10], ["英厚 p151 ①", 10], ["英厚 p152 ①", 10], ["英厚 p153 ①", 10], ["英厚 p154 ①", 10], ["英厚 p155 ①", 10]] },
+{ id:"j05-5", day:"d1205", slot:5, subj:"eigo", type:"work", min:50, title:"英語 厚物 p156・157（①）＋p144〜157（②）", lead:"②は14ページあるので目安より長くなります。終わらなければ日曜にまわします。", work:[["英厚 p156 ①", 10], ["英厚 p157 ①", 10], ["英厚 p144 ②", 5], ["英厚 p145 ②", 5], ["英厚 p146 ②", 5], ["英厚 p147 ②", 5], ["英厚 p148 ②", 5], ["英厚 p149 ②", 5], ["英厚 p150 ②", 5], ["英厚 p151 ②", 5], ["英厚 p152 ②", 5], ["英厚 p153 ②", 5], ["英厚 p154 ②", 5], ["英厚 p155 ②", 5], ["英厚 p156 ②", 5], ["英厚 p157 ②", 5]] },
+{ id:"d-d1205", day:"d1205", slot:null, subj:"mix", type:"task", min:30, title:"✏️ いつものドリル（5教科10問）", subs:[], lead:"いつもの10問ドリル。終わったら残り時間で弱点。" },
+{ id:"wa-d1205", day:"d1205", slot:null, subj:"all", type:"weak-plus", min:30, title:"🔁 弱点（5教科のまだ✕・もう一度）", lead:"時間があれば。英語・数学のまだ✕から。" },
+{ id:"od-d1205", day:"d1205", slot:null, subj:"eigo", type:"ondoku", min:10, title:"🗣 音読10分（お手本を聞いて読む）" },
 { id:"k-ko", day:"d1203", slot:null, anyday:true, subj:"kokugo", type:"work", min:50, title:"📝 国語テストのやり直し", lead:"返ってきたテストを使います。終わったら✕の問題を📸取り込みしておくと、次から類似問題で出せます。", work:[["✕の問題に印。どこで間ちがえたか書く",5],["答えを見ないで解き直す（ノートに理由・根拠まで）",25],["解けなかった問題は解説を読んで、ノートにまとめる",15],["もう一度、何も見ないで解く",5]] },
 /* 12/2（水）塾 */
 { id:"k02-0", day:"d1202", slot:null, subj:"rika", type:"weak-plus", min:50, title:"理科 弱点（まだ✕・もう一度＋弱点プラス）", lead:"天体の計算（南中高度・年周運動・透明半球）を中心に。まちがえた問題は類似問題で直す。", xwork:[["✕の問題に印。どこで間ちがえたか書く", 5], ["答えを見ないで解き直す（ノートに式・理由まで）", 25], ["解けなかった問題は解説を読んで、ノートにまとめる", 15], ["もう一度、何も見ないで解く", 5]] },
@@ -1898,7 +1909,7 @@ const ONDOKU = [
 }
 ];
 
-const DATAVER = { at:"12/3 23:59", note:"社会は目標90点：公民の弱点プラス、ドリル後に社会類似。音読の聞き取りを自動でつなぎ直す" };
+const DATAVER = { at:"12/4 23:50", note:"12/5（土）のワーク。音読は80点で合格、むずかしい単語だけの練習で合格できる" };
 
 </script>
 <script>
@@ -2582,10 +2593,16 @@ async function callGeminiParts(prompt, extra, maxTok, think){
   const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName())}:generateContent`;
   const call=b=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey()},body:JSON.stringify(b)});
   let res=await call(body);
-  if(res.status===400){ delete body.generationConfig.thinkingConfig; body.generationConfig.maxOutputTokens=Math.max(1024,maxTok); res=await call(body); }
+  if(res.status===400){ body.generationConfig.thinkingConfig={thinkingBudget:0}; res=await call(body); }
+  if(res.status===400){ delete body.generationConfig.thinkingConfig; body.generationConfig.maxOutputTokens=Math.max(4096,maxTok); res=await call(body); }
   if(!res.ok){ let m="HTTP "+res.status; try{ const j=await res.json(); m=j.error?.message?.slice(0,80)||m; }catch(e){} throw new Error(m); }
   const j=await res.json(); const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
-  const mm=t.match(/\{[\s\S]*\}/); if(!mm) throw new Error("応答を読み取れません"); return JSON.parse(mm[0]);
+  const mm=t.match(/\{[\s\S]*\}/);
+  if(!mm || (()=>{ try{ JSON.parse(mm[0]); return false; }catch(e){ return true; } })()){
+    if(!body._retried){ body._retried=true; body.generationConfig.maxOutputTokens=Math.max(8192,maxTok*4); delete body._retried; const b2=JSON.parse(JSON.stringify(body)); const r2=await call(b2);
+      if(r2.ok){ const j2=await r2.json(); const t2=j2.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||""; const m2=t2.match(/\{[\s\S]*\}/); if(m2){ try{ return JSON.parse(m2[0]); }catch(e){} } } }
+    throw new Error("応答を読み取れません（"+(j.candidates?.[0]?.finishReason||"")+"）"); }
+  return JSON.parse(mm[0]);
 }
 function norm(x){ return String(x||"").normalize("NFKC").replace(/[\s　.,。、・「」『』"'’()（）]/g,"").replace(/[−–ー―]/g,"-").toLowerCase(); }
 function exactMatch(read, it){
@@ -3015,29 +3032,62 @@ async function ondJudge(st){
 3) score：0〜100（ネイティブにはっきり伝わる＝90以上、だいたい伝わる＝75以上）。ok は score が75以上で単語の抜けがないとき true。
 JSONのみ：{"heard":"","score":0,"ok":false,"problems":[{"word":"","issue":""}],"advice":"日本語40字以内のひとこと"}`,
       [{inline_data:{mime_type:"audio/wav",data:st.wavB64}}], 2048, "minimal"); }
-    catch(e){ console.log("judge",e);
+    catch(e){ console.log("judge",e); st.gErr1=String(e.message||e).slice(0,60);
       try{ g=await callGeminiParts(`英語の音読の録音です。聞こえた英語をそのまま書き起こしてください。お手本: "${c.t}"\nJSONのみ：{"heard":"","score":0,"ok":false,"problems":[],"advice":""}`,
         [{inline_data:{mime_type:"audio/wav",data:st.wavB64}}], 1024, "minimal");
         if(g){ g.score=null; g.ok=null; } }
-      catch(e2){ $("ondMsg").innerHTML="⚠ Gemini の判定に失敗："+esc(e2.message||String(e2))+"<br>録音 "+Math.round(st.sec||0)+"秒・音の大きさ "+(st.peak||0)+"%"; } }
+      catch(e2){ st.gErr=String(e2.message||e2).slice(0,60); $("ondMsg").innerHTML="⚠ Gemini の判定に失敗："+esc(e2.message||String(e2))+"<br>録音 "+Math.round(st.sec||0)+"秒・音の大きさ "+(st.peak||0)+"%"; } }
   }
   let heardBy=heard?"端末":""; if(!heard && g && g.heard){ heard=g.heard; heardBy="Gemini"; a=align(c.t, heard); }
   const marks={}; a.T.forEach((w,k)=>{ marks[w]= a.ok[k] ? (marks[w]||"ok") : "ng"; });
   (g&&g.problems||[]).forEach(p=>toks(p.word||"").forEach(w=>{ if(a.T.includes(w)) marks[w]="ng"; }));
-  const rate=Math.round(a.rate*100), pass = heard ? (rate>=90 && (!g || g.ok!==false)) : !!(g&&g.ok);
+  const rate=Math.round(a.rate*100), gs=(g&&g.score!=null)?Math.round(+g.score):null, total = heard ? (gs!=null?Math.round((rate+gs)/2):rate) : (gs!=null?gs:0), pass = total>=80;
   const bad=Object.keys(marks).filter(w=>marks[w]==="ng");
-  const prev=ondRes(c.sid,c.i)||{}; ondSetRes(c.sid,c.i,{ pass: prev.pass||pass, tries:(prev.tries||0)+1, last:pass, rate, score:g?g.score:null, bad: pass?[]:bad, ts:Date.now() });
-  store.ondLog=store.ondLog||[]; store.ondLog.push({ sid:c.sid, i:c.i, ts:Date.now(), pass, rate, score:g?g.score:null, bad, by:heardBy, srErr:st.srErr||"", peak:st.peak, kicks:st.kicks||0, srAudio:SRG.audio }); if(store.ondLog.length>400) store.ondLog=store.ondLog.slice(-400); save();
-  let h=`<div class="res ${pass?"ok":"ng"}" style="margin-top:8px"><div class="row" style="font-weight:800">${pass?"⭕ 合格！":"もう一度！"}　単語 ${rate}%${g&&g.score!=null?`・発音 ${g.score}点`:""}</div>`;
+  const prev=ondRes(c.sid,c.i)||{}; ondSetRes(c.sid,c.i,{ pass: prev.pass||pass, tries:(prev.tries||0)+1, last:pass, rate, total, score:g?g.score:null, bad: pass?[]:bad, ts:Date.now() });
+  store.ondLog=store.ondLog||[]; store.ondLog.push({ sid:c.sid, i:c.i, ts:Date.now(), pass, rate, score:g?g.score:null, bad, by:heardBy, srErr:st.srErr||"", peak:st.peak, kicks:st.kicks||0, srAudio:SRG.audio, total, gErr:st.gErr1||"", gErr2:st.gErr||"" }); if(store.ondLog.length>400) store.ondLog=store.ondLog.slice(-400); save();
+  let h=`<div class="res ${pass?"ok":"ng"}" style="margin-top:8px"><div class="row" style="font-weight:800">${pass?"⭕ 合格！":"もう一度！"}　${total}点（80点で合格）</div><div class="row" style="font-size:13px">単語 ${rate}%${gs!=null?`・発音 ${gs}点`:""}</div>`;
   h+=`<div class="row" style="font-size:13px">聞こえた英語${heardBy?`（${heardBy}）`:""}：${esc(heard||"（聞き取れませんでした）")}</div>`;
   if(g&&g.problems&&g.problems.length) h+=`<div class="row">${g.problems.map(p=>`<div>🔴 <b>${esc(p.word)}</b>：${esc(p.issue)} <button class="btn sm" onclick="sayEN('${String(p.word).replace(/[^A-Za-z' ]/g,"").replace(/'/g,"\\'")}',true)">🔊</button></div>`).join("")}</div>`;
   else if(bad.length) h+=`<div class="row">🔴 ${bad.map(w=>`<button class="btn sm" onclick="sayEN('${w.replace(/'/g,"\\'")}',true)">🔊 ${esc(w)}</button>`).join(" ")}</div>`;
   if(g&&g.advice) h+=`<div class="row">💬 ${esc(g.advice)}</div>`;
-  h+=`<div class="row"><button class="btn sm" onclick="ondPlayMine()">▶ 自分の声を聞く</button> ${pass?"":`<button class="btn sm" onclick="sayEN(ondCur().t,true)">🐢 お手本をゆっくり</button>`}</div></div>`;
+  const hard=bad.slice(0,4);
+  h+=`<div class="row"><button class="btn sm" onclick="ondPlayMine()">▶ 自分の声を聞く</button> ${pass?"":`<button class="btn sm" onclick="sayEN(ondCur().t,true)">🐢 お手本をゆっくり</button>`}</div>
+    ${!pass && hard.length && rate>=50 ? `<div class="row"><button class="btn primary" onclick='ondWordStart(${JSON.stringify(hard)})'>🎯 むずかしい単語だけ練習する（${hard.length}語）→ 全部よければ合格</button></div>`:""}</div>`;
   OND.lastBlob=st.blob;
   ondShow(false, marks, h);
   if(!pass && bad.length){ setTimeout(async()=>{ for(const w of bad.slice(0,3)){ await sayEN(w,true); } await sayEN(c.t,true); }, 400); }
 }
+/* ---------- むずかしい単語だけ練習：全部よければその文を合格にする ---------- */
+function ondWordStart(words){ OND.wm={ words, i:0, ok:[], c:ondCur() }; ondWordShow(true); }
+function ondWordShow(auto, res){
+  const W=OND.wm, w=W.words[W.i];
+  $("stage").innerHTML=`<div class="card"><div style="font-size:13px;color:var(--sub)">🎯 むずかしい単語だけ練習　${W.i+1} / ${W.words.length}（文：${esc(W.c.t)}）</div>
+    <div class="osent" style="font-size:40px;text-align:center">${esc(w)}</div>
+    <div class="tools"><button class="btn" onclick="sayEN(OND.wm.words[OND.wm.i])">🔊 お手本</button><button class="btn" onclick="sayEN(OND.wm.words[OND.wm.i],true)">🐢 ゆっくり</button><div class="sp"></div><button class="btn primary" id="ondRecBtn" onclick="ondWordRec()">🎤 言う</button></div>
+    <div id="srBadge" style="font-size:12px;margin-top:4px"></div><div id="ondHeard" style="min-height:22px;font-size:14px;color:var(--sub);margin-top:6px"></div><div id="ondMsg" style="font-size:13px;color:var(--sub)"></div><div id="ondRes">${res||""}</div></div>
+    <div class="tools"><button class="btn" onclick="ondWordBack()">文にもどる</button><div class="sp"></div>${W.ok[W.i]?`<button class="btn ok" onclick="ondWordNext()">${W.i+1<W.words.length?"次の単語 ▶":"おしまい（合格）"}</button>`:""}</div>`;
+  if(useSR()){ srBadge(); if(!SRG.r) srEnsure(); }
+  if(auto) setTimeout(()=>sayEN(w), 300);
+}
+async function ondWordRec(){
+  const btn=$("ondRecBtn");
+  if(!ondRec){ ondStopAudio(); try{ ondRec=await recStart(); }catch(e){ $("ondMsg").innerHTML="⚠ マイクが使えません："+esc(e.name||String(e)); ondRec=null; return; }
+    btn.textContent="■ 言い終わった"; btn.classList.add("warn"); $("ondHeard").innerHTML=`<span id="ondHeardTxt">（聞いています…）</span>`; ondRec.timer=setTimeout(()=>{ if(ondRec) ondWordRec(); }, 8000); return; }
+  clearTimeout(ondRec.timer); btn.disabled=true; btn.textContent="判定中…";
+  const st=await recStop(ondRec); ondRec=null;
+  const W=OND.wm, w=W.words[W.i], target=toks(w)[0]; let heard=(st.text||st.interim||"").trim(), ok=toks(heard).includes(target), g=null;
+  if(apiKey()){ try{ g=await callGeminiParts(`日本人の中学3年生が英単語「${w}」を1語だけ発音した録音です。ネイティブにその単語として伝わるか判定してください。細かい訛りは気にしない。
+JSONのみ：{"heard":"聞こえた語","score":0,"ok":true,"issue":"直すところを日本語20字以内（よければ空）"}`, [{inline_data:{mime_type:"audio/wav",data:st.wavB64}}], 1024, "minimal"); }catch(e){} }
+  if(g){ if(!heard) heard=g.heard||""; ok = ok ? (g.ok!==false || (+g.score||0)>=60) : (g.ok===true || (+g.score||0)>=70); }
+  W.ok[W.i]=ok; store.ondLog=store.ondLog||[]; store.ondLog.push({ sid:W.c.sid, i:W.c.i, ts:Date.now(), word:w, pass:ok, heard, score:g?g.score:null }); save();
+  const res=`<div class="res ${ok?"ok":"ng"}" style="margin-top:8px"><div class="row" style="font-weight:800">${ok?"⭕ よし！":"もう一度！"}${g&&g.score!=null?`　${g.score}点`:""}</div>
+    <div class="row" style="font-size:13px">聞こえた：${esc(heard||"（聞き取れませんでした）")}</div>${g&&g.issue&&!ok?`<div class="row">💬 ${esc(g.issue)}</div>`:""}</div>`;
+  ondWordShow(false, res); if(!ok) setTimeout(()=>sayEN(w,true), 400);
+}
+function ondWordNext(){ const W=OND.wm; if(W.i+1<W.words.length){ W.i++; return ondWordShow(true); }
+  const c=W.c, prev=ondRes(c.sid,c.i)||{}; ondSetRes(c.sid,c.i,Object.assign({},prev,{ pass:true, byWord:true, bad:[], ts:Date.now() })); OND.wm=null;
+  ondShow(false, null, `<div class="res ok" style="margin-top:8px"><div class="row" style="font-weight:800">⭕ むずかしい単語が全部言えたので合格！</div><div class="row">最後に1回、文を通して読んでみよう（判定はなし）。</div></div>`); }
+function ondWordBack(){ OND.wm=null; ondShow(true); }
 function ondPlayMine(){ if(!OND.lastBlob) return; ondStopAudio(); const a=new Audio(URL.createObjectURL(OND.lastBlob)); ondAudio=a; a.play(); }
 function ondMove(d){ ondStopAudio(); const n=OND.list.length;
   if(d>0 && OND.i+1>=n){ if(OND.kind==="文章"&&OND.set&&!OND.whole) return ondWhole(); return ondEnd(); }
