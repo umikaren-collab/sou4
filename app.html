@@ -1,3 +1,4 @@
+  const L=BLOCKS.filter(x=>days.includes(x.day) && x.slot!=null && x.type!=="catchup" && !(store.blocks[x.id]||{}).done && (x.day!==b.day || x.slot<b.slot));
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -358,6 +359,7 @@ function showIntro(){
   }
   if(b.type==="task") return showTask(b);
   if(b.type==="work") return showWork(b);
+  if(b.type==="catchup") return showCatchup(b);
   let h = `<div class="card"><div style="font-size:19px;font-weight:800;margin-bottom:8px">${b.title}</div>`;
   if(b.lead) h += `<div class="lead">${b.lead}</div>`;
   if(b.points) h += `<ul class="points">${b.points.map(p=>`<li>${p}</li>`).join("")}</ul>`;
@@ -472,6 +474,16 @@ function workTick(sec, lim){
   if(sub) sub.textContent = w.paused ? "⏸ 休けい中" : left>=0 ? `のこり（${fmt(e)} 経過）` : `目安より ${fmt(-left)} オーバー`;
   if(now) now.textContent = fmt(e);
   if(left<=0 && !w["rang"+w.i]){ w["rang"+w.i]=true; beep(); }
+}
+/* ---------- 1週間でできていないところ ---------- */
+function showCatchup(b){
+  hidePad(); const days=b.days||[];
+  const L=BLOCKS.filter(x=>days.includes(x.day) && x.id!==b.id && x.type!=="catchup" && x.type!=="ondoku" && !(store.blocks[x.id]||{}).done && x.day!==b.day || (x.day===b.day && x.slot!=null && x.slot<b.slot && !(store.blocks[x.id]||{}).done && x.type!=="catchup"));
+  const rows=L.map(x=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><span style="flex:1"><small style="color:var(--sub)">${DAYS[x.day]?DAYS[x.day].label:""}</small><br>${esc(x.title)}</span><button class="btn sm primary" onclick="startBlock('${x.id}')">やる</button></div>`).join("");
+  $("stage").innerHTML=`<div class="card"><div style="font-size:19px;font-weight:800">${b.title}</div><div class="lead">${b.lead||""}</div>
+    ${rows||`<div class="lead">今週の予定は全部終わっています！</div>`}
+    <div class="tools" style="margin-top:8px"><button class="btn" onclick="startWeakNow('all',${b.min},'${b.day}')">🔁 5教科の弱点をやる</button></div></div>
+    <div class="tools"><button class="btn" onclick="finishBlock(null)">終わる</button></div>`;
 }
 function taskDone(k){ (run.b.subs||[]).forEach(id=>{ if(k>(store.sub[id]||0)) store.sub[id]=k; }); save();
   const left=Math.floor((run.b.min*60-(Date.now()-run.t0)/1000)/60), sj=run.b.subj==="mix"?"all":run.b.subj, day=run.b.day, run_after=run.b.after;
@@ -868,7 +880,8 @@ function showResult(it, r, keep){
   const box=$("resBox");
   if(!r){ /* 自己採点 */
     box.innerHTML = (keep?box.innerHTML:"") + `<div class="res"><div class="row"><b>正解</b>${esc(it.a[0])}</div><div class="row">${it.exp||""}</div>
-      <div class="fix"><span style="align-self:center">自分の答えは…</span><button class="btn ok" onclick="record(true)">〇 合っていた</button><button class="btn ng" onclick="record(false)">✕ ちがった</button></div></div>`;
+      <div class="fix"><span style="align-self:center">自分の答えは…</span><button class="btn ok" onclick="record(true)">〇 合っていた</button><button class="btn ng" onclick="record(false)">✕ ちがった</button></div>
+      <div class="fix"><button class="btn" onclick="decomp()">🧩 わからない → 分解して教えて</button></div><div id="decBox"></div></div>`;
     return;
   }
   const ok=!!r.correct; run.last={ok, read:r.read};
@@ -877,10 +890,57 @@ function showResult(it, r, keep){
     <div class="row"><b>正解</b>${esc(it.a[0])}</div>
     ${r.comment?`<div class="row" style="color:var(--sub)">${esc(r.comment)}</div>`:""}
     <div class="row">${it.exp||""}</div>
+    ${!ok?`<div class="fix"><button class="btn" onclick="decomp()">🧩 わからない → 分解して教えて</button></div><div id="decBox"></div>`:""}
     <div class="fix"><button class="btn sm" onclick="flip()">判定がおかしい → ${ok?"✕":"〇"}にする</button><div style="flex:1"></div>
     <button class="btn primary" onclick="record(${ok})">つぎへ</button></div></div>`;
   clearTimeout(run.autoT);
   if(ok && !r.comment?.includes("手で直し")) run.autoT=setTimeout(()=>{ if(run && curItem()===it) record(true); }, 1200);
+}
+/* ---------- 🧩 分解して教える：小さな段階の設問で、どこがわからないかを確かめながら解説 ---------- */
+let DEC=null;
+async function decomp(){
+  clearTimeout(run.autoT); const it=curItem(), box=$("decBox"); if(!box) return;
+  if(!apiKey()){ box.innerHTML=`<div class="res"><div class="row">解説：${it.exp||"（解説なし）"}</div><div class="row">（分解して教えるには設定で Gemini のキーが必要です）</div></div>`; return; }
+  box.innerHTML=`<div class="res"><div class="row">🧩 問題を小さな段階に分けています…</div></div>`;
+  try{
+    const r=await callGeminiParts(`あなたは中学3年生に教える家庭教師です。生徒がこの問題をまちがえ、理解できていません。
+問題：${stripTags(it.q)}
+正解：${it.a.join("／")}
+解説メモ：${stripTags(it.exp||"")}
+生徒の答え：${run.last&&run.last.read||"（なし）"}
+この問題を解くのに必要な考え方を、小さな段階（3〜5段）に分解し、各段階を「3択の確認問題」にしてください。
+・1段目はいちばん基本（公式・用語・品詞・単位など）。最後の段で元の問題の答えにたどり着く。
+・選択肢には、中学生がよくする誤り（÷2と×1/3、符号、who is を入れる、など）を入れる。
+・why は、その段階の考え方を中学生にわかる言葉で2〜3文。数式は簡単な記号で。
+JSONのみ：{"steps":[{"q":"確認問題","choices":["A","B","C"],"ans":0,"why":"説明"}],"point":"この問題のポイントを1文で"}`, [], 3000, "low");
+    if(!r||!r.steps||!r.steps.length) throw new Error("段階を作れませんでした");
+    DEC={ it, steps:r.steps.slice(0,5), point:r.point||"", k:0, miss:[], tries:0 }; decShow();
+  }catch(e){ box.innerHTML=`<div class="res"><div class="row">⚠ 分解できませんでした：${esc(e.message||String(e))}</div><div class="row">解説：${it.exp||""}</div></div>`; }
+}
+function decShow(msg){
+  const box=$("decBox"); if(!box||!DEC) return; const s=DEC.steps[DEC.k];
+  box.innerHTML=`<div class="res" style="border-left:5px solid var(--accent)"><div class="row" style="font-weight:800">🧩 段階 ${DEC.k+1} / ${DEC.steps.length}</div>
+    <div class="row" style="font-size:17px">${esc(s.q)}</div>
+    <div class="fix" style="flex-direction:column;align-items:stretch">${s.choices.map((c,i)=>`<button class="btn" style="text-align:left" onclick="decAns(${i})">${"ABC"[i]}. ${esc(c)}</button>`).join("")}</div>
+    ${msg||""}</div>`;
+}
+function decAns(i){
+  const s=DEC.steps[DEC.k];
+  if(i===+s.ans){
+    const why=`<div class="row" style="color:var(--ok)">⭕ そのとおり。${esc(s.why)}</div>`;
+    if(DEC.k+1<DEC.steps.length){ DEC.k++; DEC.tries=0; return decShow(why); }
+    return decEnd(why);
+  }
+  if(!DEC.miss.includes(DEC.k)) DEC.miss.push(DEC.k); DEC.tries++;
+  decShow(`<div class="row" style="color:var(--ng)">✕ ちがいます。</div><div class="row">💡 ${esc(s.why)}</div><div class="row" style="color:var(--sub)">説明を読んで、もう一度選ぼう。</div>`);
+}
+function decEnd(last){
+  const box=$("decBox"), it=DEC.it;
+  store.decomp=store.decomp||{}; store.decomp[it.id]={ ts:Date.now(), subj:it._subj||run.b.subj, q:stripTags(it.q).slice(0,40), steps:DEC.steps.map(s=>s.q.slice(0,30)), miss:DEC.miss, point:DEC.point }; save();
+  box.innerHTML=`<div class="res ok">${last}<div class="row" style="font-weight:800">📌 ポイント：${esc(DEC.point)}</div>
+    <div class="row">${DEC.miss.length?`つまずいた段階：${DEC.miss.map(k=>k+1).join("・")}（ここがわかっていなかったところ）`:"全部の段階を1回で答えられた。"}</div>
+    <div class="row">この問題は✕として記録し、あとで数字や形を変えた類似問題で確かめます。</div></div>`;
+  DEC=null;
 }
 function flip(){ clearTimeout(run.autoT); const it=curItem(); const ok=!run.last.ok; showResult(it,{correct:ok,read:run.last.read,comment:"（判定を手で直しました）"}); }
 function record(ok){
@@ -943,6 +1003,7 @@ function analysisText(){
       t+=`・${b.title}：${s?.done?`${s.score||"済"}／${Math.round((s.sec||0)/60)}分（目安${b.min}分）${hs.length?`／これまで ${hs.join("→")}→${s.score||"済"}（${hs.length+1}回目）`:""}`:"未実施"}\n`;
       const wl=(store.work||{})[b.id]; if(wl&&wl.length) wl.forEach(x=>{ t+=`　- ${x.label}：${Math.floor(x.sec/60)}分${String(x.sec%60).padStart(2,"0")}秒（目安${x.plan}分）${x.sec>x.plan*60?" ⚠オーバー":""}${x.part?"（途中）":""}\n`; }); }); });
   try{ t+=ondReport(); }catch(e){}
+  try{ const dc=Object.values(store.decomp||{}).sort((x,y)=>y.ts-x.ts).slice(0,30); if(dc.length){ t+=`\n■分解して教えた問題（新しい順）\n`; dc.forEach(x=>{ const dt=new Date(x.ts); t+=`・${dt.getMonth()+1}/${dt.getDate()} ${SUBJ[x.subj]||""}：${x.q}… つまずいた段階：${x.miss.length?x.miss.map(k=>`${k+1}「${x.steps[k]||""}」`).join("、"):"なし"}／ポイント：${x.point}\n`; }); } }catch(e){}
   if((store.extra||[]).length){ t+=`\n■のこり時間でやった弱点\n`; store.extra.forEach(x=>{ const s=store.blocks[x.id]; const dt=new Date(x.ts); t+=`・${dt.getMonth()+1}/${dt.getDate()} ${dt.getHours()}:${String(dt.getMinutes()).padStart(2,"0")} ${SUBJ[x.subj]}（のこり${x.min}分）：${s&&s.done?`${s.score||"済"}／${Math.round((s.sec||0)/60)}分`:"途中"}\n`; }); }
   t+=`\n■教科別（1回目の正答率・1問の平均時間）\n`;
   const plan=[];

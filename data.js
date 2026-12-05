@@ -1184,8 +1184,8 @@ const BLOCKS = [
 { id:"u06-6", day:"d1206", slot:6, type:"drill", min:50, ref:"kt1", title:"📝 国語 期末類似の2回目", lead:"金曜に77%。漢字の書き取りは手で書いて覚える。" },
 { id:"u06-7", day:"d1206", slot:7, type:"drill", min:50, ref:"st1", title:"📝 数学 期末類似の2回目", lead:"木曜に80%。まだ✕だった型を中心に。" },
 { id:"u06-8", day:"d1206", slot:8, type:"drill", min:50, ref:"rt1", title:"📝 理科 期末類似の2回目", lead:"金曜に68%。計算は式を書いてから。" },
-{ id:"d-d1206", day:"d1206", slot:9, subj:"mix", type:"task", min:50, title:"✏️ いつものドリル（5教科10問）", subs:[], lead:"いつもの10問ドリル。終わったら残り時間で5教科の弱点。" },
-{ id:"x06-a", day:"d1206", slot:null, subj:"eigo", type:"task", min:50, title:"英厚②の残り（土曜22:30で終わらなかった分）", subs:[], lead:"残っていたらやる。終わったら「終わる」。" },
+{ id:"c-d1206", day:"d1206", slot:9, subj:"mix", type:"catchup", min:50, days:["d1204","d1205","d1206"], title:"📋 1週間でできていないところ", lead:"今週の予定で終わっていないコマです（英厚②の残りなど）。上からやる。全部終わっていたら5教科の弱点。" },
+{ id:"d-d1206", day:"d1206", slot:null, subj:"mix", type:"task", min:30, title:"✏️ いつものドリル（5教科10問）", subs:[], lead:"時間があれば。" },
 { id:"od-d1206", day:"d1206", slot:null, subj:"eigo", type:"ondoku", min:10, title:"🗣 音読10分（お手本を聞いて読む）" },
 { id:"k-ko", day:"d1203", slot:null, anyday:true, subj:"kokugo", type:"work", min:50, title:"📝 国語テストのやり直し", lead:"返ってきたテストを使います。終わったら✕の問題を📸取り込みしておくと、次から類似問題で出せます。", work:[["✕の問題に印。どこで間ちがえたか書く",5],["答えを見ないで解き直す（ノートに理由・根拠まで）",25],["解けなかった問題は解説を読んで、ノートにまとめる",15],["もう一度、何も見ないで解く",5]] },
 /* 12/2（水）塾 */
@@ -1774,4 +1774,4 @@ const ONDOKU = [
 }
 ];
 
-const DATAVER = { at:"12/5 22:10", note:"12/6（日）弱点の強化を優先" };
+const DATAVER = { at:"12/5 22:30", note:"日曜：弱点優先、🧩分解して教える、21:30は1週間でできていないところ" };
