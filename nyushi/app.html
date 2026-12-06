@@ -190,7 +190,7 @@ function renderHome(){
     return `<button class="tab ${store.day===d?"on":""}" onclick="pickDay('${d}')">${DAYS[d].label}<small>${bs.length}コマ・${done} 終了</small></button>`;
   }).join("") + `<button class="tab ${store.day==="weak"?"on":""}" onclick="pickDay('weak')">弱点<small>まだ✕ ${remaining().length}問${recheckItems().length?`・もう一度 ${recheckItems().length}`:""}</small></button>`
     + `<button class="tab ${store.day==="ondoku"?"on":""}" onclick="pickDay('ondoku')">🗣 音読<small>合格 ${ONDOKU.reduce((s,x)=>s+ondPassCount(x),0)}/${ONDOKU.reduce((s,x)=>s+x.s.length,0)}</small></button>`
-    + `<button class="tab ${store.day==="sub"?"on":""}" onclick="pickDay('sub')">提出物<small>完了 ${SUBS.filter(x=>(store.sub[x.id]||0)>=2).length}/${SUBS.length}</small></button>`;
+;
   renderCount();
   if(store.day==="weak") return renderWeak();
   if(store.day==="sub") return renderSub();
@@ -505,41 +505,77 @@ function ivQ(id, res){
     <div class="lead">💡 ${esc(q.tip)}</div>
     ${last&&last.memo?`<div class="lead" style="font-size:13px">📝 前回のメモ：${esc(last.memo)}</div>`:""}
     <div class="tools"><button class="btn" onclick="sayJA(IV.q.q)">🔊 質問を聞く</button><div class="sp"></div><button class="btn primary" id="ivRecBtn" onclick="ivRec()">🎤 答える</button></div>
-    <div id="ivHeard" style="min-height:22px;font-size:14px;color:var(--sub);margin-top:6px"></div><div id="ivRes">${res||""}</div></div>
+    <div id="ivHeard" style="min-height:22px;font-size:14px;color:var(--sub);margin-top:6px"></div>
+    <details style="margin-top:6px"><summary style="font-size:13px;color:var(--sub)">⌨ マイクが使えないときは、答えを文字で書いて評価してもらう</summary>
+      <textarea id="ivText" rows="4" style="width:100%;margin-top:6px" placeholder="面接で話すつもりの答えを書く"></textarea>
+      <button class="btn sm primary" onclick="ivJudgeText()">この答えを評価してもらう</button></details>
+    <div id="ivRes">${res||""}</div></div>
     <div class="tools"><button class="btn" onclick="showIV(IV.b)">◀ 質問の一覧</button></div>`;
 }
 function sayJA(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="ja-JP"; const v=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u); }catch(e){} }
 let ivRecSt=null;
 async function ivRec(){
   const btn=$("ivRecBtn");
-  if(!ivRecSt){ try{ ivRecSt=await recStart(); }catch(e){ $("ivHeard").textContent="⚠ マイクが使えません："+(e.name||e); ivRecSt=null; return; }
-    btn.textContent="■ 答え終わった"; btn.classList.add("warn"); $("ivHeard").textContent="（録音中… 30〜60秒が目安）";
+  if(!ivRecSt){
+    $("ivHeard").innerHTML="🎤 マイクを準備しています…（許可を聞かれたら「許可」）";
+    try{ SRG.lang="ja-JP"; ivRecSt=await recStart(); if(ivRecSt.sr) srEnsure(true); ivRecSt.base=0; }
+    catch(e){ ivRecSt=null; SRG.lang="en-US";
+      const n=e.name||String(e);
+      $("ivHeard").innerHTML=`<div class="res ng"><div class="row"><b>⚠ マイクが使えません（${esc(n)}）</b></div>
+        <div class="row" style="font-size:13px">${n==="NotAllowedError"?"マイクがブロックされています。アドレスバーの左のアイコン（🔒やⓘ）→「マイク」を「許可」にして、ページを再読み込みしてください。":n==="NotFoundError"?"マイクが見つかりません。マイクの接続を確認してください。":"ドライブのプレビュー画面では使えません。ファイルを<b>ダウンロード</b>して、Chromeで開いてください。"}</div>
+        <div class="row" style="font-size:13px">下の「⌨ 文字で書いて評価」でも、採点とアドバイスがもらえます。</div></div>`; return; }
+    btn.textContent="■ 答え終わった"; btn.classList.add("warn");
+    $("ivHeard").innerHTML=`<div>🔴 録音中 <span id="ivSec">0</span>秒（30〜60秒が目安）</div><div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0"><div id="ivLvl" style="height:100%;width:0;background:var(--ok)"></div></div><div id="ivHeardTxt" style="color:var(--ink,#222)"></div>`;
     ivRecSt.timer=setTimeout(()=>{ if(ivRecSt) ivRec(); }, 120000);
-    ivRecSt.tick=setInterval(()=>{ if(ivRecSt) $("ivHeard").textContent=`（録音中… ${Math.round((Date.now()-ivRecSt.t0)/1000)}秒）`; },1000); return; }
+    ivRecSt.tick=setInterval(()=>{ if(!ivRecSt) return; const e=$("ivSec"); if(e) e.textContent=Math.round((Date.now()-ivRecSt.t0)/1000);
+      const c=ivRecSt.chunks[ivRecSt.chunks.length-1]; if(c){ let pk=0; for(let i=0;i<c.length;i+=8) pk=Math.max(pk,Math.abs(c[i])); const l=$("ivLvl"); if(l) l.style.width=Math.min(100,pk*300)+"%"; if(pk>0.03) ivRecSt.voice=true; } },200);
+    return; }
   clearTimeout(ivRecSt.timer); clearInterval(ivRecSt.tick); btn.disabled=true; btn.textContent="先生が聞いています…";
-  const st=await recStop(ivRecSt); ivRecSt=null; const q=IV.q, sec=Math.round(st.sec||0);
-  if(!apiKey()){ $("ivRes").innerHTML=`<div class="res"><div class="row">Gemini のキーがないので判定できません。録音は「▶自分の声」で聞けます。</div></div>`; btn.disabled=false; btn.textContent="🎤 答える"; return; }
+  const st=await recStop(ivRecSt); ivRecSt=null; SRG.lang="en-US"; srStop();
+  const q=IV.q, sec=Math.round(st.sec||0), said=((st.text||"")+(st.interim||"")).trim();
+  const reset=()=>{ btn.disabled=false; btn.textContent="🎤 答える"; btn.classList.remove("warn"); };
+  if(st.peak<3 && !said){ $("ivHeard").innerHTML=`<div class="res ng"><div class="row">⚠ 声が入っていません（音の大きさ ${st.peak}）。マイクに近づいて、はっきり話してください。だめなら下の「⌨ 文字で書いて評価」を使ってください。</div></div>`; reset(); return; }
+  if(!apiKey()){ $("ivHeard").innerHTML=`<div class="res"><div class="row">聞き取った答え：${esc(said)||"（文字にできませんでした）"}</div><div class="row">採点には設定で Gemini のキーが必要です。</div></div>`; reset(); return; }
+  $("ivHeard").innerHTML=`🤔 先生が採点しています…${said?`<div style="font-size:13px">聞き取り：${esc(said)}</div>`:""}`;
   let g=null;
-  try{ g=await callGeminiParts(`あなたは高校入試の面接官で、中学3年生の面接指導もしています。生徒が面接の質問に声で答えた録音を聞いてください。
+  try{ g=await ivAsk(q, sec, said, [{inline_data:{mime_type:"audio/wav",data:st.wavB64}}]); }
+  catch(e){ /* 音声でだめなら聞き取った文字だけで採点 */
+    if(said){ try{ g=await ivAsk(q, sec, said, []); }catch(e2){} }
+    if(!g){ $("ivRes").innerHTML=`<div class="res ng"><div class="row">⚠ 採点に失敗：${esc(e.message||String(e))}</div><div class="row">もう一度「🎤 答える」か、「⌨ 文字で書いて評価」を使ってください。</div></div>`; reset(); return; } }
+  if(!g.heard) g.heard=said;
+  IV.blob=st.blob; ivShow(q, sec, g);
+}
+async function ivAsk(q, sec, said, parts){
+  const audio=parts.length>0;
+  return callGeminiParts(`あなたは高校入試の面接官で、中学3年生の面接指導もしています。${audio?"生徒が面接の質問に声で答えた録音を聞いてください。":"生徒が面接の質問に答えた内容（文字）を読んでください。"}
 質問：「${q.q}」　（この質問で面接官が見たいこと：${q.look}）
-答えの長さ：${sec}秒（目安30〜60秒）
-1) 録音をそのまま書き起こす（heard）。
+${sec?`答えの長さ：${sec}秒（目安30〜60秒）`:""}
+${said?`端末の聞き取り結果（まちがいがあるかもしれない）：${said}`:""}
+1) ${audio?"録音をそのまま書き起こす":"生徒の答えをそのまま"}（heard）。
 2) よい所を1〜2つ（good）。
-3) 直すとよい所を最大3つ（fix）。内容（具体的なエピソードがあるか、理由と結論があるか）、話し方（声の大きさ・速さ・「えー」の多さ・語尾）、言葉づかい（です・ます、敬語）から。
+3) 直すとよい所を最大3つ（fix）。内容（具体的なエピソードがあるか、理由と結論があるか）${audio?"、話し方（声の大きさ・速さ・「えー」の多さ・語尾）":""}、言葉づかい（です・ます、敬語）から。
 4) 生徒の話した内容を生かして、より良い答え方の例を1つ（better・100〜200字・中学生らしい言葉で。事実を作り足さない。足りない部分は［ここに自分の経験］のように空欄にする）。
 5) score：0〜100。
-JSONのみ：{"heard":"","good":[""],"fix":[""],"better":"","score":0}`, [{inline_data:{mime_type:"audio/wav",data:st.wavB64}}], 3000, "low"); }
-  catch(e){ $("ivRes").innerHTML=`<div class="res ng"><div class="row">⚠ 判定に失敗：${esc(e.message||String(e))}</div></div>`; btn.disabled=false; btn.textContent="🎤 答える"; return; }
-  const rec={ ts:Date.now(), sec, heard:g.heard||"", score:g.score??null, good:g.good||[], fix:g.fix||[], better:g.better||"" };
+JSONのみ：{"heard":"","good":[""],"fix":[""],"better":"","score":0}`, parts, 3000, "low");
+}
+async function ivJudgeText(){
+  const t=($("ivText").value||"").trim(), q=IV.q; if(!t) return;
+  if(!apiKey()){ $("ivRes").innerHTML=`<div class="res"><div class="row">採点には設定で Gemini のキーが必要です。</div></div>`; return; }
+  $("ivRes").innerHTML=`<div class="res"><div class="row">🤔 先生が読んでいます…</div></div>`;
+  try{ const g=await ivAsk(q, 0, t, []); if(!g.heard) g.heard=t; IV.blob=null; ivShow(q, 0, g, true); }
+  catch(e){ $("ivRes").innerHTML=`<div class="res ng"><div class="row">⚠ 採点に失敗：${esc(e.message||String(e))}</div></div>`; }
+}
+function ivShow(q, sec, g, typed){
+  const rec={ ts:Date.now(), sec, heard:g.heard||"", score:g.score??null, good:g.good||[], fix:g.fix||[], better:g.better||"", typed:!!typed };
   const H=ivStore(); (H[q.id]=H[q.id]||[]).push(rec); if(H[q.id].length>10) H[q.id]=H[q.id].slice(-10); save();
-  const html=`<div class="res" style="margin-top:8px"><div class="row" style="font-weight:800">${rec.score!=null?rec.score+"点":""}　${sec}秒${sec<20?"（短すぎ。もう少しくわしく）":sec>80?"（長め。60秒くらいにまとめよう）":""}</div>
+  const html=`<div class="res" style="margin-top:8px"><div class="row" style="font-weight:800">${rec.score!=null?rec.score+"点":""}　${typed?"（文字で回答）":sec+"秒"+(sec<20?"（短すぎ。もう少しくわしく）":sec>80?"（長め。60秒くらいにまとめよう）":"")}</div>
     <div class="row" style="font-size:13px">あなたの答え：${esc(rec.heard)}</div>
     ${rec.good.length?`<div class="row">👍 ${rec.good.map(esc).join("<br>👍 ")}</div>`:""}
     ${rec.fix.length?`<div class="row">🔧 ${rec.fix.map(esc).join("<br>🔧 ")}</div>`:""}
     ${rec.better?`<div class="row" style="background:#f4f8f8;padding:8px;border-radius:8px">💬 答え方の例：${esc(rec.better)}</div>`:""}
-    <div class="row"><button class="btn sm" onclick="ivPlay()">▶ 自分の声を聞く</button></div>
+    ${typed?`<div class="row" style="font-size:13px">文字で書けたら、次は声に出して「🎤 答える」で練習しよう。</div>`:`<div class="row"><button class="btn sm" onclick="ivPlay()">▶ 自分の声を聞く</button></div>`}
     <div class="row" style="font-size:13px">📝 次に使いたいことをメモ：<input id="ivMemo" style="width:100%" placeholder="例：部活の大会の話を入れる" onchange="ivMemo('${q.id}',this.value)"></div></div>`;
-  IV.blob=st.blob; ivQ(q.id, html);
+  ivQ(q.id, html);
 }
 function ivMemo(id,v){ const h=ivStore()[id]; if(h&&h.length){ h[h.length-1].memo=v; save(); } }
 function ivPlay(){ if(IV&&IV.blob){ const a=new Audio(URL.createObjectURL(IV.blob)); a.play(); } }
@@ -1109,7 +1145,7 @@ function analysisText(){
   });
   const ex=BLOCKS.flatMap(b=>b.type==="explain"?b.items.filter(it=>store.explain[it.id]&&!store.explain[it.id].ok).map(it=>it.q):[]);
   if(ex.length) t+=`\n■説明できなかった：${ex.join("、")}\n`;
-  t+=`\n■提出物\n`+SUBS.map(x=>`・${SUBJ[x.subj]} ${x.name}：${SUBST[store.sub[x.id]||0]}（提出 ${x.due}）`).join("\n")+"\n";
+
   t+=`\n■答え合わせの取り込み\n`; let ni=0;
   SUBS.forEach(x=>((store.imp||{})[x.id]||[]).forEach(r=>{ ni++; const b=revBlocks().find(z=>z.id===r.block);
     const left=b?b.items.filter(it=>store.res[it.id]&&!store.res[it.id].ok).length:0;
@@ -1284,12 +1320,12 @@ function srEnsure(force){
   if(!SRG.timer) SRG.timer=setInterval(()=>{ if(SRG.want && !SRG.r){ srEnsure(); } }, 1500);   /* 止まっていたら自動でつなぎ直す */
   if(SRG.r && !force) return;
   if(SRG.r && force){ try{ SRG.r.onend=null; SRG.r.abort(); }catch(e){} SRG.r=null; }
-  const r=new SR(); r.lang="en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1; SRG.r=r; SRG.count=0; SRG.state="start"; srBadge();
+  const r=new SR(); r.lang=SRG.lang||"en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1; SRG.r=r; SRG.count=0; SRG.state="start"; srBadge();
   r.onstart=()=>{ SRG.state="on"; SRG.err=""; SRG.fails=0; SRG.last=Date.now(); srBadge(); };
   SRG.audio=false; r.onaudiostart=()=>{ SRG.last=Date.now(); SRG.audio=true; };
   r.onresult=e=>{ SRG.last=Date.now(); SRG.lastRes=Date.now(); SRG.count=e.results.length; const st=SRG.cur; if(!st) return; let f="", it="";
     for(let i=Math.min(st.base||0,e.results.length);i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) f+=t+" "; else it+=t; }
-    st.text=f; st.interim=it; st.gotSR=true; const h=$("ondHeardTxt"); if(h) h.textContent=(f+it).trim(); };
+    st.text=f; st.interim=it; st.gotSR=true; const h=$("ondHeardTxt")||$("ivHeardTxt"); if(h) h.textContent=(f+it).trim(); };
   r.onerror=e=>{ SRG.err=e.error; if(SRG.cur) SRG.cur.srErr=e.error;
     if(e.error==="not-allowed"||e.error==="service-not-allowed"){ SRG.fails++; } srBadge(); };
   r.onend=()=>{ if(SRG.r===r) SRG.r=null; SRG.count=0; if(SRG.cur) SRG.cur.base=0; SRG.state=SRG.want?"retry":"off"; srBadge();
