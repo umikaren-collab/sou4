@@ -510,7 +510,18 @@ function ivQ(id, res){
       <textarea id="ivText" rows="4" style="width:100%;margin-top:6px" placeholder="面接で話すつもりの答えを書く"></textarea>
       <button class="btn sm primary" onclick="ivJudgeText()">この答えを評価してもらう</button></details>
     <div id="ivRes">${res||""}</div></div>
+    ${ivHist(id)}
     <div class="tools"><button class="btn" onclick="showIV(IV.b)">◀ 質問の一覧</button></div>`;
+}
+function ivHist(id){
+  const h=(ivStore()[id]||[]).slice().reverse(); if(!h.length) return "";
+  const f=t=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`; };
+  return `<div class="card"><div style="font-weight:800">📒 これまでの答え（${h.length}回・新しい順）</div>${h.map((r,i)=>`<details ${i===0?"":""} style="border-top:1px solid #eee;padding:6px 0"><summary><b>${f(r.ts)}</b>　${r.score!=null?r.score+"点":"－"}　${r.typed?"⌨文字":r.sec+"秒"}</summary>
+    <div style="font-size:14px;margin:4px 0">🗣 ${esc(r.heard||"（聞き取れなかった）")}</div>
+    ${(r.good||[]).length?`<div style="font-size:13px">👍 ${r.good.map(esc).join("<br>👍 ")}</div>`:""}
+    ${(r.fix||[]).length?`<div style="font-size:13px">🔧 ${r.fix.map(esc).join("<br>🔧 ")}</div>`:""}
+    ${r.better?`<div style="font-size:13px;background:#f4f8f8;padding:6px;border-radius:8px;margin-top:4px">💬 答え方の例：${esc(r.better)}</div>`:""}
+    ${r.memo?`<div style="font-size:13px">📝 メモ：${esc(r.memo)}</div>`:""}</details>`).join("")}</div>`;
 }
 function sayJA(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="ja-JP"; const v=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u); }catch(e){} }
 let ivRecSt=null;
@@ -581,7 +592,9 @@ function ivMemo(id,v){ const h=ivStore()[id]; if(h&&h.length){ h[h.length-1].mem
 function ivPlay(){ if(IV&&IV.blob){ const a=new Audio(URL.createObjectURL(IV.blob)); a.play(); } }
 function ivReport(){ const H=store.iv||{}; const ks=Object.keys(H); if(!ks.length) return "";
   let t=`\n■面接の練習\n`; ks.forEach(id=>{ const q=MENSETSU.find(x=>x.id===id); const h=H[id]; const last=h[h.length-1];
-    t+=`・${q?q.q:id}：${h.length}回（点数の変化 ${h.map(x=>x.score??"－").join("→")}）\n　最新の答え（${last.sec}秒）：${last.heard}\n　直す所：${(last.fix||[]).join("／")}\n`; }); return t; }
+    t+=`・${q?q.q:id}：${h.length}回（点数の変化 ${h.map(x=>x.score??"－").join("→")}）\n`;
+    h.forEach((r,i)=>{ t+=`　[${i+1}回目 ${r.score??"－"}点・${r.typed?"文字":r.sec+"秒"}] ${r.heard||"（聞き取れず）"}\n`; });
+    t+=`　よい所：${(last.good||[]).join("／")}\n　直す所：${(last.fix||[]).join("／")}\n　答え方の例：${last.better||""}\n${last.memo?`　メモ：${last.memo}\n`:""}`; }); return t; }
 function taskDone(k){ (run.b.subs||[]).forEach(id=>{ if(k>(store.sub[id]||0)) store.sub[id]=k; }); save();
   const left=Math.floor((run.b.min*60-(Date.now()-run.t0)/1000)/60), sj=run.b.subj==="mix"?"all":run.b.subj, day=run.b.day, run_after=run.b.after;
   finishBlock(null);
