@@ -525,6 +525,8 @@ function ivHist(id){
 }
 function sayJA(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="ja-JP"; const v=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u); }catch(e){} }
 let ivRecSt=null;
+const IVMAX=120;
+document.addEventListener("visibilitychange",()=>{ if(document.hidden && typeof ivRecSt!=="undefined" && ivRecSt){ ivRecSt.hiddenStop=true; ivRec(); } });
 async function ivRec(){
   const btn=$("ivRecBtn");
   if(!ivRecSt){
@@ -536,15 +538,17 @@ async function ivRec(){
         <div class="row" style="font-size:13px">${n==="NotAllowedError"?"マイクがブロックされています。アドレスバーの左のアイコン（🔒やⓘ）→「マイク」を「許可」にして、ページを再読み込みしてください。":n==="NotFoundError"?"マイクが見つかりません。マイクの接続を確認してください。":"ドライブのプレビュー画面では使えません。ファイルを<b>ダウンロード</b>して、Chromeで開いてください。"}</div>
         <div class="row" style="font-size:13px">下の「⌨ 文字で書いて評価」でも、採点とアドバイスがもらえます。</div></div>`; return; }
     btn.textContent="■ 答え終わった"; btn.classList.add("warn");
-    $("ivHeard").innerHTML=`<div>🔴 録音中 <span id="ivSec">0</span>秒（30〜60秒が目安）</div><div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0"><div id="ivLvl" style="height:100%;width:0;background:var(--ok)"></div></div><div id="ivHeardTxt" style="color:var(--ink,#222)"></div>`;
-    ivRecSt.timer=setTimeout(()=>{ if(ivRecSt) ivRec(); }, 120000);
-    ivRecSt.tick=setInterval(()=>{ if(!ivRecSt) return; const e=$("ivSec"); if(e) e.textContent=Math.round((Date.now()-ivRecSt.t0)/1000);
+    $("ivHeard").innerHTML=`<div>🔴 録音中 <span id="ivSec">0</span>秒（30〜60秒が目安・2分で自動で止まります）</div><div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0"><div id="ivLvl" style="height:100%;width:0;background:var(--ok)"></div></div><div id="ivHeardTxt" style="color:var(--ink,#222)"></div>`;
+    ivRecSt.timer=setTimeout(()=>{ if(ivRecSt) ivRec(); }, IVMAX*1000);
+    ivRecSt.tick=setInterval(()=>{ if(!ivRecSt) return; const el=(Date.now()-ivRecSt.t0)/1000; if(el>=IVMAX){ ivRec(); return; } const e=$("ivSec"); if(e) e.textContent=Math.round(el)+" / "+IVMAX;
       const c=ivRecSt.chunks[ivRecSt.chunks.length-1]; if(c){ let pk=0; for(let i=0;i<c.length;i+=8) pk=Math.max(pk,Math.abs(c[i])); const l=$("ivLvl"); if(l) l.style.width=Math.min(100,pk*300)+"%"; if(pk>0.03) ivRecSt.voice=true; } },200);
     return; }
+  if(ivRecSt.stopping) return; ivRecSt.stopping=true;
   clearTimeout(ivRecSt.timer); clearInterval(ivRecSt.tick); btn.disabled=true; btn.textContent="先生が聞いています…";
   const st=await recStop(ivRecSt); ivRecSt=null; SRG.lang="en-US"; srStop();
-  const q=IV.q, sec=Math.round(st.sec||0), said=((st.text||"")+(st.interim||"")).trim();
-  const reset=()=>{ btn.disabled=false; btn.textContent="🎤 答える"; btn.classList.remove("warn"); };
+    const reset=()=>{ btn.disabled=false; btn.textContent="🎤 答える"; btn.classList.remove("warn"); };
+const q=IV.q, sec=Math.round(st.sec||0), said=((st.text||"")+(st.interim||"")).trim();
+  if(sec>IVMAX+15){ $("ivHeard").innerHTML=`<div class="res ng"><div class="row">⚠ 録音が ${sec}秒 になっていました（画面が消えて止まらなかったようです）。採点には送っていません。もう一度「🎤 答える」で、2分以内で答えてください。</div></div>`; reset(); return; }
   if(st.peak<3 && !said){ $("ivHeard").innerHTML=`<div class="res ng"><div class="row">⚠ 声が入っていません（音の大きさ ${st.peak}）。マイクに近づいて、はっきり話してください。だめなら下の「⌨ 文字で書いて評価」を使ってください。</div></div>`; reset(); return; }
   if(!apiKey()){ $("ivHeard").innerHTML=`<div class="res"><div class="row">聞き取った答え：${esc(said)||"（文字にできませんでした）"}</div><div class="row">採点には設定で Gemini のキーが必要です。</div></div>`; reset(); return; }
   $("ivHeard").innerHTML=`🤔 先生が採点しています…${said?`<div style="font-size:13px">聞き取り：${esc(said)}</div>`:""}`;
