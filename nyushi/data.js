@@ -1777,7 +1777,7 @@ const ONDOKU = [
 }
 ];
 
-const DATAVER = { at:"12/9 23:50", note:"12/10：まだ✕から・入試プラス③（5教科68問）・録音は2分で自動停止" };
+const DATAVER = { at:"12/10 23:25", note:"12/11：理科まだ✕・typhoon・社会と数学の入試プラス③" };
 
 /* 面接の質問 */
 const MENSETSU = [
@@ -1820,9 +1820,10 @@ BLOCKS.push(
 { id:"n1210-2", day:"d1210", slot:2, subj:"kokugo", type:"weak-plus", min:50, title:"🔁 国語 まだ✕＋入試プラス③（識別・古典・ことわざ）", lead:"まず まだ✕9問（猿も木から落ちる・係り結び・ない／らしいの識別・ゆかし・活用形・目が高い・賢明）。ことわざと古語はノートに意味ごと書く。そのあと入試プラス③。" },
 { id:"n1210-3m", day:"d1210", slot:3, subj:"mix", type:"mini", min:15, title:"🧪 ミニテスト（10問・毎日さいご）", lead:"今日なおした問題と、数日前の問題。まちがえたら明日の弱点に入る。終わったら下のドリルへ。" },
 { id:"n1210-3d", day:"d1210", slot:3, subj:"mix", type:"task", min:35, title:"✏️ いつものドリル（必ずやる）", subs:[], lead:"いつものドリル。終わったら「のこり○分 → 5教科の弱点」ボタンで残り時間も弱点。" },
-{ id:"n1211-0", day:"d1211", slot:0, subj:"rika", type:"weak-plus", min:50, title:"🔁 理科 弱点＋入試プラス", lead:"計算は「式と単位」を書く。まちがえたら🧩の質問に答える。" },
-{ id:"n1211-1", day:"d1211", slot:1, subj:"eigo", type:"weak-plus", min:50, title:"🔁 英語 弱点＋入試プラス", lead:"もう一度（2回以上まちがえた問題）→ 入試プラス（文法・会話・英作文）。まちがえたら🧩の質問に答える。" },
-{ id:"n1211-2", day:"d1211", slot:2, subj:"shakai", type:"weak-plus", min:50, title:"🔁 社会 公民中心（弱点＋入試プラス）", lead:"目標90点。公民（憲法・経済・財政・国際）を中心に。用語は漢字で書く。" },
+{ id:"n1211-0", day:"d1211", slot:0, subj:"rika", type:"weak-plus", min:50, title:"🔁 理科 まだ✕9問＋入試プラス③（地層）", lead:"まず まだ✕9問：炭酸水素ナトリウムの加熱（→炭酸ナトリウム＋二酸化炭素＋水）、だ液＝アミラーゼ、湿度＝水蒸気量÷飽和水蒸気量×100、減数分裂＝半分、Mg:O＝3:2、対流、深成岩、透明半球。<b>計算は式と単位を書く。</b>そのあと入試プラス③（ドリルで✕の地層・岩石・化石）。" },
+{ id:"n1211-1", day:"d1211", slot:1, subj:"eigo", type:"weak-plus", min:50, title:"🔁 英語 typhoon・英作文＋入試プラス③", lead:"最初に <b>typhoon を5回書く</b>（t・y・p・h・o・o・n）。そのあと「You should stay home until the typhoon goes away.」を3回書いてから まだ✕へ。英作文は「I like 〜 the best. It is 〜.」の2文の型で。そのあと入試プラス③（単語・関係代名詞・分詞）。" },
+{ id:"n1211-2a", day:"d1211", slot:2, subj:"shakai", type:"weak-plus", min:25, title:"🔁 社会 入試プラス③（労働・経済・財政）25分", lead:"まだ✕は0問。今日の新しい問題（労働三権・景気と財政政策・インフレ・税・社会保障）。数字や用語は漢字で書く。" },
+{ id:"n1211-2b", day:"d1211", slot:2, subj:"sugaku", type:"drill", ref:"nm3", min:25, title:"📐 数学 入試プラス③（傾き・角度・相似の面積比）25分", lead:"きのうできなかった問題。面積比＝相似比の2乗、体積比＝相似比の3乗（ドリルで✕）。傾き＝(yの差)÷(xの差)。式を書いてから答える。" },
 { id:"n1211-3m", day:"d1211", slot:3, subj:"mix", type:"mini", min:15, title:"🧪 ミニテスト（10問・毎日さいご）", lead:"今日なおした問題と、数日前の問題。まちがえたら明日の弱点に入る。終わったら下のドリルへ。" },
 { id:"n1211-3d", day:"d1211", slot:3, subj:"mix", type:"task", min:35, title:"✏️ いつものドリル（必ずやる）", subs:[], lead:"いつものドリル。終わったら「のこり○分 → 5教科の弱点」ボタンで残り時間も弱点。" }
 );
@@ -2067,7 +2068,7 @@ BLOCKS.push(
   A("nr2-20","電流が磁界から受ける力の向きを逆にする方法（1つ）","電流の向きを逆にする（または磁石の極を逆にする）","正解と同じ内容なら正解。表記のゆれは可。","",[av("コイルに磁石を出し入れすると電流が流れる現象","電磁誘導","正解と同じ内容なら正解。表記のゆれは可。"),av("電磁誘導で流れる電流","誘導電流","正解と同じ内容なら正解。表記のゆれは可。")]),
   ] }
 );
-BLOCKS.forEach(b=>{ if(b.ref && !b.items){ const s=BLOCKS.find(x=>x.id===b.ref); b.items=s.items; b.subj=b.subj||s.subj; } });
+
 BLOCKS.push(
 { id:"nm3", day:"bank", subj:"sugaku", type:"drill", min:50, title:"数学 入試プラス③（傾き・角度・相似の面積比・面積）",
   items:[
@@ -2153,3 +2154,4 @@ BLOCKS.push(
   A("ns3-12","日本の歳入で最も多い税","消費税","正解と同じ内容なら正解。表記のゆれは可。","",[av("国の歳出で最も多い項目","社会保障関係費","正解と同じ内容なら正解。表記のゆれは可。"),av("国の借金の返済や利子に使うお金","国債費","正解と同じ内容なら正解。表記のゆれは可。")]),
   ] }
 );
+BLOCKS.forEach(b=>{ if(b.ref && !b.items){ const s=BLOCKS.find(x=>x.id===b.ref); b.items=s.items; b.subj=b.subj||s.subj; } });
