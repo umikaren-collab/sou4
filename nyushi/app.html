@@ -1022,13 +1022,77 @@ function showResult(it, r, keep){
     <div class="row">${it.exp||""}</div>
     ${!ok?`<div class="fix"><button class="btn" onclick="decomp()">🧩 わからない → 分解して教えて</button></div><div id="decBox"></div>`:""}
     <div class="fix"><button class="btn sm" onclick="flip()">判定がおかしい → ${ok?"✕":"〇"}にする</button><div style="flex:1"></div>
-    <button class="btn primary" onclick="record(${ok})">つぎへ</button></div></div>`;
+    <button class="btn primary" id="nextBtn" onclick="record(${ok})">つぎへ</button></div></div>`;
   clearTimeout(run.autoT);
   const pr=store.res[it.id], subjC=it._subj||run.b.subj;
+  if(!ok && apiKey() && ["sugaku","rika"].includes(subjC)){ const nb=$("nextBtn"); if(nb){ nb.disabled=true; nb.textContent="解説と確認問題のあとで つぎへ"; } kaisetsu(it); return; }
   if(ok && apiKey() && ["sugaku","rika","eigo"].includes(subjC) && pr && nX(pr.h)>=2 && !run.b.type.startsWith("mini") && !(store.decomp&&store.decomp[it.id]&&store.decomp[it.id].check&&!store.decomp[it.id].miss.length)){
     box.insertAdjacentHTML("beforeend",`<div class="res" style="border-left:5px solid var(--warn)"><div class="row" style="font-weight:800">🧠 理解チェック：この問題は前に${nX(pr.h)}回まちがえています。本当にわかっているか、小さな設問で確かめます。</div></div><div id="decBox"></div>`);
     run.decCheck=true; decomp(true); return; }
   if(ok && !r.comment?.includes("手で直し")) run.autoT=setTimeout(()=>{ if(run && curItem()===it) record(true); }, 1200);
+}
+
+/* ---------- 📘 数学・理科の✕：解き方の解説 → 理解できたかの確認問題 ---------- */
+let KAI=null;
+async function kaisetsu(it){
+  const box=$("decBox"); if(!box) return;
+  box.innerHTML=`<div class="res" style="border-left:5px solid var(--accent)"><div class="row">📘 解き方の解説を作っています…</div></div>`;
+  try{
+    const r=await callGeminiParts(`あなたは中学3年生に教える家庭教師です。生徒が次の問題をまちがえました。
+問題：${stripTags(it.q)}
+正解：${it.a.join("／")}
+解説メモ：${stripTags(it.exp||"")}
+生徒の答え：${run.last&&run.last.read||"（なし）"}
+1) 生徒の答えから、どこでまちがえたかを1文で（miss）。答えがない・推測できないときは空文字。
+2) 解き方を3〜5の手順で（steps）。各手順は t（見出し・短く）と d（中学生にわかる説明2文以内。数字を入れた実際の計算・式を書く）。公式は必ず書く。
+3) この問題のポイントを1文で（point）。
+4) 理解できたかを確かめる確認問題を2問（check）。
+ ・1問目：同じ解き方で解ける、数字や物質・場面を変えた問題。
+ ・2問目：「なぜその式・考え方になるのか」「どこに注意するか」を問う問題。
+ ・どちらも4択。選択肢には生徒がしやすい誤り（今回の生徒のまちがいも）を入れる。ans は正解の番号（0始まり）。why は2文以内の説明。
+JSONのみ：{"miss":"","steps":[{"t":"","d":""}],"point":"","check":[{"q":"","choices":["","","",""],"ans":0,"why":""}]}`, [], 3500, "low");
+    if(!r||!r.steps||!r.steps.length||!r.check||!r.check.length) throw new Error("解説を作れませんでした");
+    KAI={ it, r, k:0, miss:[], first:[] };
+    kaiShow();
+  }catch(e){
+    box.innerHTML=`<div class="res"><div class="row">⚠ 解説を作れませんでした：${esc(e.message||String(e))}</div><div class="row">解説：${it.exp||""}</div><div class="fix"><button class="btn" onclick="decomp()">🧩 分解して教えて</button></div></div>`;
+    const nb=$("nextBtn"); if(nb){ nb.disabled=false; nb.textContent="つぎへ"; }
+  }
+}
+function kaiShow(msg){
+  const box=$("decBox"); if(!box||!KAI) return; const r=KAI.r, c=r.check[KAI.k];
+  box.innerHTML=`<div class="res" style="border-left:5px solid var(--accent)">
+    <div class="row" style="font-weight:800">📘 解き方</div>
+    ${r.miss?`<div class="row" style="color:var(--ng)">まちがえたところ：${esc(r.miss)}</div>`:""}
+    ${r.steps.map((s,i)=>`<div class="row"><b>${i+1}. ${esc(s.t)}</b><br>${esc(s.d)}</div>`).join("")}
+    <div class="row" style="font-weight:800">📌 ${esc(r.point||"")}</div></div>
+    <div class="res" style="border-left:5px solid var(--warn);margin-top:8px">
+    <div class="row" style="font-weight:800">✅ わかったか確認（${KAI.k+1} / ${r.check.length}）</div>
+    <div class="row" style="font-size:17px">${esc(c.q)}</div>
+    <div class="fix" style="flex-direction:column;align-items:stretch">${c.choices.map((x,i)=>`<button class="btn" style="text-align:left" onclick="kaiAns(${i})">${"ABCD"[i]}. ${esc(x)}</button>`).join("")}</div>
+    ${msg||""}</div>`;
+}
+function kaiAns(i){
+  const c=KAI.r.check[KAI.k];
+  if(KAI.first[KAI.k]==null) KAI.first[KAI.k]=(i===+c.ans);
+  if(i===+c.ans){
+    const why=`<div class="row" style="color:var(--ok)">⭕ 正解。${esc(c.why||"")}</div>`;
+    if(KAI.k+1<KAI.r.check.length){ KAI.k++; return kaiShow(why); }
+    return kaiEnd(why);
+  }
+  if(!KAI.miss.includes(KAI.k)) KAI.miss.push(KAI.k);
+  kaiShow(`<div class="row" style="color:var(--ng)">✕ ちがいます。</div><div class="row">💡 ${esc(c.why||"")}</div><div class="row" style="color:var(--sub)">上の解き方をもう一度読んで、選びなおそう。</div>`);
+}
+function kaiEnd(last){
+  const it=KAI.it, ok=!KAI.miss.length;
+  store.kai=store.kai||{}; (store.kai[it.id]=store.kai[it.id]||[]).push({ ts:Date.now(), subj:it._subj||run.b.subj, q:stripTags(it.q).slice(0,40), miss:KAI.r.miss||"", point:KAI.r.point||"", ok, wrong:KAI.miss.map(k=>k+1) });
+  if(store.kai[it.id].length>5) store.kai[it.id]=store.kai[it.id].slice(-5);
+  save();
+  const box=$("decBox");
+  box.insertAdjacentHTML("beforeend",`<div class="res ${ok?"ok":""}" style="margin-top:8px">${last}<div class="row" style="font-weight:800">${ok?"🧠 理解OK！ 解き方がわかりました。":"⚠ 確認問題でまちがえたところがありました。下の「🧩 分解」で1段ずつ確かめよう。"}</div>
+    ${ok?"":`<div class="fix"><button class="btn" onclick="decomp()">🧩 分解して1段ずつ確かめる</button></div>`}</div>`);
+  const nb=$("nextBtn"); if(nb){ nb.disabled=false; nb.textContent="つぎへ"; }
+  KAI=null;
 }
 /* ---------- 🧩 分解して教える：小さな段階の設問で、どこがわからないかを確かめながら解説 ---------- */
 let DEC=null;
@@ -1139,6 +1203,7 @@ function analysisText(){
       const wl=(store.work||{})[b.id]; if(wl&&wl.length) wl.forEach(x=>{ t+=`　- ${x.label}：${Math.floor(x.sec/60)}分${String(x.sec%60).padStart(2,"0")}秒（目安${x.plan}分）${x.sec>x.plan*60?" ⚠オーバー":""}${x.part?"（途中）":""}\n`; }); }); });
   try{ t+=ondReport(); }catch(e){}
   try{ t+=ivReport(); }catch(e){}
+  try{ const ka=Object.values(store.kai||{}).flat().sort((x,y)=>y.ts-x.ts).slice(0,40); if(ka.length){ t+=`\n■解き方の解説と理解の確認（数学・理科の✕・新しい順）\n`; ka.forEach(x=>{ const dt=new Date(x.ts); t+=`・${dt.getMonth()+1}/${dt.getDate()} ${SUBJ[x.subj]||""}：${x.q}… 確認問題 ${x.ok?"〇（理解OK）":"✕（"+x.wrong.join("・")+"問目でまちがい）"}${x.miss?"／まちがえた所："+x.miss:""}\n`; }); } }catch(e){}
   try{ const dc=Object.values(store.decomp||{}).sort((x,y)=>y.ts-x.ts).slice(0,30); if(dc.length){ t+=`\n■分解して教えた問題（新しい順）\n`; dc.forEach(x=>{ const dt=new Date(x.ts); t+=`・${dt.getMonth()+1}/${dt.getDate()} ${x.check?"[理解チェック"+(x.miss.length?"✕":"〇")+"] ":""}${SUBJ[x.subj]||""}：${x.q}… つまずいた段階：${x.miss.length?x.miss.map(k=>`${k+1}「${x.steps[k]||""}」`).join("、"):"なし"}／ポイント：${x.point}\n`; }); } }catch(e){}
   if((store.extra||[]).length){ t+=`\n■のこり時間でやった弱点\n`; store.extra.forEach(x=>{ const s=store.blocks[x.id]; const dt=new Date(x.ts); t+=`・${dt.getMonth()+1}/${dt.getDate()} ${dt.getHours()}:${String(dt.getMinutes()).padStart(2,"0")} ${SUBJ[x.subj]}（のこり${x.min}分）：${s&&s.done?`${s.score||"済"}／${Math.round((s.sec||0)/60)}分`:"途中"}\n`; }); }
   t+=`\n■教科別（1回目の正答率・1問の平均時間）\n`;
