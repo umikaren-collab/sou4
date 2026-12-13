@@ -9,6 +9,10 @@ const pool={}; BLOCKS.filter(b=>b.day==='bank').forEach(b=>{ pool[b.subj]=(pool[
 const refUsed=new Set(); let bad=0;
 for(const d of days){ const bl=BLOCKS.filter(b=>b.day===d).sort((a,b)=>a.slot-b.slot);
   for(const b of bl){
+    if(b.type==='loop'){ const p=pool[b.subj]||[]; const take=Math.min(b.n||30,p.length); pool[b.subj]=p.slice(take);
+      console.log(`OK  ${d} ${b.id} ${b.subj} 一問一答 ${b.n}問（新しい問題 ${take}問＋前にやった問題で補充）`); continue; }
+    if(b.type==='fix'){ const need=Math.ceil((b.min||50)/2.5); const p=pool[b.subj]||[]; const take=Math.min(need,p.length);
+      console.log(`${take>=need?'OK ':'注意'} ${d} ${b.id} ${b.subj} ✕の補強 ${b.min}分（✕がなくなったときの予備：新しい問題 ${take}/${need}${take>=need?'':'・足りない分は総復習で補充'}）`); pool[b.subj]=p.slice(take); continue; }
     if(b.type==='weak-plus'&&b.subj!=='all'){ const need=Math.ceil((b.min||50)/2.5); const p=pool[b.subj]||[]; const take=Math.min(need,p.length);
       pool[b.subj]=p.slice(take); const ok=take>=need; if(!ok) bad++;
       console.log(`${ok?'OK ':'不足'} ${d} ${b.id} ${b.subj} ${b.min}分 必要${need} 新しい問題${take}${ok?'':' → 総復習で補充（新しい問題を追加すること）'}`); }
