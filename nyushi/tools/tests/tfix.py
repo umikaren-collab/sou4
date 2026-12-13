@@ -54,13 +54,6 @@ async def main():
         # 4 翌日のミニテスト
         await pg.evaluate("Object.values(store.fix).forEach(f=>f.ts-=864e5); save()")
         mi=await pg.evaluate("miniItems().map(x=>x.id+'/'+x._subj+(x._fx2?'*':''))"); print('MINI', len(mi), mi)
-        # 5 一問一答
-        await pg.evaluate("goHome(); startBlock('n1218-1b')"); await pg.wait_for_timeout(150); await show('LOOP-INTRO',300)
-        await pg.evaluate("loopNext()"); first=await pg.evaluate("curItem().id"); await show('LOOP1',250)
-        await pg.evaluate("showResult(curItem(),{correct:false,read:'x'})"); await pg.evaluate("record(false)")
-        for k in range(3): await pg.evaluate("showResult(curItem(),{correct:true,read:'x'}); record(true)")
-        print('requeued', first, await pg.evaluate("curItem().id"))
-        await pg.evaluate("while(run.lq.length){ record(true); }"); await pg.wait_for_timeout(150); await show('LOOP-FIN',400)
         a=await pg.evaluate("analysisText()")
         for key in ['■✕の補強','■一問一答']:
             i=a.find(key); print(a[i:i+300] if i>=0 else 'MISSING '+key)
