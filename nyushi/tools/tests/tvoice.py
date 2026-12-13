@@ -4,14 +4,14 @@ async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch(); ctx=await br.new_context(viewport={'width':420,'height':900})
         st=open('/tmp/store_1203.json').read()
-        await ctx.add_init_script("""(()=>{const o=Date.now;const off=new Date(2026,11,18,20,5).getTime()-o();const N=Date;window.Date=class extends N{constructor(...a){super(...(a.length?a:[o()+off]))} static now(){return o()+off}};})();
+        await ctx.add_init_script("""(()=>{const o=Date.now;const off=new Date(2026,11,15,22,45).getTime()-o();const N=Date;window.Date=class extends N{constructor(...a){super(...(a.length?a:[o()+off]))} static now(){return o()+off}};})();
         const FSR=class{ start(){ window.LASTREC=this; } abort(){} stop(){} }; Object.defineProperty(window,'webkitSpeechRecognition',{value:FSR,configurable:true,writable:true}); Object.defineProperty(window,'SpeechRecognition',{value:FSR,configurable:true,writable:true});
         if(!localStorage.getItem('sou4-kimatsu-2026-11')) localStorage.setItem('sou4-kimatsu-2026-11', %s);""" % json.dumps(st))
         pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto('file:///home/claude/sou4/nyushi/nyushi.html'); await pg.wait_for_timeout(500)
         await pg.evaluate("window.apiKey=()=>'k'; window.speechSynthesis.speak=()=>{}; window.callGeminiParts=async(pr)=>({correct:pr.includes('ニジュウイチ'),comment:'同じ読み'}); 0")
         S=lambda: pg.inner_text('#stage')
-        await pg.evaluate("startBlock('n1218-1b')"); await pg.wait_for_timeout(200)
+        await pg.evaluate("startBlock('n1215-3s')"); await pg.wait_for_timeout(200)
         print('N', await pg.evaluate("run.items.length"), 'maxlen', await pg.evaluate("Math.max(...run.items.map(x=>voAnsList(x)[0].length))"))
         await pg.evaluate("loopNext()"); await pg.wait_for_timeout(100)
         it=await pg.evaluate("({q:stripTags(curItem().q),a:curItem().a[0]})"); print('Q',it)
@@ -24,6 +24,12 @@ async def main():
             await pg.evaluate("VO.t0-=9000"); await pg.wait_for_timeout(400)
             print('TIMEOUT', k, cur, (await pg.inner_text('#voRes'))[:60].replace('\n',' '))
             await pg.evaluate("voNext(false)"); await pg.wait_for_timeout(100)
+            scr=(await S())[:90].replace('\n',' / '); print('  AFTER-X', k, scr)
+            if k==0:
+                await pg.evaluate("""(()=>{ const a=run.queue[0]?run.queue[0].a[0]:''; })()""")
+                await pg.evaluate("""LASTREC.onresult({results:[Object.assign([{transcript:'答えは'+ORAL.it.a[0]}],{isFinal:true})]})"""); await pg.wait_for_timeout(1200)
+            elif k==1:
+                await pg.evaluate("document.querySelector('#stage .btn.primary').click()"); await pg.evaluate("document.querySelector('#stage .btn.primary').click()"); await pg.evaluate("document.querySelector('#stage .btn.ok').click()"); await pg.wait_for_timeout(100)
             # skip others with correct until same item comes back
             for _ in range(5):
                 if await pg.evaluate(f"!!VO && curItem().id==='{cur}'") : break

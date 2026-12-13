@@ -813,12 +813,7 @@ function miniItems(){
     .sort((p,q)=>F[p].ts-F[q].ts).slice(0,5).map(id=>all.find(x=>x.id===id)).filter(Boolean).map(it=>Object.assign(memCard(it),{_fx2:true,_mini:true}));
   const ids=new Set(fx.map(x=>x.id));
   let base=fx.concat(miniItems0().filter(x=>!ids.has(x.id)));
-  /* 社会を毎日5問（社会は40点＝8割が目標） */
-  const nS=base.slice(0,10).filter(x=>x._subj==="shakai").length;
-  if(nS<5){ const used=new Set(base.map(x=>x.id)), R=id=>store.res[id];
-    const add=shuf(all.filter(it=>it._subj==="shakai" && !used.has(it.id) && R(it.id) && (R(it.id).h||"").includes("✕"))).sort((p,q)=>(R(p.id).ok?1:0)-(R(q.id).ok?1:0)).slice(0,5-nS).map(it=>Object.assign(vv(it),{_mini:true}));
-    const keep=base.slice(0,10), drop=add.length?keep.filter(x=>x._subj!=="shakai"&&!x._fx2).slice(-add.length):[];
-    base=keep.filter(x=>!drop.includes(x)).concat(add); }
+  /* 社会は毎日の「社会の声の一問一答」でやるので、ミニテストは全教科の定着確認 */
   return base.slice(0, Math.max(10, fx.length));
 }
 function miniItems0(){
@@ -896,7 +891,7 @@ function finishBlock(score){
 }
 function quitBlock(){ modal(`<div style="font-size:18px;font-weight:800;margin-bottom:8px">ホームにもどる？</div><div class="lead">ここまでの〇×は記録されます。</div>
   <div class="tools"><div class="sp"></div><button class="btn" onclick="closeModal()">つづける</button><button class="btn primary" onclick="closeModal();goHome()">ホームにもどる</button></div>`); }
-function goHome(){ try{ voStop(); }catch(e){} VO=null; clearInterval(clockTimer); run=null; try{ if(typeof OND!=="undefined" && OND){ OND=null; } ondStopAudio(); }catch(e){} hidePad(); try{speechSynthesis.cancel();}catch(e){}
+function goHome(){ try{ voStop(); }catch(e){} VO=null; try{ if(ORAL&&ORAL.rec) ORAL.rec.abort(); }catch(e){} ORAL=null; clearInterval(clockTimer); run=null; try{ if(typeof OND!=="undefined" && OND){ OND=null; } ondStopAudio(); }catch(e){} hidePad(); try{speechSynthesis.cancel();}catch(e){}
   $("run").classList.add("hidden"); $("home").classList.remove("hidden"); renderHome(); window.scrollTo(0,0); }
 
 /* ============================================================
@@ -1476,6 +1471,11 @@ function loopRecord(ok){
     store.loopLeft=store.loopLeft||{}; store.loopLeft[run.b.subj]=run.lq.map(x=>x.id); save();
     hidePad(); memStart(it); FX.after=()=>{ (run.lwrite=run.lwrite||{})[id]=FX.n; FX=null; loopNext(); };
     $("stage").insertAdjacentHTML("afterbegin",`<div class="hintbox" style="margin-bottom:8px">✍ この問題は3回まちがえました。ノートに書いて覚えよう（漢字もしっかり）。</div>`); return; }
+  if(!ok && run.lmiss[id]===1 && run.b.voice && voOK()){   /* 1回目の✕：問題と答えを声に出して読む */
+    store.loopLeft=store.loopLeft||{}; store.loopLeft[run.b.subj]=run.lq.map(x=>x.id); save(); return oralShow(it); }
+  if(!ok){   /* 2回目の✕（手書きの一問一答は1回目から）：その場でノートに書く（見て1回 → 隠して1回。書けるまで） */
+    store.loopLeft=store.loopLeft||{}; store.loopLeft[run.b.subj]=run.lq.map(x=>x.id); save();
+    run.lwrite=run.lwrite||{}; run.lwrite[id]=(run.lwrite[id]||0); return qwShow(it,"look"); }
   store.loopLeft=store.loopLeft||{}; store.loopLeft[run.b.subj]=run.lq.map(x=>x.id);
   save(); loopNext();
 }
@@ -1485,12 +1485,12 @@ function loopFinish(stopped){
   const miss=Object.keys(run.lmiss), score=n?Math.round(first/n*100):null;
   const prevB=store.blocks[b.id]; const hist=((prevB&&prevB.hist)||[]).concat(prevB&&prevB.done?[{score:prevB.score, sec:prevB.sec, ts:prevB.ts}]:[]).slice(-9);
   store.blocks[b.id]={ done:true, score:score!=null?score+"%":null, sec, ts:Date.now(), hist, loop:{ n, first, answers:run.lans, miss:miss.length, left:stopped?run.lq.length:0 } };
-  store.loopLog=(store.loopLog||[]).concat([{ ts:Date.now(), id:b.id, subj:b.subj, n, first, answers:run.lans, left:stopped?run.lq.length:0, miss:miss.map(id=>[id,run.lmiss[id]]) }]).slice(-40);
+  store.loopLog=(store.loopLog||[]).concat([{ ts:Date.now(), id:b.id, subj:b.subj, n, first, answers:run.lans, rd:run.lread||0, w:Object.values(run.lwrite||{}).reduce((s,x)=>s+x,0), left:stopped?run.lq.length:0, miss:miss.map(id=>[id,run.lmiss[id]]) }]).slice(-40);
   save(); clearInterval(clockTimer); hidePad(); run.qt0=null;
   const hard=miss.sort((p,q)=>run.lmiss[q]-run.lmiss[p]).slice(0,5).map(id=>{ const it=run.items.find(x=>x.id===id); return it?`<div class="row">・${esc(stripTags(it.q).slice(0,30))} → <b>${esc(it.a[0])}</b>（${run.lmiss[id]}回まちがえた）</div>`:""; }).join("");
   $("stage").innerHTML=`<div class="card" style="text-align:center"><div class="lead">${b.title}</div>
     <div class="big">${stopped?"ここまで":"全問〇！"}</div>
-    <div class="lead">${n}問：1回目で〇 <b>${first}問</b>／答えた回数 ${run.lans}回${stopped?`<br>のこり ${run.lq.length}問は、次の一問一答の最初に出ます。`:""}<br>かかった時間：${Math.round(sec/60)}分（目安 ${b.min}分）</div>
+    <div class="lead">${n}問：1回目で〇 <b>${first}問</b>／答えた回数 ${run.lans}回／音読 ${run.lread||0}回／ノートに書いた回数 ${Object.values(run.lwrite||{}).reduce((s,x)=>s+x,0)}回${stopped?`<br>のこり ${run.lq.length}問は、次の一問一答の最初に出ます。`:""}<br>かかった時間：${Math.round(sec/60)}分（目安 ${b.min}分）</div>
     ${hard?`<div class="res" style="text-align:left;margin-top:8px"><div class="row" style="font-weight:800">何回もまちがえた問題（ノートに書いておこう）</div>${hard}</div>`:""}</div>
     <div class="tools"><div class="sp"></div><button class="btn primary" onclick="goHome()">つぎへ（ホーム）</button></div>`;
   $("rProg").style.width="100%";
@@ -1559,17 +1559,51 @@ JSONのみ:{"correct":true/false,"comment":"15字以内"}`, [], 200, "minimal");
   $("voRes").innerHTML=`<div class="res ${ok?"ok":"ng"}"><span class="mark">${ok?"〇":"✕"}</span><div class="row"><b>聞きとり</b>${esc(head)}</div>
     <div class="row"><b>正解</b><span style="font-size:20px;font-weight:800">${esc(it.a[0])}</span></div>${comment?`<div class="row" style="color:var(--sub)">${esc(comment)}</div>`:""}
     <div class="fix"><button class="btn sm" onclick="voFlip(${!ok})">判定がおかしい → ${ok?"✕":"〇"}にする</button><div style="flex:1"></div><button class="btn primary" id="voNext" onclick="voNext(${ok})">つぎへ</button></div></div>`;
-  { const s=nick("spi"), L=run.lq?run.lq.length:0, msgs=ok?[`いいね、次！`,`ナイス！`,`その調子！`,L<=10?`あと${L}問で全部〇！`:`テンポいいよ！`]:[`だいじょうぶ、3問あとにもう一回来るよ。正解を声に出して1回言っておこう。`,`おしい！ 正解を声に出して1回言っておこう。`];
+  { const s=nick("spi"), L=run.lq?run.lq.length:0, msgs=ok?[`いいね、次！`,`ナイス！`,`その調子！`,L<=10?`あと${L}問で全部〇！`:`テンポいいよ！`]:[`だいじょうぶ。直して、3問あとにリベンジ！`,`おしい！ 直せば次は取れる。`];
     $("voRes").insertAdjacentHTML("beforeend",`<div style="font-size:14px;color:var(--accent);font-weight:700;margin-top:4px">🔁 ${esc(s)}：${esc(msgs[Math.floor(Math.random()*msgs.length)])}${ok||run.b.subj!=="shakai"?"":" 社会は合格の柱。ここは絶対取ろう。"}</div>`); }
   my.ok=ok; if(ok) my.auto=setTimeout(()=>{ if(VO===my) voNext(true); }, 900);
 }
 function voFlip(ok){ if(VO){ clearTimeout(VO.auto); VO.ok=ok; } voNext(ok); }
 function voNext(ok){ if(!VO) return; clearTimeout(VO.auto); VO=null; record(ok); }
 
+/* ---------- 一問一答の1回目の✕：問題と答えを声に出して読む ---------- */
+let ORAL=null;
+function oralShow(it){
+  hidePad(); voStop(); VO=null;
+  const my=ORAL={ it, heard:[], ok:false, rec:null, t0:Date.now() };
+  $("stage").innerHTML=`<div class="ref" style="margin-bottom:4px">🗣 まちがえた問題は、問題と答えを声に出して読もう（2回目にまちがえたら、ノートに書く）</div>
+    <div class="card"><div class="qtext">${it.q}</div><div class="res" style="margin-top:10px"><div class="row"><b>正解</b><span style="font-size:24px;font-weight:800">${esc(it.a[0])}</span></div>${it.exp?`<div class="row">${it.exp}</div>`:""}</div>
+    <div style="margin-top:8px;font-size:15px">🔴 「<b>${esc(stripTags(it.q).replace(/[（(][^）)]*[）)]$/,"").slice(0,40))}</b>、<b>${esc(it.a[0])}</b>」と、はっきり読もう</div>
+    <div id="orHeard" style="margin-top:6px;color:var(--sub);min-height:24px"></div>
+    <div style="margin-top:6px;font-size:14px;color:var(--accent);font-weight:700">🔁 ${esc(nick("spi"))}：声に出すと覚えやすいよ。読んだら3問あとにリベンジ！</div></div>
+    <div class="tools"><div class="sp"></div><button class="btn primary" id="orNext" onclick="oralDone()">読んだ → つぎへ</button></div>`;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return;
+  try{ const r=new SR(); r.lang="ja-JP"; r.interimResults=true; r.continuous=true; r.maxAlternatives=3; my.rec=r;
+    r.onresult=e=>{ if(ORAL!==my) return; let txt=""; for(let i=0;i<e.results.length;i++){ txt+=e.results[i][0].transcript; if(e.results[i].isFinal) for(let k=0;k<e.results[i].length;k++) my.heard.push(e.results[i][k].transcript); }
+      const h=$("orHeard"); if(h) h.textContent="🗣 "+txt;
+      if(!my.ok && voLocal(my.heard.concat([txt]), it)){ my.ok=true; if(h) h.innerHTML="🗣 "+esc(txt)+"　<b style='color:var(--ok)'>⭕ 言えた！</b>"; setTimeout(()=>{ if(ORAL===my) oralDone(); }, 900); } };
+    r.onend=()=>{ if(ORAL===my && !my.ok && Date.now()-my.t0<20000){ try{ r.start(); }catch(e){} } };
+    r.start(); }catch(e){}
+}
+function oralDone(){ const my=ORAL; if(!my) return; ORAL=null; try{ my.rec&&my.rec.abort(); }catch(e){} run.lread=(run.lread||0)+1; loopNext(); }
+
+/* ---------- 一問一答の✕：その場でノートに書く（カキ丸） ---------- */
+function qwShow(it, st, msg){
+  hidePad(); run.qw={it,st};
+  const c=it, ans=`<div class="res" style="margin-top:10px"><div class="row"><b>正解</b><span style="font-size:24px;font-weight:800">${esc(c.a[0])}</span></div>${c.exp?`<div class="row">${c.exp}</div>`:""}</div>`;
+  let h=`<div class="ref" style="margin-bottom:4px">✍ まちがえた問題は、その場で書いて覚える（この問題 ${run.lmiss[it.id]||1}回目のまちがい）</div><div class="card"><div class="qtext">${c.q}</div>${st!=="hide"?ans:""}
+    <div style="margin-top:8px;font-size:14px;color:var(--accent);font-weight:700">✍ ${esc(nick("kaki"))}：${st==="look"?"ノートに正解を<b>見ながら1回</b>。漢字もていねいに。":st==="hide"?"答えは隠したよ。<b>見ないで1回</b>書いてみよう。":"ノートの答えは、正解と一字一句同じ？"}</div>${msg||""}</div>
+    <div class="tools"><div class="sp"></div>`;
+  if(st==="look") h+=`<button class="btn primary" onclick="run.lwrite[run.qw.it.id]++;qwShow(run.qw.it,'hide')">書いた</button>`;
+  if(st==="hide") h+=`<button class="btn primary" onclick="qwShow(run.qw.it,'judge')">書けた → 答えを見る</button>`;
+  if(st==="judge") h+=`<button class="btn ng" onclick="run.lwrite[run.qw.it.id]++;qwShow(run.qw.it,'look','<div class=row style=&quot;color:var(--ng)&quot;>もう一度、見て1回 → 隠して1回。</div>')">✕ ちがった</button><button class="btn ok" onclick="run.lwrite[run.qw.it.id]++;run.qw=null;loopNext()">〇 書けた → つぎへ</button>`;
+  $("stage").innerHTML=h+`</div>`;
+}
+
 function loopReport(){
   const L=store.loopLog||[]; if(!L.length) return "";
   let t=`\n■一問一答（全問正解するまで）\n`;
-  L.slice(-15).forEach(x=>{ const d=new Date(x.ts); t+=`・${d.getMonth()+1}/${d.getDate()} ${SUBJ[x.subj]||""}：${x.n}問・1回目〇 ${x.first}問・答えた回数 ${x.answers}${x.left?`・のこり${x.left}問`:"・全問〇"}${x.miss.length?`／何回もまちがえた：${x.miss.filter(m=>m[1]>=2).map(m=>m[0]+"×"+m[1]).join("、")||"なし"}`:""}\n`; });
+  L.slice(-15).forEach(x=>{ const d=new Date(x.ts); t+=`・${d.getMonth()+1}/${d.getDate()} ${SUBJ[x.subj]||""}：${x.n}問・1回目〇 ${x.first}問・答えた回数 ${x.answers}${x.rd?`・音読 ${x.rd}回`:""}${x.w!=null?`・ノートに書いた ${x.w}回`:""}${x.left?`・のこり${x.left}問`:"・全問〇"}${x.miss.length?`／何回もまちがえた：${x.miss.filter(m=>m[1]>=2).map(m=>m[0]+"×"+m[1]).join("、")||"なし"}`:""}\n`; });
   return t;
 }
 
