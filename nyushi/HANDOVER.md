@@ -81,7 +81,7 @@
   - `nyushi/tools/tests/`：Playwrightテスト（tn1, tn4〜tn7, tm1, **tfix**＝答え合わせ・補強・ミニ・一問一答, **tvoice**＝声の一問一答）とテスト用ストア store_1203.json（tn6・tm1 は古い仕様のため失敗する）
   - テストはパスが `/tmp/store_1203.json`・`/home/claude/nyushi/nyushi.html` 固定なので、作業場所に合わせてコピーするか書き換える
 - **ドライブ**：kimatsu フォルダ（id `1ONeDAz1gipb8JOjI7116GVv6IplSFF6m`）
-  - 現行：`入試対策アプリ.html`（id `1N5ZvTzABeCh2Uhhv43JG11wmVBpmT6i5`、12/14 02:00 版）。1つ前は `旧_入試対策アプリ_1214_0145.html`
+  - 現行：`入試対策アプリ.html`（id `1dx-os3u_JhqK5J_pNBcFuPsueIK7Bexj`、12/14 02:15 版）。1つ前は `旧_入試対策アプリ_1214_0200.html`
   - 旧版は `旧_入試対策アプリ_XXXX.html` に改名して残している（`_1208不具合版` は開かない）
   - 毎晩の分析ファイルもこのフォルダ
 - 本人は Chromebook の Chrome で、ダウンロードしたファイルを開いて使う。localStorage キー `sou4-nyushi-2027`（旧 `sou4-kimatsu-2026-11` から移行）
