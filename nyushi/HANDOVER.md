@@ -1,7 +1,7 @@
 # 引継書：入試対策アプリ（中3・高校入試対策）
 
 作成：2026-12-14 01:00 JST（前のチャットからの引き継ぎ）
-**データは機密扱い。GitHub sou4・sou3 は非公開のまま。APIキーは絶対にファイルやpushに含めない（push前に `grep -c AIza` が 0 であることを必ず確認）。**
+**データは機密扱い。GitHub sou4・sou3 は非公開のまま。APIキーは絶対にファイルやpushに含めない（push前に nyushi.html などで Google APIキーの先頭4文字（A・I・z・a）を grep -c して 0 であることを必ず確認）。**
 
 ---
 
@@ -110,7 +110,7 @@
 2. `node check_capacity.js data.js <分析ファイル> d1214 d1215 …` で各コマの問題数を確認（不足があれば問題を足す）
 3. Playwright テストを実行（エラーなし ERRS [] を確認）
 4. app.html・data.js・nyushi.html を sou4/nyushi/ にコピー
-5. `grep -c AIza` が 0 を確認
+5. Google APIキーの先頭4文字を grep -c して 0 を確認
 6. git commit（末尾にトレーラー）→ push（push はユーザー承認済み）
    ```
    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
