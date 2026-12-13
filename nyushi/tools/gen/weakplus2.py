@@ -1,0 +1,36 @@
+import sys; sys.path.insert(0,'/home/claude/gen')
+exec(open('/home/claude/gen/weakplus.py').read().split("out=[")[0])
+C="that / which の有無、a / the のちがいは可。表記のゆれは可。"
+EIGO2=[
+("A","「突然の」を英語で（つづりに注意）","sudden",[("「突然、雨が降り出した」を英語で","Suddenly, it began to rain.","Suddenly it started raining. なども正解。"),("sudden の意味","突然の")],"s-u-d-d-e-n（d が2つ）"),
+("A","「大統領」を英語で（つづりに注意）","president",[("「アメリカの大統領」を英語で","the President of the United States","the President of America なども正解。"),("president の意味","大統領")],"p-r-e-s-i-d-e-n-t"),
+("A","「旅行の準備をする」を英語で","prepare for the trip",[("「彼は試合の準備をした」を英語で","He prepared for the game."),("prepare for の意味","〜の準備をする")]),
+("A","「しばらくして、彼女はほほえんだ」を英語で","After a while, she smiled.",[("「しばらくの間、待ってください」を英語で","Please wait for a while."),("after a while の意味","しばらくして")]),
+("A","英訳。「これは英語で書かれた手紙です。」","This is a letter written in English.",[("英訳。「これはフランスで作られたかばんです。」","This is a bag made in France."),("英訳。「私はケンによって撮られた写真が好きです。」","I like the pictures taken by Ken.")],"名詞＋過去分詞（〜された）","which is written なども正解。表記のゆれは可。"),
+("A","英訳。「日本で一番人気のあるスポーツは野球です。」→ The most popular sport (　) in Japan is baseball.（プレーされている）","played",[("The language (　) in Canada are English and French.（話されている）","spoken"),("This is a temple (　) 500 years ago.（建てられた）","built")]),
+("A","英訳。「ベンチにすわっている女性は私の母です。」","The woman sitting on the bench is my mother.",[("英訳。「あそこで泣いている少年はだれですか。」","Who is the boy crying over there?"),("英訳。「私はギターをひいている少女を知っています。」","I know the girl playing the guitar.")],"名詞＋〜ing（〜している）"),
+("A","（ ）に1語。The man (　) a red cap is my uncle.（赤い帽子をかぶっている）","wearing",[("The boy (　) with Tom is Ken.（トムと話している）","talking"),("Look at the bird (　) in the sky.（空を飛んでいる）","flying")]),
+("A","英訳。「あなたが昨日会った女性はだれですか。」","Who is the woman you met yesterday?",[("英訳。「あなたがきのう読んだ本はおもしろかったですか。」","Was the book you read yesterday interesting?",C),("英訳。「これは私が先週買ったペンです。」","This is the pen I bought last week.",C)],"名詞＋主語＋動詞",C),
+("A","並べかえ。[ you / the girl / is / who / saw ] at the station?","Who is the girl you saw at the station?",[("[ the song / I / is / like / this / best ].","This is the song I like best."),("[ he / the bag / is / carrying / heavy ].","The bag he is carrying is heavy.")]),
+("A","（ ）に who / which。This is the cake (　) my sister made.","which",[("I have a friend (　) plays the drums.","who"),("The bus (　) goes to the station is No.5.","which")],"","which / that（人なら who / that）なら正解。"),
+("A","2文を1文に。I have a cat. It has blue eyes.","I have a cat which has blue eyes.",[("2文を1文に。I know a boy. He can swim fast.","I know a boy who can swim fast.","who / that どちらも可。"),("2文を1文に。This is the movie. I watched it last night.","This is the movie I watched last night.",C)],"","which / that どちらも可。"),
+("A","英訳。「私は3年間ずっとここに住んでいます。」","I have lived here for three years.",[("英訳。「私は5歳のときからずっとピアノを習っています。」","I have learned the piano since I was five.","have been learning / have played なども正解。"),("英訳。「私たちは10年間ずっと友達です。」","We have been friends for ten years.")],"have＋過去分詞＋for（期間）／since（起点）"),
+("A","（ ）に for か since。I have known him (　) 2020.","since",[("She has been sick (　) three days.","for"),("We have lived in Takamatsu (　) last year.","since")],"for＝期間、since＝〜から"),
+("A","英訳。「あなたはどのくらいの間日本にいますか。」","How long have you been in Japan?",[("英訳。「あなたはどのくらいの間英語を勉強していますか。」","How long have you studied English?","have been studying も正解。"),("How long have you lived here? に「10年間です」と答える","For ten years.")]),
+("A","英訳。「私は一度京都に行ったことがあります。」","I have been to Kyoto once.",[("英訳。「あなたは今までに富士山を見たことがありますか。」","Have you ever seen Mt. Fuji?"),("英訳。「私は一度もすしを食べたことがありません。」","I have never eaten sushi.")],"経験：have been to／ever／never"),
+("A","英訳。「私はちょうど宿題を終えたところです。」","I have just finished my homework.",[("英訳。「彼女はもう昼食を食べました。」","She has already eaten lunch.","She has already had lunch. も正解。"),("英訳。「あなたはもう宿題を終えましたか。」","Have you finished your homework yet?")],"完了：just／already／yet"),
+("A","（ ）に1語。I have (　) to Okinawa twice.","been",[("Have you ever (　) this book?（読んだ）","read"),("He has (　) his wallet.（なくした）","lost")]),
+("A","英訳。「（あなたの）かさをお持ちしましょうか。」","Shall I carry your umbrella?",[("英訳。「駅まで車で送りましょうか。」","Shall I drive you to the station?"),("英訳。「（私たちは）いっしょに昼食を食べましょうか。」","Shall we have lunch together?")],"Shall I 〜?（私が〜しましょうか）／Shall we 〜?（いっしょに〜しましょうか）"),
+("A","英訳。「窓を開けてもらえますか。」","Could you open the window?",[("英訳。「手伝ってもらえますか。」","Could you help me?","Can you / Will you でも正解。"),("Could you open the window? に「いいですよ」と答える","Sure.","Sure. / OK. / All right. / No problem. なら正解。")],"","Could you / Can you / Will you / Would you で正解。"),
+("A","英訳。「何か飲み物はいかがですか。」","Would you like something to drink?",[("英訳。「コーヒーをもう1杯いかがですか。」","Would you like another cup of coffee?"),("Would you like some cake? に「はい、いただきます」と答える","Yes, please.")]),
+("A","英訳。「私はどこへ行けばよいかわかりません。」（to を使って）","I don't know where to go.",[("英訳。「私は何を買えばよいかわかりません。」（to を使って）","I don't know what to buy."),("英訳。「このカメラの使い方を教えてください。」（how to を使って）","Please tell me how to use this camera.")],"疑問詞＋to＋動詞の原形"),
+("A","英訳。「私は彼がどこに住んでいるか知りません。」","I don't know where he lives.",[("英訳。「あなたは彼女がなぜ泣いているか知っていますか。」","Do you know why she is crying?"),("英訳。「彼が何時に来るか教えてください。」","Please tell me what time he will come.","when he will come も正解。")],"疑問詞＋主語＋動詞"),
+("A","（ ）に2語。しばらくして、その赤ん坊は眠り始めた。After a while, the baby (　)(　) sleep.","began to",[("彼は英語を勉強し始めた。He (　)(　) study English.","began to","began to / started to なら正解。"),("その女の子は泣き始めた。The girl (　)(　).","began crying","began crying / began to cry / started crying なら正解。")],"","began to / started to なら正解。"),
+("A","英訳。「私はその知らせを聞いてうれしかった。」","I was happy to hear the news.",[("英訳。「私はあなたに会えてうれしい。」","I'm glad to see you.","happy / glad どちらも可。meet も可。"),("英訳。「彼はその手紙を読んで悲しかった。」","He was sad to read the letter.")],"感情＋to（〜して）"),
+("A","英訳。「私には読む本がたくさんあります。」","I have a lot of books to read.",[("英訳。「何か食べるものがほしい。」","I want something to eat."),("英訳。「私は今日するべき宿題がない。」","I have no homework to do today.")],"名詞＋to（〜するための）"),
+("A","英訳。「彼女は私に本を読むように頼んだ。」","She asked me to read the book.",[("英訳。「母は私に部屋をそうじするように言った。」","My mother told me to clean my room."),("英訳。「私はあなたに私の家に来てほしい。」","I want you to come to my house.","I'd like you to … も正解。")],"ask / tell / want＋人＋to"),
+("A","英訳。「その知らせは私たちを幸せにした。」","The news made us happy.",[("英訳。「私たちは彼をケンと呼びます。」","We call him Ken."),("英訳。「その映画は私を悲しくさせた。」","The movie made me sad.")],"make＋人＋形容詞／call＋人＋名前"),
+("A","英訳。「この本はあの本より難しい。」","This book is more difficult than that one.",[("英訳。「富士山は日本でいちばん高い山です。」","Mt. Fuji is the highest mountain in Japan."),("英訳。「私の犬はあなたの犬と同じくらい大きい。」","My dog is as big as yours.")]),
+("A","英訳。「もし明日雨なら、私は家にいます。」","If it rains tomorrow, I will stay home.",[("英訳。「もし時間があれば、手伝ってください。」","If you have time, please help me."),("英訳。「私が家に帰ったとき、母は料理をしていた。」","When I came home, my mother was cooking.")],"if / when の中は未来でも現在形"),
+]
+print(block("pe2","eigo","英語 弱点プラス②（後置修飾・現在完了・申し出・不定詞）",EIGO2).rstrip(','))
