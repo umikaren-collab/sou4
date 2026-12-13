@@ -853,6 +853,12 @@ function finishBlock(score){
     if(prevBest) msg += `<br>前回の平均 ${prevBest}秒 → 今回 ${avg}秒 ${avg<prevBest?"（速くなった！）":""}`;
     store.best=store.best||{}; store.best[b.id]=prevBest?Math.min(prevBest,avg):avg; save();
   }
+  if(b.moshi && run.times){ const src=BLOCKS.find(x=>x.id===b.ref)||b; const scOf=id=>{ const it=(src.items||[]).find(x=>x.id===id); return it&&it.sc||0; };
+    const seen={}; let sc=0, got=0; const wrong=[]; (src.items||[]).forEach(it=>{ sc+=it.sc||0; });
+    run.times.forEach(x=>{ if(seen[x.id]) return; seen[x.id]=1; if(x.ok) got+=scOf(x.id); else wrong.push(x.id); });
+    const notYet=(src.items||[]).filter(it=>!seen[it.id]).length;
+    store.moshi=store.moshi||{}; store.moshi[b.moshi]={ score:got, max:sc, ts:Date.now(), wrong, notYet }; save();
+    msg += `<div class="hintbox" style="margin-top:8px;text-align:left;font-size:17px">📝 模試の解き直し：<b>${got} / ${sc}点</b>${notYet?`（答え合わせしていない問題 ${notYet}問）`:""}<br>まちがえた問題は、木・金の弱点のコマで類似問題が出ます。</div>`; }
   if(left) msg += `<br>まだ✕・時間切れの問題 <b>${left}問</b> は「弱点」タブへ（✕は類似問題で出ます）。`;
   { const hs=hist.map(h=>h.score).filter(Boolean);
     if(hs.length && score!=null){ const d=score-parseInt(hs[hs.length-1]);
@@ -1203,6 +1209,7 @@ function analysisText(){
   const items=allItems(), done=items.filter(it=>store.res[it.id]);
   const pct=(a,b)=>b?Math.round(a/b*100)+"%":"—";
   let t=`入試対策 分析レポート\n作成：${now.toLocaleString("ja-JP")}\n\n`;
+  { const mo=store.moshi||{}; const ks=Object.keys(mo); if(ks.length){ t+=`■模試の解き直し（香川県統一模試 第5回）\n`; ks.forEach(k=>{ const m=mo[k]; const d=new Date(m.ts); t+=`・${k}：${m.score} / ${m.max}点（${d.getMonth()+1}/${d.getDate()}）${m.notYet?`　未答え合わせ ${m.notYet}問`:""}\n　✕：${m.wrong.map(id=>{ const it=allItems().find(x=>x.id===id); return it?(it.ref||id):id; }).join("、")||"なし"}\n`; }); t+="\n"; } }
   t+=`■ブロックの結果\n`;
   Object.keys(DAYS).filter(d=>!DAYS[d].hidden).forEach(d=>{ t+=`[${DAYS[d].label}]\n`;
     blocksOf(d).forEach(b=>{ const s=store.blocks[b.id];
