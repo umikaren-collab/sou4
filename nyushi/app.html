@@ -1437,8 +1437,11 @@ function loopItems(b){
   const add=arr=>arr.forEach(it=>{ if(out.length>=b.n||seen.has(it.id)) return; const c=card(it); if(!c) return; seen.add(it.id); out.push(c); });
   add(L.map(id=>all.find(x=>x.id===id)).filter(Boolean));
   add(all.filter(it=>R(it.id)&&!R(it.id).ok).sort((p,q)=>(R(p.id).ts||0)-(R(q.id).ts||0)));
-  add(shuf(all.filter(it=>R(it.id)&&R(it.id).ok&&(R(it.id).h||"").includes("✕"))).sort((p,q)=>nX(R(q.id).h)-nX(R(p.id).h)));
-  add(all.filter(it=>!R(it.id)&&it._day==="bank").reverse());
+  /* 前にまちがえて直した問題は、2日以上たったものを n の3分の1まで（毎日同じ問題ばかりにならないように） */
+  const lim=out.length+Math.ceil(b.n/3), D2=Date.now()-2*864e5;
+  shuf(all.filter(it=>R(it.id)&&R(it.id).ok&&(R(it.id).h||"").includes("✕")&&(R(it.id).ts||0)<D2)).sort((p,q)=>nX(R(q.id).h)-nX(R(p.id).h))
+    .forEach(it=>{ if(out.length<lim) add([it]); });
+  add(shuf(all.filter(it=>!R(it.id)&&it._day==="bank")));   /* まだやっていない問題（公民・歴史・地理をまぜて） */
   add(shuf(all.filter(it=>R(it.id))));
   return out;
 }
