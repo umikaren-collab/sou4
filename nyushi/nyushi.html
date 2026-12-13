@@ -1933,7 +1933,7 @@ const ONDOKU = [
 }
 ];
 
-const DATAVER = { at:"12/14 02:30", note:"12/14〜12/18：模試第5回の解き直し・答え合わせ（短く）・✕の補強（覚える＝見ずに書く／考え方＝対話）・社会の一問一答（声で答える）・毎晩の社会の声の一問一答" };
+const DATAVER = { at:"12/14 03:00", note:"12/14〜12/18：模試第5回の解き直し・答え合わせ（短く）・✕の補強（覚える＝見ずに書く／考え方＝対話）・社会の一問一答（声で答える）・毎晩の社会の声の一問一答（時間制）" };
 
 /* 面接の質問 */
 const MENSETSU = [
@@ -2650,12 +2650,12 @@ BLOCKS.push(
 { id:"n1215-2", day:"d1215", slot:2, subj:"shakai", type:"task", min:50, subs:[], title:"📝 模試の解き直し：社会（50分）", lead:"<b>問題用紙</b>で、本番と同じように50分で解く。答えはノートに「問題1(1) …」と番号をつけて書く。わからない問題は飛ばして、最後にもどる。教科書・解答は見ない。<br>終わったら次のコマで答え合わせ。" },
 { id:"n1215-3m", day:"d1215", slot:3, subj:"mix", type:"mini", min:15, title:"🧪 ミニテスト（10問・毎日さいご）", lead:"今日なおした問題と、数日前の問題。まちがえたら明日の弱点に入る。終わったら下のドリルへ。" },
 { id:"n1215-3d", day:"d1215", slot:3, subj:"mix", type:"task", min:25, title:"✏️ いつものドリル（必ずやる・5教科×10問）", subs:[], lead:"いつものドリル（手書きの一問一答・5教科×10問）。終わったら、このあと「社会の声の一問一答」へ。" },
-{ id:"n1215-3s", day:"d1215", slot:3, subj:"shakai", type:"loop", voice:true, n:40, min:10, title:"🎤 社会 声の一問一答（10分・毎日）", lead:"問題が出たら<b>8秒以内に声で答える</b>。1回目にまちがえたら<b>問題と答えを声に出して読む</b>、2回目は<b>ノートに書く</b>（見て1回 → 隠して1回）、3回目は見ないで3回続けて書けるまで。全部〇になったら終わり（時間内に終わらなかった分は、次の日の最初に出る）。社会は合格の柱。" },
+{ id:"n1215-3s", day:"d1215", slot:3, subj:"shakai", type:"loop", voice:true, timed:true, n:120, min:10, title:"🎤 社会 声の一問一答（10分で何問正解できるか）", lead:"<b>時間内に何問正解できるか</b>に挑戦（自己ベストが出る）。問題が出たら<b>8秒以内に声で答える</b>。1回目にまちがえたら<b>問題と答えを声に出して読む</b>、2回目は<b>ノートに書く</b>（見て1回 → 隠して1回）、3回目は見ないで3回続けて書けるまで。<b>直している間は時計が止まる</b>ので、あせらずていねいに。直しきれなかった✕は、次の日の最初に出る。社会は合格の柱。" },
 { id:"n1216-0", day:"d1216", slot:0, subj:"shakai", type:"drill", ref:"m5s", moshi:"社会", min:20, title:"✅ 模試の答え合わせ：社会（20分）", lead:"ノートに書いた答えを、アプリに1問ずつ書く（問題番号は画面の上に出る）。すぐ採点して、つぎへ。<b>ここでは解説はしない</b>（✕はこのあとの「✕の補強」で直す）。最後に点数が出る。" },
 { id:"n1216-0f", day:"d1216", slot:0, subj:"shakai", type:"fix", src:"m5s", moshi:"社会", min:30, title:"🛠 社会の✕の補強（30分）", lead:"さっきの答え合わせで✕だった問題を直す。✍ <b>覚える問題</b>：答えを見てノートに1回 → 隠して見ずに書く（3回続けて正解まで）→ アプリで確認。💬 <b>考え方の問題</b>：先生（AI）の質問に答えて、正しい考え方にたどり着く → 類似問題で確認。✕がなくなったら、のこり時間は類似問題・新しい問題。" },
 { id:"n1216-1m", day:"d1216", slot:1, subj:"mix", type:"mini", min:15, title:"🧪 ミニテスト（10問・毎日さいご）", lead:"今日なおした問題と、数日前の問題。まちがえたら明日の弱点に入る。終わったら下のドリルへ。" },
 { id:"n1216-1d", day:"d1216", slot:1, subj:"mix", type:"task", min:25, title:"✏️ いつものドリル（必ずやる・5教科×10問）", subs:[], lead:"いつものドリル（手書きの一問一答・5教科×10問）。終わったら、このあと「社会の声の一問一答」へ。" },
-{ id:"n1216-1s", day:"d1216", slot:1, subj:"shakai", type:"loop", voice:true, n:40, min:10, title:"🎤 社会 声の一問一答（10分・毎日）", lead:"問題が出たら<b>8秒以内に声で答える</b>。1回目にまちがえたら<b>問題と答えを声に出して読む</b>、2回目は<b>ノートに書く</b>（見て1回 → 隠して1回）、3回目は見ないで3回続けて書けるまで。全部〇になったら終わり（時間内に終わらなかった分は、次の日の最初に出る）。社会は合格の柱。" },
+{ id:"n1216-1s", day:"d1216", slot:1, subj:"shakai", type:"loop", voice:true, timed:true, n:120, min:10, title:"🎤 社会 声の一問一答（10分で何問正解できるか）", lead:"<b>時間内に何問正解できるか</b>に挑戦（自己ベストが出る）。問題が出たら<b>8秒以内に声で答える</b>。1回目にまちがえたら<b>問題と答えを声に出して読む</b>、2回目は<b>ノートに書く</b>（見て1回 → 隠して1回）、3回目は見ないで3回続けて書けるまで。<b>直している間は時計が止まる</b>ので、あせらずていねいに。直しきれなかった✕は、次の日の最初に出る。社会は合格の柱。" },
 { id:"n1217-0", day:"d1217", slot:0, subj:"kokugo", type:"task", min:50, subs:[], title:"📝 模試の解き直し：国語（50分）", lead:"<b>問題用紙</b>で、本番と同じように50分で解く。答えはノートに「問題1(1) …」と番号をつけて書く。わからない問題は飛ばして、最後にもどる。教科書・解答は見ない。<br>作文（問題四）も書く。<br>終わったら次のコマで答え合わせ。" },
 { id:"n1217-1", day:"d1217", slot:1, subj:"kokugo", type:"drill", ref:"m5k", moshi:"国語", min:15, title:"✅ 模試の答え合わせ：国語（15分）", lead:"ノートに書いた答えを、アプリに1問ずつ書く（問題番号は画面の上に出る）。すぐ採点して、つぎへ。<b>ここでは解説はしない</b>（✕はこのあとの「✕の補強」で直す）。作文（問題四）は自己採点。最後に点数が出る。" },
 { id:"n1217-1f", day:"d1217", slot:1, subj:"kokugo", type:"fix", src:"m5k", moshi:"国語", min:35, title:"🛠 国語の✕の補強（35分）", lead:"さっきの答え合わせで✕だった問題を直す。✍ <b>覚える問題</b>：答えを見てノートに1回 → 隠して見ずに書く（3回続けて正解まで）→ アプリで確認。💬 <b>考え方の問題</b>：先生（AI）の質問に答えて、正しい考え方にたどり着く → 類似問題で確認。✕がなくなったら、のこり時間は類似問題・新しい問題。" },
@@ -2663,16 +2663,16 @@ BLOCKS.push(
 { id:"n1217-2b", day:"d1217", slot:2, subj:"rika", type:"fix", src:"m5r", moshi:"理科", min:25, title:"🛠 理科の✕ 2回目（25分）", lead:"<b>まだ✕の問題だけ</b>をもう一度（2回目）。✍ <b>覚える問題</b>：答えを見てノートに1回 → 隠して見ずに書く（3回続けて正解まで）→ アプリで確認。💬 <b>考え方の問題</b>：先生（AI）の質問に答えて、正しい考え方にたどり着く → 類似問題で確認。✕がなくなったら、のこり時間は類似問題・新しい問題。" },
 { id:"n1217-3m", day:"d1217", slot:3, subj:"mix", type:"mini", min:15, title:"🧪 ミニテスト（10問・毎日さいご）", lead:"今日なおした問題と、数日前の問題。まちがえたら明日の弱点に入る。終わったら下のドリルへ。" },
 { id:"n1217-3d", day:"d1217", slot:3, subj:"mix", type:"task", min:25, title:"✏️ いつものドリル（必ずやる・5教科×10問）", subs:[], lead:"いつものドリル（手書きの一問一答・5教科×10問）。終わったら、このあと「社会の声の一問一答」へ。" },
-{ id:"n1217-3s", day:"d1217", slot:3, subj:"shakai", type:"loop", voice:true, n:40, min:10, title:"🎤 社会 声の一問一答（10分・毎日）", lead:"問題が出たら<b>8秒以内に声で答える</b>。1回目にまちがえたら<b>問題と答えを声に出して読む</b>、2回目は<b>ノートに書く</b>（見て1回 → 隠して1回）、3回目は見ないで3回続けて書けるまで。全部〇になったら終わり（時間内に終わらなかった分は、次の日の最初に出る）。社会は合格の柱。" },
+{ id:"n1217-3s", day:"d1217", slot:3, subj:"shakai", type:"loop", voice:true, timed:true, n:120, min:10, title:"🎤 社会 声の一問一答（10分で何問正解できるか）", lead:"<b>時間内に何問正解できるか</b>に挑戦（自己ベストが出る）。問題が出たら<b>8秒以内に声で答える</b>。1回目にまちがえたら<b>問題と答えを声に出して読む</b>、2回目は<b>ノートに書く</b>（見て1回 → 隠して1回）、3回目は見ないで3回続けて書けるまで。<b>直している間は時計が止まる</b>ので、あせらずていねいに。直しきれなかった✕は、次の日の最初に出る。社会は合格の柱。" },
 { id:"n1218-0a", day:"d1218", slot:0, subj:"eigo", type:"fix", src:"m5e", moshi:"英語", min:25, title:"🛠 英語の✕ 2回目（25分）", lead:"<b>まだ✕の問題だけ</b>をもう一度（2回目）。✍ <b>覚える問題</b>：答えを見てノートに1回 → 隠して見ずに書く（3回続けて正解まで）→ アプリで確認。💬 <b>考え方の問題</b>：先生（AI）の質問に答えて、正しい考え方にたどり着く → 類似問題で確認。✕がなくなったら、のこり時間は類似問題・新しい問題。" },
 { id:"n1218-0b", day:"d1218", slot:0, subj:"shakai", type:"fix", src:"m5s", moshi:"社会", min:25, title:"🛠 社会の✕ 2回目（25分）", lead:"<b>まだ✕の問題だけ</b>をもう一度（2回目）。✍ <b>覚える問題</b>：答えを見てノートに1回 → 隠して見ずに書く（3回続けて正解まで）→ アプリで確認。💬 <b>考え方の問題</b>：先生（AI）の質問に答えて、正しい考え方にたどり着く → 類似問題で確認。✕がなくなったら、のこり時間は類似問題・新しい問題。" },
 { id:"n1218-1a", day:"d1218", slot:1, subj:"kokugo", type:"fix", src:"m5k", moshi:"国語", min:25, title:"🛠 国語の✕ 2回目（25分）", lead:"<b>まだ✕の問題だけ</b>をもう一度（2回目）。✍ <b>覚える問題</b>：答えを見てノートに1回 → 隠して見ずに書く（3回続けて正解まで）→ アプリで確認。💬 <b>考え方の問題</b>：先生（AI）の質問に答えて、正しい考え方にたどり着く → 類似問題で確認。✕がなくなったら、のこり時間は類似問題・新しい問題。" },
-{ id:"n1218-1b", day:"d1218", slot:1, subj:"shakai", type:"loop", voice:true, n:80, min:25, title:"🎤 社会 一問一答（声で答える・全問正解まで）25分", lead:"問題が出たら<b>8秒以内に声で答える</b>（マイクに向かって、はっきり）。1回目にまちがえたら<b>問題と答えを声に出して読む</b>、2回目は<b>ノートに書く</b>（見て1回 → 隠して1回）。その問題は3問あとにもう一度。<b>全部〇になるまで終わらない</b>。3回まちがえた問題は、見ないで3回続けて書けるまで書いて覚える（漢字も）。声がうまく入らないときは「✏ 手で書く」。" },
+{ id:"n1218-1b", day:"d1218", slot:1, subj:"shakai", type:"loop", voice:true, timed:true, n:250, min:25, title:"🎤 社会 声の一問一答（25分で何問正解できるか）", lead:"<b>時間内に何問正解できるか</b>に挑戦（自己ベストが出る）。問題が出たら<b>8秒以内に声で答える</b>。1回目にまちがえたら<b>問題と答えを声に出して読む</b>、2回目は<b>ノートに書く</b>（見て1回 → 隠して1回）、3回目は見ないで3回続けて書けるまで。<b>直している間は時計が止まる</b>ので、あせらずていねいに。直しきれなかった✕は、次の日の最初に出る。社会は合格の柱。" },
 { id:"n1218-2a", day:"d1218", slot:2, subj:"rika", type:"fix", src:"m5r", moshi:"理科", min:25, title:"🛠 理科の✕ 2回目（25分）", lead:"<b>まだ✕の問題だけ</b>をもう一度（2回目）。✍ <b>覚える問題</b>：答えを見てノートに1回 → 隠して見ずに書く（3回続けて正解まで）→ アプリで確認。💬 <b>考え方の問題</b>：先生（AI）の質問に答えて、正しい考え方にたどり着く → 類似問題で確認。✕がなくなったら、のこり時間は類似問題・新しい問題。" },
 { id:"n1218-2b", day:"d1218", slot:2, subj:"men", type:"mensetsu", min:25, qs:["pr","news"], title:"🎤 面接の練習⑤（自己PR・最近のニュース）25分", lead:"まだやっていない2問。文字で中身を作り、70点をこえたら声で答える（2分で自動で止まる）。" },
 { id:"n1218-3m", day:"d1218", slot:3, subj:"mix", type:"mini", min:15, title:"🧪 ミニテスト（10問・毎日さいご）", lead:"今日なおした問題と、数日前の問題。まちがえたら明日の弱点に入る。終わったら下のドリルへ。" },
 { id:"n1218-3d", day:"d1218", slot:3, subj:"mix", type:"task", min:25, title:"✏️ いつものドリル（必ずやる・5教科×10問）", subs:[], lead:"いつものドリル（手書きの一問一答・5教科×10問）。終わったら、このあと「社会の声の一問一答」へ。" },
-{ id:"n1218-3s", day:"d1218", slot:3, subj:"shakai", type:"loop", voice:true, n:40, min:10, title:"🎤 社会 声の一問一答（10分・毎日）", lead:"問題が出たら<b>8秒以内に声で答える</b>。1回目にまちがえたら<b>問題と答えを声に出して読む</b>、2回目は<b>ノートに書く</b>（見て1回 → 隠して1回）、3回目は見ないで3回続けて書けるまで。全部〇になったら終わり（時間内に終わらなかった分は、次の日の最初に出る）。社会は合格の柱。" },
+{ id:"n1218-3s", day:"d1218", slot:3, subj:"shakai", type:"loop", voice:true, timed:true, n:120, min:10, title:"🎤 社会 声の一問一答（10分で何問正解できるか）", lead:"<b>時間内に何問正解できるか</b>に挑戦（自己ベストが出る）。問題が出たら<b>8秒以内に声で答える</b>。1回目にまちがえたら<b>問題と答えを声に出して読む</b>、2回目は<b>ノートに書く</b>（見て1回 → 隠して1回）、3回目は見ないで3回続けて書けるまで。<b>直している間は時計が止まる</b>ので、あせらずていねいに。直しきれなかった✕は、次の日の最初に出る。社会は合格の柱。" },
 );
 /* 社会 一問一答バンク（12/14 作成。声で答えられる短い答え） */
 BLOCKS.push(
@@ -3167,7 +3167,8 @@ function tick(){
 }
 function beep(){ try{ const a=new (window.AudioContext||window.webkitAudioContext)(); const o=a.createOscillator(); o.frequency.value=880; o.connect(a.destination); o.start(); setTimeout(()=>{o.stop();a.close();},600);}catch(e){} }
 function setProg(){
-  if(run.loopMode){ const n=run.items.length||1; $("rProg").style.width=Math.round((n-run.lq.length)/n*100)+"%"; $("rCount").textContent=`🔁 一問一答 のこり ${run.lq.length}/${run.items.length}問`; return; }
+  if(run.loopMode){ if(run.b.timed){ $("rProg").style.width=Math.round(Math.min(1,(Date.now()-run.t0)/1000/(run.b.min*60))*100)+"%"; $("rCount").textContent=`⏱ 正解 ${run.lok||0}問${run.lbest?`（ベスト ${run.lbest}）`:""}`; return; }
+    const n=run.items.length||1; $("rProg").style.width=Math.round((n-run.lq.length)/n*100)+"%"; $("rCount").textContent=`🔁 一問一答 のこり ${run.lq.length}/${run.items.length}問`; return; }
   if(run.fixMode){ $("rProg").style.width=Math.round(Math.min(1,(Date.now()-run.t0)/1000/(run.b.min*60))*100)+"%"; $("rCount").textContent = run.fphase==="end" ? `コマの最後の確認（あと${(run.endQ2||[]).length+(run.queue.length?1:0)}問）` : `✕の補強 ${run.fdone}/${run.items.length}問`; return; }
   const tot = (run.round===2 ? run.queue.length : run.items.length)||1;
   $("rProg").style.width = Math.round(Math.min(run.idx,tot)/tot*100)+"%";
@@ -4266,19 +4267,25 @@ function loopItems(b){
   return out;
 }
 function showLoopIntro(b){
+  run.lbest=((store.loopBest||{})[b.subj+'-'+b.min])||0; run.lok=0;
   run.loopMode=true; run.round=4; run.lq=run.items.slice(); run.lmiss={}; run.lans=0; run.queue=[]; run.idx=0;
   hidePad(); setProg();
   $("stage").innerHTML=`<div class="card"><div style="font-size:19px;font-weight:800;margin-bottom:8px">${b.title}</div>${b.lead?`<div class="lead">${b.lead}</div>`:""}
-    <div class="hintbox" style="margin-top:8px">今日の問題 <b>${run.items.length}問</b>。✕だった問題は、3問あとにもう一度出ます。<b>全部〇になるまで終わりません。</b>${b.voice?`<br>🔁 ${esc(nick("spi"))}：テンポよくいこう！ 社会は合格の柱。全部〇にして終わろう。`:""}</div></div>
+    <div class="hintbox" style="margin-top:8px">${b.timed?"":`今日の問題 <b>${run.items.length}問</b>。`}✕だった問題は、3問あとにもう一度出ます。${b.timed?`<b>${b.min}分で何問正解できるか</b>に挑戦。${run.lbest?`自己ベストは <b>${run.lbest}問</b>。`:""}✕を直している間は時計が止まります。`:"<b>全部〇になるまで終わりません。</b>"}${b.voice?`<br>🔁 ${esc(nick("spi"))}：テンポよくいこう！ 社会は合格の柱。全部〇にして終わろう。`:""}</div></div>
     <div class="tools"><button class="btn" id="voiceBtn" onclick="toggleGuide()">🔊 もう一度聞く</button><div class="sp"></div><button class="btn primary" onclick="loopNext()">はじめる</button></div>`;
   speakGuide();
 }
+/* 時間制：✕を直している間（音読・書く）は時計を止める。時間になったら、答えたところで終わり */
+function lpPause(){ if(run && run.loopMode && !run.lpz) run.lpz=Date.now(); }
+function lpResume(){ if(run && run.lpz){ run.t0+=Date.now()-run.lpz; run.lpz=null; } }
 function loopNext(){
-  hidePad(); const it=run.lq[0];
+  hidePad(); lpResume();
+  if(run.b.timed && (Date.now()-run.t0)/1000>=run.b.min*60) return loopFinish(true);
+  const it=run.lq[0];
   if(!it) return loopFinish(false);
   run.queue=[it]; run.idx=0; if(run.b.voice && voOK()) voShow(it); else showItem();
-  const over=(Date.now()-run.t0)/1000>run.b.min*60;
-  $("stage").insertAdjacentHTML("afterbegin", `<div class="ref" style="margin-bottom:4px">🔁 のこり <b>${run.lq.length}問</b>${run.lmiss[it.id]?`　この問題 ${run.lmiss[it.id]}回目のやり直し`:""}${over?`　<button class="btn sm" onclick="loopFinish(true)">時間オーバー：今日はここまで（のこりは次回の最初に）</button>`:""}</div>`);
+  const over=!run.b.timed && (Date.now()-run.t0)/1000>run.b.min*60;
+  $("stage").insertAdjacentHTML("afterbegin", `<div class="ref" style="margin-bottom:4px">${run.b.timed?`⏱ 正解 <b>${run.lok||0}問</b>${run.lbest?`（自己ベスト ${run.lbest}問）`:""}`:`🔁 のこり <b>${run.lq.length}問</b>`}${run.lmiss[it.id]?`　この問題 ${run.lmiss[it.id]}回目のやり直し`:""}${over?`　<button class="btn sm" onclick="loopFinish(true)">時間オーバー：今日はここまで（のこりは次回の最初に）</button>`:""}</div>`);
 }
 function loopRecord(ok){
   const it=curItem(), id=it.id, prev=store.res[id];
@@ -4286,13 +4293,13 @@ function loopRecord(ok){
   if(!prev) store.res[id]={ ok, ts:Date.now(), tries:1, day:run.b.day, subj:run.b.subj, wrong1:!ok, sec:qs, per:run.per, h:ok?"〇":"✕" };
   else store.res[id]=Object.assign({}, prev, { ok, fixed:ok&&!prev.ok?true:prev.fixed, untried:false, ts:Date.now(), tries:(prev.tries||0)+1, h:((prev.h||"")+(ok?"〇":"✕")).slice(-12) });
   if(!ok) store.res[id].rc=null;
-  run.lans++; run.times.push({ id, sec:qs, ok, subj:run.b.subj });
+  run.lans++; if(ok) run.lok=(run.lok||0)+1; run.times.push({ id, sec:qs, ok, subj:run.b.subj });
   run.lq.shift();
   if(ok){ if(!run.lmiss[id]) run.lfirst=(run.lfirst||0)+1; }
   else { run.lmiss[id]=(run.lmiss[id]||0)+1; run.lq.splice(Math.min(3,run.lq.length),0,it); }
   if(!ok && run.lmiss[id]===3){   /* 3回まちがえた → ノートに書いて覚える（見ないで3回続けて書けるまで） */
     store.loopLeft=store.loopLeft||{}; store.loopLeft[run.b.subj]=run.lq.map(x=>x.id); save();
-    hidePad(); memStart(it); FX.after=()=>{ (run.lwrite=run.lwrite||{})[id]=FX.n; FX=null; loopNext(); };
+    hidePad(); lpPause(); memStart(it); FX.after=()=>{ (run.lwrite=run.lwrite||{})[id]=FX.n; FX=null; loopNext(); };
     $("stage").insertAdjacentHTML("afterbegin",`<div class="hintbox" style="margin-bottom:8px">✍ この問題は3回まちがえました。ノートに書いて覚えよう（漢字もしっかり）。</div>`); return; }
   if(!ok && run.lmiss[id]===1 && run.b.voice && voOK()){   /* 1回目の✕：問題と答えを声に出して読む */
     store.loopLeft=store.loopLeft||{}; store.loopLeft[run.b.subj]=run.lq.map(x=>x.id); save(); return oralShow(it); }
@@ -4303,18 +4310,31 @@ function loopRecord(ok){
   save(); loopNext();
 }
 function loopFinish(stopped){
-  const b=run.b, sec=Math.floor((Date.now()-run.t0)/1000), n=run.items.length, first=run.lfirst||0;
-  if(!stopped){ store.loopLeft=store.loopLeft||{}; store.loopLeft[b.subj]=[]; }
+  lpResume(); try{ voStop(); }catch(e){} VO=null;
+  const b=run.b, sec=Math.floor((Date.now()-run.t0)/1000), n=run.items.length, first=run.lfirst||0, okN=run.lok||0;
+  store.loopLeft=store.loopLeft||{};
+  if(b.timed) store.loopLeft[b.subj]=run.lq.filter(x=>run.lmiss[x.id]).map(x=>x.id);   /* 時間制：直しきれなかった✕だけ、次の最初に */
+  else if(!stopped) store.loopLeft[b.subj]=[];
   const miss=Object.keys(run.lmiss), score=n?Math.round(first/n*100):null;
+  const bk=b.subj+'-'+b.min; store.loopBest=store.loopBest||{}; const best0=store.loopBest[bk]||0, isBest=b.timed && okN>best0;
+  if(isBest) store.loopBest[bk]=okN;
   const prevB=store.blocks[b.id]; const hist=((prevB&&prevB.hist)||[]).concat(prevB&&prevB.done?[{score:prevB.score, sec:prevB.sec, ts:prevB.ts}]:[]).slice(-9);
-  store.blocks[b.id]={ done:true, score:score!=null?score+"%":null, sec, ts:Date.now(), hist, loop:{ n, first, answers:run.lans, miss:miss.length, left:stopped?run.lq.length:0 } };
-  store.loopLog=(store.loopLog||[]).concat([{ ts:Date.now(), id:b.id, subj:b.subj, n, first, answers:run.lans, rd:run.lread||0, w:Object.values(run.lwrite||{}).reduce((s,x)=>s+x,0), left:stopped?run.lq.length:0, miss:miss.map(id=>[id,run.lmiss[id]]) }]).slice(-40);
+  const left=b.timed?store.loopLeft[b.subj].length:(stopped?run.lq.length:0);
+  store.blocks[b.id]={ done:true, score: b.timed ? okN+"問" : (score!=null?score+"%":null), sec, ts:Date.now(), hist, loop:{ n, first, ok:okN, answers:run.lans, miss:miss.length, left } };
+  const W=Object.values(run.lwrite||{}).reduce((s,x)=>s+x,0);
+  store.loopLog=(store.loopLog||[]).concat([{ ts:Date.now(), id:b.id, subj:b.subj, timed:!!b.timed, min:b.min, ok:okN, best:isBest, n, first, answers:run.lans, rd:run.lread||0, w:W, left, miss:miss.map(id=>[id,run.lmiss[id]]) }]).slice(-60);
   save(); clearInterval(clockTimer); hidePad(); run.qt0=null;
   const hard=miss.sort((p,q)=>run.lmiss[q]-run.lmiss[p]).slice(0,5).map(id=>{ const it=run.items.find(x=>x.id===id); return it?`<div class="row">・${esc(stripTags(it.q).slice(0,30))} → <b>${esc(it.a[0])}</b>（${run.lmiss[id]}回まちがえた）</div>`:""; }).join("");
+  const sp=nick("spi");
+  const big = b.timed ? `${okN}<small style="font-size:20px">問 正解</small>` : (stopped?"ここまで":"全問〇！");
+  const line = b.timed
+    ? `${b.min}分で <b>${okN}問</b> 正解（1分あたり ${(okN/b.min).toFixed(1)}問）<br>${isBest?`🎉 <b>自己ベスト更新！</b>（前回まで ${best0}問）`:best0?`自己ベスト ${best0}問`:"これが最初の記録！"}<br>答えた回数 ${run.lans}回／音読 ${run.lread||0}回／ノートに書いた ${W}回${left?`<br>直しきれなかった ${left}問 は、次の一問一答の最初に出ます。`:""}`
+    : `${n}問：1回目で〇 <b>${first}問</b>／答えた回数 ${run.lans}回／音読 ${run.lread||0}回／ノートに書いた回数 ${W}回${stopped?`<br>のこり ${run.lq.length}問は、次の一問一答の最初に出ます。`:""}<br>かかった時間：${Math.round(sec/60)}分（目安 ${b.min}分）`;
+  const cheer = b.timed ? (isBest?`🔁 ${esc(sp)}：記録更新！ この調子。社会は合格の柱だよ。`:`🔁 ${esc(sp)}：おつかれ！ あしたは ${Math.max(okN,best0)+1}問をねらおう。`) : "";
   $("stage").innerHTML=`<div class="card" style="text-align:center"><div class="lead">${b.title}</div>
-    <div class="big">${stopped?"ここまで":"全問〇！"}</div>
-    <div class="lead">${n}問：1回目で〇 <b>${first}問</b>／答えた回数 ${run.lans}回／音読 ${run.lread||0}回／ノートに書いた回数 ${Object.values(run.lwrite||{}).reduce((s,x)=>s+x,0)}回${stopped?`<br>のこり ${run.lq.length}問は、次の一問一答の最初に出ます。`:""}<br>かかった時間：${Math.round(sec/60)}分（目安 ${b.min}分）</div>
-    ${hard?`<div class="res" style="text-align:left;margin-top:8px"><div class="row" style="font-weight:800">何回もまちがえた問題（ノートに書いておこう）</div>${hard}</div>`:""}</div>
+    <div class="big">${big}</div>
+    <div class="lead">${line}</div>${cheer?`<div style="margin-top:8px;font-size:15px;color:var(--accent);font-weight:700">${cheer}</div>`:""}
+    ${hard?`<div class="res" style="text-align:left;margin-top:8px"><div class="row" style="font-weight:800">まちがえた問題（ノートで確かめておこう）</div>${hard}</div>`:""}</div>
     <div class="tools"><div class="sp"></div><button class="btn primary" onclick="goHome()">つぎへ（ホーム）</button></div>`;
   $("rProg").style.width="100%";
 }
@@ -4392,7 +4412,7 @@ function voNext(ok){ if(!VO) return; clearTimeout(VO.auto); VO=null; record(ok);
 /* ---------- 一問一答の1回目の✕：問題と答えを声に出して読む ---------- */
 let ORAL=null;
 function oralShow(it){
-  hidePad(); voStop(); VO=null;
+  hidePad(); voStop(); VO=null; lpPause();
   const my=ORAL={ it, heard:[], ok:false, rec:null, t0:Date.now() };
   $("stage").innerHTML=`<div class="ref" style="margin-bottom:4px">🗣 まちがえた問題は、問題と答えを声に出して読もう（2回目にまちがえたら、ノートに書く）</div>
     <div class="card"><div class="qtext">${it.q}</div><div class="res" style="margin-top:10px"><div class="row"><b>正解</b><span style="font-size:24px;font-weight:800">${esc(it.a[0])}</span></div>${it.exp?`<div class="row">${it.exp}</div>`:""}</div>
@@ -4412,7 +4432,7 @@ function oralDone(){ const my=ORAL; if(!my) return; ORAL=null; try{ my.rec&&my.r
 
 /* ---------- 一問一答の✕：その場でノートに書く（カキ丸） ---------- */
 function qwShow(it, st, msg){
-  hidePad(); run.qw={it,st};
+  hidePad(); lpPause(); run.qw={it,st};
   const c=it, ans=`<div class="res" style="margin-top:10px"><div class="row"><b>正解</b><span style="font-size:24px;font-weight:800">${esc(c.a[0])}</span></div>${c.exp?`<div class="row">${c.exp}</div>`:""}</div>`;
   let h=`<div class="ref" style="margin-bottom:4px">✍ まちがえた問題は、その場で書いて覚える（この問題 ${run.lmiss[it.id]||1}回目のまちがい）</div><div class="card"><div class="qtext">${c.q}</div>${st!=="hide"?ans:""}
     <div style="margin-top:8px;font-size:14px;color:var(--accent);font-weight:700">✍ ${esc(nick("kaki"))}：${st==="look"?"ノートに正解を<b>見ながら1回</b>。漢字もていねいに。":st==="hide"?"答えは隠したよ。<b>見ないで1回</b>書いてみよう。":"ノートの答えは、正解と一字一句同じ？"}</div>${msg||""}</div>
@@ -4425,8 +4445,9 @@ function qwShow(it, st, msg){
 
 function loopReport(){
   const L=store.loopLog||[]; if(!L.length) return "";
-  let t=`\n■一問一答（全問正解するまで）\n`;
-  L.slice(-15).forEach(x=>{ const d=new Date(x.ts); t+=`・${d.getMonth()+1}/${d.getDate()} ${SUBJ[x.subj]||""}：${x.n}問・1回目〇 ${x.first}問・答えた回数 ${x.answers}${x.rd?`・音読 ${x.rd}回`:""}${x.w!=null?`・ノートに書いた ${x.w}回`:""}${x.left?`・のこり${x.left}問`:"・全問〇"}${x.miss.length?`／何回もまちがえた：${x.miss.filter(m=>m[1]>=2).map(m=>m[0]+"×"+m[1]).join("、")||"なし"}`:""}\n`; });
+  let t=`\n■一問一答（声で答える・時間制は【分】つき）\n`;
+  L.slice(-15).forEach(x=>{ const d=new Date(x.ts); if(x.timed){ t+=`・${d.getMonth()+1}/${d.getDate()} ${SUBJ[x.subj]||""}【${x.min}分】正解 ${x.ok}問${x.best?"（自己ベスト）":""}・答えた回数 ${x.answers}・音読 ${x.rd||0}・書いた ${x.w||0}${x.left?`・直しきれず ${x.left}問`:""}${x.miss.length?`／まちがえた：${x.miss.map(m=>m[0]+"×"+m[1]).join("、")}`:""}\n`; return; }
+    t+=`・${d.getMonth()+1}/${d.getDate()} ${SUBJ[x.subj]||""}：${x.n}問・1回目〇 ${x.first}問・答えた回数 ${x.answers}${x.rd?`・音読 ${x.rd}回`:""}${x.w!=null?`・ノートに書いた ${x.w}回`:""}${x.left?`・のこり${x.left}問`:"・全問〇"}${x.miss.length?`／何回もまちがえた：${x.miss.filter(m=>m[1]>=2).map(m=>m[0]+"×"+m[1]).join("、")||"なし"}`:""}\n`; });
   return t;
 }
 
