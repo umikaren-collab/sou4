@@ -1215,6 +1215,9 @@ function record(ok){
                  → 類似問題で確認
    時間が足りなければ、のこりは次の✕のコマへ。✕がなくなったら、のこり時間は類似問題・新しい問題（弱点プラス）
    ============================================================ */
+/* ---------- コーチのニックネーム（設定で変えられる） ---------- */
+const NAME_DEF={ logi:"ロジ先生", mic:"マイク先輩", spi:"スピ", kaki:"カキ丸" };
+function nick(k){ return ((store.names||{})[k]||"").trim() || NAME_DEF[k]; }
 let FX=null;
 function fxStore(){ store.fix=store.fix||{}; return store.fix; }
 function isSym(a){ return /^[ア-オ1-4]([、,・\s　]*[ア-オ1-4])*$/.test(String(a||"").trim()); }
@@ -1244,8 +1247,8 @@ function showFixIntro(b){
   const notYet = b.moshi && !(store.moshi||{})[b.moshi];
   let h=`<div class="card"><div style="font-size:19px;font-weight:800;margin-bottom:8px">${b.title}</div>${b.lead?`<div class="lead">${b.lead}</div>`:""}`;
   if(run.items.length) h+=`<div class="hintbox" style="line-height:1.7">✕だった問題 <b>${run.items.length}問</b>（✍ 覚える ${nm}問・💬 考え方 ${nt}問）<br>
-    ✍ <b>覚える問題</b>：答えを見てノートに1回 → 答えを隠して見ずに書く。<b>3回続けて正解</b>するまでくり返す → アプリに書いて確認。<br>
-    💬 <b>考え方の問題</b>：先生（AI）の質問に1つずつ答えて、自分で正しい考え方にたどり着く → 類似問題で確認。</div>`;
+    ✍ <b>覚える問題</b>（${esc(nick("kaki"))}）：答えを見てノートに1回 → 答えを隠して見ずに書く。<b>3回続けて正解</b>するまでくり返す → アプリに書いて確認。<br>
+    💬 <b>考え方の問題</b>：${esc(nick("logi"))}（AI）の質問に1つずつ答えて、自分で正しい考え方にたどり着く → 類似問題で確認。</div>`;
   else h+=`<div class="lead" style="margin-top:8px">${notYet?`⚠ まだ「${b.moshi}」の答え合わせをしていません。先に答え合わせのコマをやろう。`:"直す✕はありません！"}<br>このコマは、類似問題・新しい問題（弱点プラス）をやります。</div>`;
   h+=`</div><div class="tools"><button class="btn" id="voiceBtn" onclick="toggleGuide()">🔊 もう一度聞く</button><div class="sp"></div><button class="btn primary" onclick="fixNext()">はじめる</button></div>`;
   $("stage").innerHTML=h; speakGuide();
@@ -1274,7 +1277,8 @@ function memShow(msg){
   let h=fxHead(FX.it,"mem")+`<div class="card"><div class="qtext">${c.q}</div>`;
   if(st==="look") h+=`<div class="res" style="margin-top:10px"><div class="row"><b>正解</b><span style="font-size:22px;font-weight:800">${esc(c.a[0])}</span></div>${c.exp?`<div class="row">${c.exp}</div>`:""}</div>`;
   if(st==="judge") h+=`<div class="res" style="margin-top:10px"><div class="row"><b>正解</b><span style="font-size:22px;font-weight:800">${esc(c.a[0])}</span></div></div>`;
-  h+=`<div class="hintbox" style="margin-top:10px">書いた回数 <b>${FX.n}回</b>　／　見ないで続けて正解 <b>${FX.streak} / 3</b></div>${msg||""}</div><div class="tools"><div class="sp"></div>`;
+  const KK=[`${esc(nick("kaki"))}：3回続けて書けたら勝ち。手が覚えるまでやろう。`,`${esc(nick("kaki"))}：いいぞ、その調子。見ないで書けるのが本物。`,`${esc(nick("kaki"))}：あと1回！ ここで決めよう。`][Math.min(FX.streak,2)];
+  h+=`<div style="margin-top:8px;font-size:14px;color:var(--accent);font-weight:700">✍ ${KK}</div><div class="hintbox" style="margin-top:6px">書いた回数 <b>${FX.n}回</b>　／　見ないで続けて正解 <b>${FX.streak} / 3</b></div>${msg||""}</div><div class="tools"><div class="sp"></div>`;
   if(st==="look") h+=`<div class="lead" style="flex-basis:100%;margin-bottom:6px">ノートに、答えを<b>見ながら1回</b>書こう。</div><button class="btn primary" onclick="memWrote()">書いた</button>`;
   if(st==="hide") h+=`<div class="lead" style="flex-basis:100%;margin-bottom:6px">答えは隠しました。ノートに<b>見ないで</b>書こう（${FX.streak+1}回目）。</div><button class="btn primary" onclick="FX.st='judge';memShow()">書けた → 答えを見る</button>`;
   if(st==="judge") h+=`<div class="lead" style="flex-basis:100%;margin-bottom:6px">ノートの答えは、正解と<b>一字一句</b>同じ？</div><button class="btn ng" onclick="memJudge(false)">✕ ちがった</button><button class="btn ok" onclick="memJudge(true)">〇 合っていた</button>`;
@@ -1340,7 +1344,9 @@ const FX_MAXTURN=10;
 function thinkPrompt(explainNow){
   const it=FX.it, read=(store.res[it.id]||{}).read;
   const log=FX.hist.map(x=>(x.t!=null?"先生："+x.t:"生徒："+x.s)).join("\n");
-  return `あなたは中学3年生に教えるやさしい家庭教師です。生徒は香川県統一模試の次の問題をまちがえました。
+  return `あなたは中学3年生の家庭教師「${nick("logi")}」です。筋道を大事にする、落ち着いてあたたかい先生。生徒は香川県統一模試の次の問題をまちがえました。
+あなたにも自分の考えがあります。解き方の好みや大事だと思うことは「ぼくは〜だと思う。なぜなら〜」と理由つきではっきり言ってよい（例：「ぼくなら式より先に図をかくね」）。ただし生徒の考えを否定せず、答えそのものは言わない。
+生徒ができたところは、どこが良かったかを具体的にほめる。
 答えを先に教えず、短い質問を1つずつして、生徒が自分で正しい考え方にたどり着けるように誘導してください。
 問題（問題用紙 ${it.ref||""}）：${stripTags(it.q)}
 正解：${it.a.join("／")}
@@ -1385,9 +1391,9 @@ function thinkShow(){
     $("stage").innerHTML=h; return;
   }
   h+=`<div class="card" id="fxLog" style="max-height:52vh;overflow:auto">`+FX.hist.map(x=>x.t!=null
-      ? `<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--bg2,#eef4ff);font-size:16px;line-height:1.6">👩‍🏫 ${esc(x.t)}</div>`
+      ? `<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--bg2,#eef4ff);font-size:16px;line-height:1.6"><b style="font-size:13px;color:var(--accent)">💬 ${esc(nick("logi"))}</b><br>${esc(x.t)}</div>`
       : `<div style="margin:6px 0 6px 40px;padding:8px 10px;border-radius:10px;background:#fff6e0;font-size:16px;text-align:right">${esc(x.s)} 🙋</div>`).join("")
-    + (FX.busy?`<div class="row" style="color:var(--sub)"><span class="spinner"></span> 先生が考えています…</div>`:"")
+    + (FX.busy?`<div class="row" style="color:var(--sub)"><span class="spinner"></span> ${esc(nick("logi"))}が考えています…</div>`:"")
     + (FX.err?`<div class="row" style="color:var(--ng)">⚠ うまく返事ができませんでした（${esc(FX.err)}）。もう一度送ってください。</div>`:"")
     + `</div>`;
   if(FX.solved){
@@ -1445,7 +1451,7 @@ function showLoopIntro(b){
   run.loopMode=true; run.round=4; run.lq=run.items.slice(); run.lmiss={}; run.lans=0; run.queue=[]; run.idx=0;
   hidePad(); setProg();
   $("stage").innerHTML=`<div class="card"><div style="font-size:19px;font-weight:800;margin-bottom:8px">${b.title}</div>${b.lead?`<div class="lead">${b.lead}</div>`:""}
-    <div class="hintbox" style="margin-top:8px">今日の問題 <b>${run.items.length}問</b>。✕だった問題は、3問あとにもう一度出ます。<b>全部〇になるまで終わりません。</b></div></div>
+    <div class="hintbox" style="margin-top:8px">今日の問題 <b>${run.items.length}問</b>。✕だった問題は、3問あとにもう一度出ます。<b>全部〇になるまで終わりません。</b>${b.voice?`<br>🔁 ${esc(nick("spi"))}：テンポよくいこう！ 社会は合格の柱。全部〇にして終わろう。`:""}</div></div>
     <div class="tools"><button class="btn" id="voiceBtn" onclick="toggleGuide()">🔊 もう一度聞く</button><div class="sp"></div><button class="btn primary" onclick="loopNext()">はじめる</button></div>`;
   speakGuide();
 }
@@ -1553,6 +1559,8 @@ JSONのみ:{"correct":true/false,"comment":"15字以内"}`, [], 200, "minimal");
   $("voRes").innerHTML=`<div class="res ${ok?"ok":"ng"}"><span class="mark">${ok?"〇":"✕"}</span><div class="row"><b>聞きとり</b>${esc(head)}</div>
     <div class="row"><b>正解</b><span style="font-size:20px;font-weight:800">${esc(it.a[0])}</span></div>${comment?`<div class="row" style="color:var(--sub)">${esc(comment)}</div>`:""}
     <div class="fix"><button class="btn sm" onclick="voFlip(${!ok})">判定がおかしい → ${ok?"✕":"〇"}にする</button><div style="flex:1"></div><button class="btn primary" id="voNext" onclick="voNext(${ok})">つぎへ</button></div></div>`;
+  { const s=nick("spi"), L=run.lq?run.lq.length:0, msgs=ok?[`いいね、次！`,`ナイス！`,`その調子！`,L<=10?`あと${L}問で全部〇！`:`テンポいいよ！`]:[`だいじょうぶ、3問あとにもう一回来るよ。正解を声に出して1回言っておこう。`,`おしい！ 正解を声に出して1回言っておこう。`];
+    $("voRes").insertAdjacentHTML("beforeend",`<div style="font-size:14px;color:var(--accent);font-weight:700;margin-top:4px">🔁 ${esc(s)}：${esc(msgs[Math.floor(Math.random()*msgs.length)])}${ok||run.b.subj!=="shakai"?"":" 社会は合格の柱。ここは絶対取ろう。"}</div>`); }
   my.ok=ok; if(ok) my.auto=setTimeout(()=>{ if(VO===my) voNext(true); }, 900);
 }
 function voFlip(ok){ if(VO){ clearTimeout(VO.auto); VO.ok=ok; } voNext(ok); }
@@ -1690,6 +1698,8 @@ function openSettings(){
     <label>Gemini APIキー（空欄なら手書き一問一答のキーを使う／なければ自己採点）<input type="text" id="sKey" value="${esc(store.key||"")}" placeholder="${apiKey()?"手書き一問一答のキーを使用中":"未設定"}"></label>
     <div style="font-size:13px;margin:-2px 0 8px">🔑 キーの取得・確認：<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio（APIキーのページ）</a><br><span style="color:#555">Googleアカウントでログイン →「APIキーを作成」→ 表示されたキーをコピーして上の欄に貼り付け →「保存」</span></div>
     <label>モデル<input type="text" id="sModel" value="${esc(store.model||"")}" placeholder="gemini-flash-latest"></label>
+    <div style="font-weight:800;margin:6px 0 2px">コーチの名前（好きな名前に変えてOK）</div>
+    ${[["logi","💬 考え方の先生"],["mic","🎤 面接コーチ"],["spi","🔁 一問一答コーチ"],["kaki","✍ 書いて覚えるコーチ"]].map(([k,l])=>`<label>${l}<input type="text" id="sN_${k}" value="${esc((store.names||{})[k]||"")}" placeholder="${NAME_DEF[k]}"></label>`).join("")}
     <div class="tools"><div class="sp"></div><button class="btn" onclick="closeModal()">やめる</button><button class="btn primary" onclick="saveSettings()">保存</button></div>
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid #ddd">
       <div style="font-weight:800;margin-bottom:4px">記録の引き継ぎ</div>
@@ -1729,7 +1739,7 @@ function importRecord(inp){
   r.readAsText(f);
 }
 function load2(){ store.imp=store.imp||{}; store.revs=store.revs||[]; store.sub=store.sub||{}; SUBS.forEach(x=>{ if(x.preset!=null && (store.sub[x.id]==null || (x.noimp && (store.sub[x.id]||0)<x.preset))) store.sub[x.id]=x.preset; }); }
-function saveSettings(){ store.key=$("sKey").value.trim(); store.model=$("sModel").value.trim()||"gemini-flash-latest"; save(); closeModal(); renderHome(); }
+function saveSettings(){ store.names={}; Object.keys(NAME_DEF).forEach(k=>{ const v=($("sN_"+k)||{}).value; if(v&&v.trim()) store.names[k]=v.trim().slice(0,10); }); store.key=$("sKey").value.trim(); store.model=$("sModel").value.trim()||"gemini-flash-latest"; save(); closeModal(); renderHome(); }
 function modal(h){ $("modalBody").innerHTML=h; $("modal").classList.remove("hidden"); }
 function closeModal(){ $("modal").classList.add("hidden"); }
 

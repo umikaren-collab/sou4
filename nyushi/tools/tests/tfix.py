@@ -12,7 +12,7 @@ async def main():
         T=lambda n=300: pg.inner_text('#stage')
         async def show(tag,n=260): print(tag,'|',(await pg.inner_text('#stage'))[:n].replace('\n',' / '))
         print('HOME', (await pg.inner_text('#blockList'))[:900].replace('\n',' | '))
-        await pg.evaluate("""window.apiKey=()=>'k'; window.speechSynthesis.speak=()=>{}; window.GQ=[]; window.callGeminiParts=async(pr)=>{ GQ.push(pr); if(pr.includes('家庭教師です。生徒は香川県')){ const solved=pr.includes('生徒：答えはこう'); return {say: solved?'まとめ：よくできました。':'最初の一歩：どの公式を使う？', judge: solved?'ok':'first', solved}; } return {miss:'x',steps:[{t:'a',d:'b'}],point:'p',check:[{q:'q',choices:['1','2','3','4'],ans:0,why:'w'}]}; }; 0""")
+        await pg.evaluate("""window.apiKey=()=>'k'; window.speechSynthesis.speak=()=>{}; window.GQ=[]; window.callGeminiParts=async(pr)=>{ GQ.push(pr); if(pr.includes('の家庭教師「')){ const solved=pr.includes('生徒：答えはこう'); return {say: solved?'まとめ：よくできました。':'最初の一歩：どの公式を使う？', judge: solved?'ok':'first', solved}; } return {miss:'x',steps:[{t:'a',d:'b'}],point:'p',check:[{q:'q',choices:['1','2','3','4'],ans:0,why:'w'}]}; }; 0""")
         # 1 答え合わせ（数学）: ✕でも解説が出ない
         await pg.evaluate("startBlock('n1214-1')"); await pg.wait_for_timeout(200); await show('ANS-INTRO',200)
         await pg.evaluate("nextItem()"); await pg.wait_for_timeout(200)
