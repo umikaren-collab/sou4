@@ -174,6 +174,7 @@ load();
    ============================================================ */
 const $ = id => document.getElementById(id);
 function color(s){ return `var(--${s})`; }
+function revNote(b){ try{ const n=mixItems(b).filter(x=>x._rev).length; return n?`<b style="color:var(--warn)">　＋総復習 ${n}問（新しい問題が足りない分）</b>`:""; }catch(e){ return ""; } }
 function plusLeft(sj){ return BLOCKS.filter(x=>x.day==="bank"&&x.subj===sj).flatMap(x=>x.items).filter(it=>!store.res[it.id]).length; }
 let TMPB=[];
 function blocksOf(day){ return BLOCKS.filter(b=>b.day===day).sort((a,b)=>(a.slot??99)-(b.slot??99)); }
@@ -209,7 +210,7 @@ function renderHome(){
     const label = st.done ? scoreLabel(st) : (i===fo ? "▶ つぎ" : "");
     return `<div class="blk ${st.done?"done":""}" style="--c:${color(b.subj)}">
       <div class="tm"><b>${fmtClock(start)}〜</b>${b.min}分</div>
-      <div class="tt">${b.title}<small>${SUBJ[b.subj]}${b.items?`・${b.items.length}問`:""}${b.type==="weak"?`・まだ✕ ${remaining(it=>it._subj===b.subj).length}問${recheckItems(it=>it._subj===b.subj).length?`＋もう一度 ${recheckItems(it=>it._subj===b.subj).length}問`:""}`:""}${b.type==="explain"?"　👪 おうちの人が聞く":""}${b.type==="task"&&b.subs&&b.subs.length?"　"+b.subs.map(id=>SUBST[store.sub[id]||0]).join("・"):""}${b.type==="weak-plus"?(b.subj==="all"?`・まだ✕ ${remaining(it=>["eigo","sugaku","kokugo","shakai","rika"].includes(it._subj)).length}問＋もう一度 ${recheckItems(it=>["eigo","sugaku","kokugo","shakai","rika"].includes(it._subj)).length}問`:`・まだ✕ ${remaining(it=>it._subj===b.subj).length}問＋もう一度 ${recheckItems(it=>it._subj===b.subj).length}問＋弱点プラス ${plusLeft(b.subj)}問`):""}${b.type==="weak-all"?`・まだ✕ ${remaining().length}問${recheckItems().length?`＋もう一度 ${recheckItems().length}問`:""}`:""}</small></div>
+      <div class="tt">${b.title}<small>${SUBJ[b.subj]}${b.items?`・${b.items.length}問`:""}${b.type==="weak"?`・まだ✕ ${remaining(it=>it._subj===b.subj).length}問${recheckItems(it=>it._subj===b.subj).length?`＋もう一度 ${recheckItems(it=>it._subj===b.subj).length}問`:""}`:""}${b.type==="explain"?"　👪 おうちの人が聞く":""}${b.type==="task"&&b.subs&&b.subs.length?"　"+b.subs.map(id=>SUBST[store.sub[id]||0]).join("・"):""}${b.type==="weak-plus"&&b.subj!=="all"?revNote(b):""}${b.type==="weak-plus"?(b.subj==="all"?`・まだ✕ ${remaining(it=>["eigo","sugaku","kokugo","shakai","rika"].includes(it._subj)).length}問＋もう一度 ${recheckItems(it=>["eigo","sugaku","kokugo","shakai","rika"].includes(it._subj)).length}問`:`・まだ✕ ${remaining(it=>it._subj===b.subj).length}問＋もう一度 ${recheckItems(it=>it._subj===b.subj).length}問＋弱点プラス ${plusLeft(b.subj)}問`):""}${b.type==="weak-all"?`・まだ✕ ${remaining().length}問${recheckItems().length?`＋もう一度 ${recheckItems().length}問`:""}`:""}</small></div>
       <div class="st">${label}</div>
       <button class="btn sm ${st.done?"":"primary"}" onclick="startBlock('${b.id}')">${st.done?"もう一度":"はじめる"}</button>
     </div>`;
@@ -818,7 +819,14 @@ function mixItems(b){
   if(b.type==="weak-plus"){ const f=b.subj==="all" ? (it=>["eigo","sugaku","kokugo","shakai","rika"].includes(it._subj)) : (it=>it._subj===b.subj);
     const w=remaining(f).map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems(f));
     const plus=b.subj==="all"?[]:BLOCKS.filter(x=>x.day==="bank"&&x.subj===b.subj).reverse().flatMap(x=>x.items.map(it=>Object.assign({},it,{_subj:x.subj,_day:"bank"}))).filter(it=>!store.res[it.id]);
-    return w.concat(plus); }
+    const have=w.concat(plus), need=b.subj==="all"?0:Math.ceil((b.min||50)/2.5);
+    /* 問題が足りないコマは、総復習（前に✕があった問題→古い順）で自動的に補う。空のコマを作らない */
+    if(have.length<need){ const used=new Set(have.map(x=>x.id)), t0=todayStart();
+      const rev=allItems().filter(it=>f(it) && !used.has(it.id) && store.res[it.id] && store.res[it.id].ok && (store.res[it.id].ts||0)<t0 && !testOver(it._subj))
+        .sort((p,q)=>nX(store.res[q.id].h)-nX(store.res[p.id].h) || (store.res[p.id].ts||0)-(store.res[q.id].ts||0))
+        .slice(0,need-have.length).map(it=>Object.assign(vv(it),{_rev:true}));
+      return have.concat(rev); }
+    return have; }
   if(b.type==="weak-all") return remaining().map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems());
   return remaining(it=>(store.res[it.id].day||it._day)===b.day);
 }
