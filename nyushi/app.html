@@ -1234,7 +1234,10 @@ function fixItems(b){
   const L=src.items.filter(it=>{ const r=store.res[it.id]; return r && !r.ok; }).map(it=>Object.assign({},it,{_subj:src.subj,_day:src.day}));
   /* ✍覚える → 💬考え方（基本） → 難しい問題（社会以外は目標25点なので後回し） */
   const hd=it=>it.hard && b.subj!=="shakai";
-  return L.filter(it=>it.k==="mem").concat(L.filter(it=>it.k!=="mem"&&!hd(it)), L.filter(it=>it.k!=="mem"&&hd(it)));
+  const R=L.filter(it=>it.k==="mem").concat(L.filter(it=>it.k!=="mem"&&!hd(it)), L.filter(it=>it.k!=="mem"&&hd(it)));
+  /* b.pri：このコマで先に直す問題（例：理科の計算をまとめて先に） */
+  if(b.pri && b.pri.length){ const P=b.pri.map(id=>R.find(it=>it.id===id)).filter(Boolean); return P.concat(R.filter(it=>!b.pri.includes(it.id))); }
+  return R;
 }
 function showFixIntro(b){
   run.fixMode=true; run.round=3; run.fq=run.items.slice(); run.endQ=[]; run.fdone=0; run.flog=[]; run.fphase="main";
