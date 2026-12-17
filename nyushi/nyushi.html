@@ -1933,7 +1933,7 @@ const ONDOKU = [
 }
 ];
 
-const DATAVER = { at:"12/15 23:30", note:"12/14〜12/18：模試第5回の解き直し・答え合わせ（短く）・✕の補強（覚える＝見ずに書く／考え方＝対話）・社会の声の一問一答はいつものドリルへ" };
+const DATAVER = { at:"12/17 23:20", note:"12/14〜12/18：模試第5回の解き直し・答え合わせ（短く）・✕の補強（覚える＝見ずに書く／考え方＝対話）・社会の声の一問一答はいつものドリルへ" };
 
 /* 面接の質問 */
 const MENSETSU = [
@@ -2666,7 +2666,7 @@ BLOCKS.push(
 { id:"n1218-1a", day:"d1218", slot:1, subj:"kokugo", type:"fix", src:"m5k", moshi:"国語", min:25, title:"🛠 国語の✕ 2回目（25分）", lead:"<b>まだ✕の問題だけ</b>をもう一度（2回目）。✍ <b>覚える問題</b>：答えを見てノートに1回 → 隠して見ずに書く（3回続けて正解まで）→ アプリで確認。💬 <b>考え方の問題</b>：先生（AI）の質問に答えて、正しい考え方にたどり着く → 類似問題で確認。✕がなくなったら、のこり時間は類似問題・新しい問題。" },
 { id:"n1218-1b", day:"d1218", slot:1, subj:"shakai", type:"task", min:25, subs:[], title:"🎤 社会 声の一問一答 25分（いつものドリルで）", lead:"<b>いつものドリル</b>を開いて、今日のメニュー ⑤「🎤 社会 声の一問一答」の <b>25分</b> ボタンを押す。25分で何問正解できるかに挑戦。きのう声で言えた言葉の「✍ 書く」が出ていたら、先にそれをやる。" },
 { id:"n1218-2a", day:"d1218", slot:2, subj:"rika", type:"fix", src:"m5r", moshi:"理科", min:25, title:"🛠 理科の✕ 2回目（25分）", lead:"<b>まだ✕の問題だけ</b>をもう一度（2回目）。✍ <b>覚える問題</b>：答えを見てノートに1回 → 隠して見ずに書く（3回続けて正解まで）→ アプリで確認。💬 <b>考え方の問題</b>：先生（AI）の質問に答えて、正しい考え方にたどり着く → 類似問題で確認。✕がなくなったら、のこり時間は類似問題・新しい問題。" },
-{ id:"n1218-2b", day:"d1218", slot:2, subj:"men", type:"mensetsu", min:25, qs:["pr","news"], title:"🎤 面接の練習⑤（自己PR・最近のニュース）25分", lead:"まだやっていない2問。文字で中身を作り、70点をこえたら声で答える（2分で自動で止まる）。" },
+{ id:"n1218-2b", day:"d1218", slot:2, subj:"men", type:"mensetsu", min:25, qs:["pr","news"], title:"🎤 面接の練習⑤（自己PR・最近のニュース）マイク先輩と 25分", lead:"「🎤 マイク先輩と練習」を押す。<b>① 話を引き出す</b>（先輩の質問にチャットで答えて材料を集める）→ <b>② 紙に書く</b>（結論→理由→具体例→まとめ）→ <b>③ 原稿を読む</b>（内容を見てもらう・直す所は1つ）→ <b>④ 本番</b>（紙を見ないで話す。声の大きさのグラフ・沈黙・「えー」・強く言えたかを見て、次は1つだけ直す）。今日は自己PRを④まで。時間があればニュースも。" },
 { id:"n1218-3m", day:"d1218", slot:3, subj:"mix", type:"mini", min:15, title:"🧪 ミニテスト（10問・毎日さいご）", lead:"今日なおした問題と、数日前の問題。まちがえたら明日の弱点に入る。終わったら下のドリルへ。" },
 { id:"n1218-3d", day:"d1218", slot:3, subj:"mix", type:"task", min:35, title:"✏️ いつものドリル（5教科＋社会の声の一問一答）", subs:[], lead:"いつものドリル。5教科の15問（まちがえたら弱点トレーニングで書いて覚える）→ 補強2回目 → 最後に ⑤「🎤 社会 声の一問一答（10分）」。声で言えた言葉は、次の日にドリルで手で書いて確認する。" },
 );
@@ -3317,7 +3317,7 @@ function showIV(b){
   hidePad(); IV={ b, q:null };
   const L=b.qs.map(id=>MENSETSU.find(x=>x.id===id)).filter(Boolean);
   const rows=L.map(q=>{ const h=ivStore()[q.id]||[], last=h[h.length-1];
-    return `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eee"><span style="flex:1"><b>${esc(q.q)}</b><br><small style="color:var(--sub)">${h.length?`練習 ${h.length}回・前回 ${last.score??"－"}点`:"まだ練習していない"}</small></span><button class="btn sm primary" onclick="ivQ('${q.id}')">練習する</button></div>`; }).join("");
+    return `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eee"><span style="flex:1"><b>${esc(q.q)}</b><br><small style="color:var(--sub)">${h.length?`練習 ${h.length}回・前回 ${last.score??"－"}点`:"まだ練習していない"}</small></span><button class="btn sm" onclick="ivQ('${q.id}')">かんたん練習</button><button class="btn sm primary" onclick="ivcOpen('${q.id}')">🎤 ${esc(nick("mic"))}と練習</button></div>`; }).join("");
   $("stage").innerHTML=`<div class="card"><div style="font-size:19px;font-weight:800">${b.title}</div><div class="lead">${b.lead||""}</div>${rows}
     <div class="lead" style="margin-top:8px">1つの質問を3回くらい練習して、だんだん良くしていこう。目安は1つの答えが30〜60秒。</div></div>
     <div class="tools"><button class="btn" onclick="finishBlock(null)">終わる</button></div>`;
@@ -3423,6 +3423,259 @@ function ivReport(){ const H=store.iv||{}; const ks=Object.keys(H); if(!ks.lengt
     t+=`・${q?q.q:id}：${h.length}回（点数の変化 ${h.map(x=>x.score??"－").join("→")}）\n`;
     h.forEach((r,i)=>{ t+=`　[${i+1}回目 ${r.score??"－"}点・${r.typed?"文字":r.sec+"秒"}] ${r.heard||"（聞き取れず）"}\n`; });
     t+=`　よい所：${(last.good||[]).join("／")}\n　直す所：${(last.fix||[]).join("／")}\n　答え方の例：${last.better||""}\n${last.memo?`　メモ：${last.memo}\n`:""}`; }); return t; }
+/* ============================================================
+   🎤 面接：マイク先輩と練習（12/17〜）
+   ① 話を引き出す（チャット）→ ② 紙に書く → ③ 原稿を読み上げて内容を添削 → ④ 紙を見ないで本番（録音）
+   ④ は 声の大きさのグラフ（小さい所に赤い印・押すとそこから再生）、話す速さ、沈黙、「えー」、強く言えたか を見て、
+   直す所は1つだけ。前回より伸びた所を必ず言う。点数は4回目から見せる
+   記録：store.iv2[質問id] = { memo, plan, chat, drafts[], tries[] }
+   ============================================================ */
+let IVC=null;
+function iv2(){ return store.iv2=store.iv2||{}; }
+function ivcRec(id){ const S=iv2(); return S[id]=S[id]||{ memo:[], plan:null, chat:[], drafts:[], tries:[] }; }
+const IVC_STEPS=["① 話を引き出す","② 紙に書く","③ 原稿を読む","④ 本番"];
+function ivcOpen(id, step){
+  hidePad(); const q=MENSETSU.find(x=>x.id===id); const R=ivcRec(id);
+  if(step==null) step = !R.memo.length && !R.drafts.length ? 0 : !R.drafts.length ? 1 : 3;
+  IVC={ q, R, step, busy:false, err:"" };
+  ivcRender();
+  if(step===0 && !R.chat.length && apiKey()) ivcChat(null);
+}
+function ivcHead(){
+  const q=IVC.q;
+  return `<div class="card"><div style="font-size:13px;color:var(--sub)">🎤 面接の練習 ── ${esc(nick("mic"))}と</div>
+    <div style="font-size:21px;font-weight:800;margin:6px 0">「${esc(q.q)}」</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${IVC_STEPS.map((s,i)=>`<button class="btn sm ${i===IVC.step?"primary":""}" onclick="ivcOpen('${q.id}',${i})">${s}</button>`).join("")}</div></div>`;
+}
+function ivcBubble(t){ return `<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:#fff3e6;font-size:16px;line-height:1.6"><b style="font-size:13px;color:#c46a00">🎤 ${esc(nick("mic"))}</b><br>${esc(t)}</div>`; }
+function ivcRender(){
+  const q=IVC.q, R=IVC.R, s=IVC.step; let h=ivcHead();
+  if(s===0){
+    h+=`<div class="card" id="ivcLog" style="max-height:48vh;overflow:auto">${R.chat.map(x=>x.t!=null?ivcBubble(x.t):`<div style="margin:6px 0 6px 40px;padding:8px 10px;border-radius:10px;background:#eef4ff;text-align:right">${esc(x.s)} 🙋</div>`).join("")}
+      ${IVC.busy?`<div style="color:var(--sub)"><span class="spinner"></span> ${esc(nick("mic"))}が考えています…</div>`:""}
+      ${IVC.err?`<div style="color:var(--ng)">⚠ ${esc(IVC.err)}。もう一度送ってください。</div>`:""}
+      ${!apiKey()?`<div class="lead">（チャットには ⚙設定で Gemini のキーが必要です。下の「💡ヒント」を見て、②に進んでください）</div>`:""}</div>`;
+    if(R.memo.length) h+=`<div class="res ok"><div class="row" style="font-weight:800">📝 材料メモ</div>${R.memo.map(m=>`<div class="row">・${esc(m)}</div>`).join("")}</div>`;
+    h+=`<div class="card"><textarea id="ivcIn" rows="2" style="width:100%;font-size:17px;padding:8px;box-sizing:border-box" placeholder="ここに答えを書く（短くてOK）" ${IVC.busy?"disabled":""}></textarea>
+      <div class="tools" style="margin-top:6px"><button class="btn" ${IVC.busy?"disabled":""} onclick="ivcChat('うーん、思いつかない')">思いつかない</button><div class="sp"></div>
+      ${!R.chat.length&&!IVC.busy&&apiKey()?`<button class="btn" onclick="ivcChat(null)">はじめる</button>`:""}
+      <button class="btn primary" ${IVC.busy||!R.chat.length?"disabled":""} onclick="ivcChat($('ivcIn').value)">送る</button></div>
+      <details style="margin-top:6px"><summary style="font-size:13px;color:var(--sub)">💡 ヒント（この質問で面接官が見たいこと）</summary><div class="lead">${esc(q.tip)}<br>見たいこと：${esc(q.look)}</div></details></div>
+      <div class="tools"><button class="btn" onclick="showIV(IV.b)">◀ 質問の一覧</button><div class="sp"></div><button class="btn ${R.memo.length?"primary":""}" onclick="ivcOpen('${q.id}',1)">材料がそろった → ② 紙に書く</button></div>`;
+  }
+  if(s===1){
+    const P=R.plan||{};
+    h+=`<div class="card"><div style="font-weight:800">✍ 紙（ノート）に原稿を書こう</div>
+      <div class="lead">40〜60秒で話せる長さ（200〜300字くらい）。この順番で書くと伝わりやすい。</div>
+      <div class="res" style="line-height:1.8">
+        <div class="row"><b>① 結論</b>${esc(P.ketsuron||"「〜です。」と最初に言い切る")}</div>
+        <div class="row"><b>② 理由</b>${esc(P.riyu||"なぜそう言えるのか")}</div>
+        <div class="row"><b>③ 具体例</b>${esc(P.rei||"いつ・どこで・何をしたか（場面や数字を入れる）")}</div>
+        <div class="row"><b>④ まとめ</b>${esc(P.matome||"高校でどう生かしたいか")}</div></div>
+      ${R.memo.length?`<div class="res"><div class="row" style="font-weight:800">📝 材料メモ</div>${R.memo.map(m=>`<div class="row">・${esc(m)}</div>`).join("")}</div>`:""}
+      ${ivcBubble("書けたら、③で読み上げてみよう。内容をいっしょに見るよ。字がきれいじゃなくてもOK！")}</div>
+      <div class="tools"><button class="btn" onclick="ivcOpen('${q.id}',0)">◀ ①に戻る</button><div class="sp"></div><button class="btn primary" onclick="ivcOpen('${q.id}',2)">書けた → ③ 読み上げる</button></div>`;
+  }
+  if(s===2){
+    const d=R.drafts[R.drafts.length-1];
+    h+=`<div class="card"><div style="font-weight:800">📖 紙の原稿を、声に出して読もう</div>
+      <div class="lead">ここでは<b>内容だけ</b>を見ます（話し方は④で）。読み終わったら「■ 読み終わった」。</div>
+      <div class="tools"><div class="sp"></div><button class="btn primary" id="ivcRecBtn" onclick="ivcRecord('draft')">🎤 原稿を読む</button></div>
+      <div id="ivcLive" style="min-height:22px;font-size:14px;color:var(--sub)"></div>
+      <details style="margin-top:6px"><summary style="font-size:13px;color:var(--sub)">⌨ マイクが使えないときは、原稿を打ち込む</summary>
+        <textarea id="ivcDraftT" rows="5" style="width:100%;margin-top:6px"></textarea><button class="btn sm primary" onclick="ivcDraftText()">この原稿を見てもらう</button></details></div>
+      <div id="ivcOut">${d?ivcDraftHtml(d):""}</div>
+      <div class="tools"><button class="btn" onclick="ivcOpen('${q.id}',1)">◀ ②に戻る</button><div class="sp"></div><button class="btn ${d?"primary":""}" onclick="ivcOpen('${q.id}',3)">原稿ができた → ④ 本番</button></div>`;
+  }
+  if(s===3){
+    const t=R.tries[R.tries.length-1];
+    h+=`<div class="card"><div style="font-weight:800">🎤 本番：紙を見ないで話そう（${R.tries.length+1}回目）</div>
+      <div class="lead">面接官に話すつもりで、ゆっくり・はっきり。目安は40〜60秒（2分で自動で止まる）。</div>
+      ${t&&t.next?ivcBubble("前回決めた、次にやること："+t.next):ivcBubble("緊張してあたりまえ。まずは最後まで言い切れたら合格！")}
+      <div class="tools"><button class="btn" onclick="sayJA(IVC.q.q)">🔊 質問を聞く</button><div class="sp"></div><button class="btn primary" id="ivcRecBtn" onclick="ivcRecord('live')">🎤 話しはじめる</button></div>
+      <div id="ivcLive" style="min-height:22px;font-size:14px;color:var(--sub)"></div></div>
+      <div id="ivcOut">${t?ivcTryHtml(t, R.tries.length-1):""}</div>
+      <div class="tools"><button class="btn" onclick="showIV(IV.b)">◀ 質問の一覧</button><div class="sp"></div><button class="btn" onclick="ivcOpen('${q.id}',2)">③ 原稿を見直す</button></div>`;
+  }
+  $("stage").innerHTML=h;
+  const lg=$("ivcLog"); if(lg) lg.scrollTop=lg.scrollHeight;
+  if(s===3 && R.tries.length) ivcDraw(R.tries.length-1);
+}
+/* ---------- ① チャットで材料を引き出す ---------- */
+function ivcPersona(){
+  return `あなたは「${nick("mic")}」。中3の後輩の面接練習を手伝う、明るくて面倒見のいい先輩（高校生）。後輩は面接に慣れていなくて緊張しやすい。
+・やる気が出るように、気持ちを乗せる。できた所は具体的にほめる（「〜がいいね」）。
+・あなたにも意見がある。「ぼくは〜だと思う。なぜなら〜」と理由つきではっきり言ってよい。ただし後輩の考えを否定しない。最後に決めるのは後輩。
+・事実を作り足さない。後輩が言っていない経験を勝手に足さない。
+・この後輩の将来の夢は「看護師」ではない。夢がまだ決まっていなければ「まだ決まっていませんが…」から始める答え方でよい。
+・です・ます を使わない、くだけた先輩口調（でも乱暴にしない）。1回の発言は2〜3文。`;
+}
+async function ivcChat(stu){
+  if(!IVC || IVC.busy) return; const my=IVC, R=my.R, q=my.q;
+  if(stu!=null){ stu=String(stu).trim(); if(!stu) return; R.chat.push({s:stu}); }
+  my.busy=true; my.err=""; ivcRender();
+  const turns=R.chat.filter(x=>x.s!=null).length;
+  const log=R.chat.map(x=>x.t!=null?"先輩："+x.t:"後輩："+x.s).join("\n");
+  try{
+    const r=await callGeminiParts(`${ivcPersona()}
+いま、面接の質問「${q.q}」の答えの<材料>を、後輩から引き出している（面接官が見たいこと：${q.look}）。
+・質問は1回に1つだけ。後輩が短く答えられるもの（「最近がんばったことは？」「そのとき何を工夫した？」「どう感じた？」など）。
+・材料がそろったら（結論・理由・具体的な場面が1つずつ）、done を true にして、memo（材料の箇条書き3〜5個・後輩の言葉を生かす）と plan（結論・理由・具体例・まとめの一言ずつ）を返す。say では「いい材料がそろった！紙に書いてみよう」と背中を押す。
+${turns>=6?"・【今回で一区切り】ここまでの話で memo と plan をまとめ、done を true にする。\n":""}
+これまでの会話：
+${log||"（まだなし。あいさつ＋最初の質問をする）"}
+JSONのみ：{"say":"","done":false,"memo":[],"plan":{"ketsuron":"","riyu":"","rei":"","matome":""}}`, [], 1500, "low");
+    if(IVC!==my) return;
+    if(!r||!r.say) throw new Error("返事を作れませんでした");
+    R.chat.push({t:String(r.say)});
+    if(r.done){ if((r.memo||[]).length) R.memo=r.memo.slice(0,6); if(r.plan) R.plan=r.plan; }
+    if(R.chat.length>30) R.chat=R.chat.slice(-30);
+    save();
+  }catch(e){ if(IVC!==my) return; my.err=e.message||String(e); if(stu!=null) R.chat.pop(); }
+  my.busy=false; ivcRender();
+  const inp=$("ivcIn"); if(inp){ if(my.err && stu) inp.value=stu; try{ inp.focus(); }catch(e){} }
+}
+/* ---------- 録音（③ 原稿・④ 本番） ---------- */
+let ivcSt=null;
+async function ivcRecord(mode){
+  const btn=$("ivcRecBtn");
+  if(!ivcSt){
+    $("ivcLive").innerHTML="🎤 マイクを準備しています…（許可を聞かれたら「許可」）";
+    try{ SRG.lang="ja-JP"; ivcSt=await recStart(); if(ivcSt.sr) srEnsure(true); ivcSt.mode=mode; }
+    catch(e){ ivcSt=null; SRG.lang="en-US"; $("ivcLive").innerHTML=`<div class="res ng"><div class="row">⚠ マイクが使えません（${esc(e.name||String(e))}）。アドレスバーの左のアイコン →「マイク」を「許可」にして、ページを開き直してください。</div></div>`; return; }
+    btn.textContent= mode==="draft" ? "■ 読み終わった" : "■ 話し終わった"; btn.classList.add("warn");
+    $("ivcLive").innerHTML=`<div>🔴 録音中 <span id="ivcSec">0</span>秒</div><div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0"><div id="ivcLvl" style="height:100%;width:0;background:var(--ok)"></div></div>`;
+    ivcSt.tick=setInterval(()=>{ if(!ivcSt) return; const el=(Date.now()-ivcSt.t0)/1000; if(el>=IVMAX){ ivcRecord(mode); return; } const e=$("ivcSec"); if(e) e.textContent=Math.round(el);
+      const c=ivcSt.chunks[ivcSt.chunks.length-1]; if(c){ let pk=0; for(let i=0;i<c.length;i+=8) pk=Math.max(pk,Math.abs(c[i])); const l=$("ivcLvl"); if(l) l.style.width=Math.min(100,pk*300)+"%"; } },200);
+    return; }
+  if(ivcSt.stopping) return; ivcSt.stopping=true; clearInterval(ivcSt.tick);
+  btn.disabled=true; btn.textContent=`${nick("mic")}が聞いています…`;
+  const st=await recStop(ivcSt); ivcSt=null; SRG.lang="en-US"; srStop();
+  const said=((st.text||"")+(st.interim||"")).trim(), sec=Math.round(st.sec||0);
+  const reset=()=>{ btn.disabled=false; btn.classList.remove("warn"); btn.textContent= mode==="draft"?"🎤 原稿を読む":"🎤 話しはじめる"; };
+  if(st.peak<3 && !said){ $("ivcLive").innerHTML=`<div class="res ng"><div class="row">⚠ 声が入っていません。マイクに近づいて、もう一度。</div></div>`; reset(); return; }
+  if(!apiKey()){ $("ivcLive").innerHTML=`<div class="res"><div class="row">聞き取り：${esc(said)}</div><div class="row">アドバイスには ⚙設定で Gemini のキーが必要です。</div></div>`; reset(); return; }
+  IVC.blob=st.blob;
+  if(mode==="draft") return ivcDraftJudge(said, [{inline_data:{mime_type:"audio/wav",data:st.wavB64}}], reset);
+  const A=ivcAnalyze(st);
+  $("ivcLive").innerHTML=`🤔 ${esc(nick("mic"))}が聞いています…`;
+  try{
+    const g=await ivcLiveJudge(said, sec, A, [{inline_data:{mime_type:"audio/wav",data:st.wavB64}}]);
+    const R=IVC.R;
+    const t={ ts:Date.now(), sec, talk:A.talk, loud:A.loud, quiet:A.quiet, sil:A.sil, env:A.env, cpm:g.heard?Math.round(String(g.heard).replace(/[、。，．\s「」]/g,"").length/Math.max(1,A.talk)*60):null,
+      fill:g.fillers??null, emph:g.emph||[], good:g.good||"", fix:g.fix||"", why:g.why||"", next:g.next||"", score:g.score??null, heard:g.heard||said };
+    R.tries.push(t); if(R.tries.length>10) R.tries=R.tries.slice(-10);
+    save(); ivcRender();
+  }catch(e){ $("ivcLive").innerHTML=`<div class="res ng"><div class="row">⚠ うまく聞き取れませんでした（${esc(e.message||String(e))}）。もう一度話してみよう。</div></div>`; reset(); }
+}
+/* 声の大きさ：0.1秒ごとの音量 → 話している区間、小さい区間（赤）、沈黙（1.5秒以上） */
+function ivcAnalyze(st){
+  const rate=st.ac.sampleRate, W=Math.round(rate*0.1), env=[]; let acc=0, n=0;
+  st.chunks.forEach(c=>{ for(let i=0;i<c.length;i++){ acc+=c[i]*c[i]; n++; if(n>=W){ env.push(Math.sqrt(acc/n)); acc=0; n=0; } } });
+  const sorted=env.slice().sort((a,b)=>a-b), floor=sorted[Math.floor(sorted.length*0.15)]||0;
+  const thr=Math.max(0.01, floor*3);
+  const sm=env.map((_,i)=>{ let s=0,k=0; for(let j=Math.max(0,i-2);j<=Math.min(env.length-1,i+2);j++){ s+=env[j]; k++; } return s/k; });
+  const voiced=sm.map(x=>x>thr), first=voiced.indexOf(true), last=voiced.lastIndexOf(true);
+  const vs=sm.filter((x,i)=>voiced[i]).sort((a,b)=>a-b), med=vs[Math.floor(vs.length/2)]||thr;
+  const quiet=[], sil=[]; let qs=-1, ss=-1;
+  for(let i=Math.max(0,first); i<=last && i>=0; i++){
+    const isQ = voiced[i] && sm[i] < med*0.5, isS = !voiced[i];
+    if(isQ && qs<0) qs=i; if(!isQ && qs>=0){ if(i-qs>=6) quiet.push([qs/10,i/10]); qs=-1; }
+    if(isS && ss<0) ss=i; if(!isS && ss>=0){ if(i-ss>=15) sil.push([ss/10,i/10]); ss=-1; }
+  }
+  const talk=Math.round(voiced.filter(Boolean).length/10);
+  const env20=[]; for(let i=0;i<env.length;i+=2) env20.push(Math.round(Math.min(1,(env[i]+(env[i+1]||0))/2/(med*2||0.1))*100));
+  return { env:env20, quiet, sil, talk, loud:Math.round(med*1000) };
+}
+async function ivcLiveJudge(said, sec, A, parts){
+  const R=IVC.R, prev=R.tries[R.tries.length-1], d=R.drafts[R.drafts.length-1], q=IVC.q;
+  return callGeminiParts(`${ivcPersona()}
+後輩が面接の質問「${q.q}」に、紙を見ないで答えた録音を聞いて、<話し方>を中心にアドバイスする（内容は③で見たので、ここでは話し方が主役）。
+${d?`紙の原稿（参考）：${d.text}`:""}
+アプリで測った数字：長さ${sec}秒、声が出ていた時間${A.talk}秒、声が小さくなった所${A.quiet.length}か所（${A.quiet.map(x=>x[0]+"〜"+x[1]+"秒").join("、")||"なし"}）、1.5秒以上の沈黙${A.sil.length}回、声の大きさの目安${A.loud}。
+${prev?`前回の数字：長さ${prev.sec}秒、小さい所${prev.quiet.length}か所、沈黙${prev.sil.length}回、「えー」など${prev.fill??"－"}回、声の大きさ${prev.loud}、前回直す所＝${prev.fix}`:"（今回がはじめての本番）"}
+1) heard：録音をそのまま書き起こす。「えー」「あのー」「えっと」も省かずに書く。
+2) fillers：「えー」「あの」「えっと」などの回数。
+3) emph：この答えで一番伝えたい言葉を2〜3個えらび、そこを強く（はっきり・少し大きく）言えていたか。[{"word":"","ok":true}]
+4) good：よかった所を1つ、具体的に（「最初の『〜です』がはっきり聞こえた」など）。${prev?"前回の数字より伸びた所があれば、必ずそれをほめる。":""}
+5) fix：直す所を<1つだけ>。理由もつける（why）。
+6) next：次の1回でやること（短く1文。「結論の『〜です』を少し大きく」など）。
+7) score：0〜100（話し方と内容の総合）。
+JSONのみ：{"heard":"","fillers":0,"emph":[{"word":"","ok":true}],"good":"","fix":"","why":"","next":"","score":0}`, parts, 3000, "low");
+}
+/* ③ 原稿の添削（内容だけ） */
+async function ivcDraftJudge(said, parts, reset){
+  $("ivcLive").innerHTML=`🤔 ${esc(nick("mic"))}が読んでいます…`;
+  const q=IVC.q;
+  try{
+    const g=await callGeminiParts(`${ivcPersona()}
+後輩が、面接の質問「${q.q}」の原稿（紙に書いたもの）を読み上げた。${parts.length?"録音を聞いて":"文字を読んで"}、<内容だけ>を見る（話し方は見ない）。面接官が見たいこと：${q.look}
+${said?`端末の聞き取り（まちがいがあるかも）：${said}`:""}
+1) text：原稿をそのまま文字にする。
+2) good：内容のよい所を1〜2つ（具体的に）。
+3) fix：直すとよい所を<1つだけ>。理由つき（why）。結論が最初にあるか・理由・具体的な場面・まとめ・敬語、の順で一番大事なものを選ぶ。
+4) rewrite：fix に関係する1文だけを、後輩の言葉を生かして書き直した例（事実は足さない。足りない所は［ここに自分の経験］）。
+5) sec：この原稿を話すと何秒くらいか。
+JSONのみ：{"text":"","good":[""],"fix":"","why":"","rewrite":"","sec":0}`, parts, 2500, "low");
+    const R=IVC.R, d={ ts:Date.now(), text:g.text||said, good:g.good||[], fix:g.fix||"", why:g.why||"", rewrite:g.rewrite||"", sec:g.sec||null };
+    R.drafts.push(d); if(R.drafts.length>8) R.drafts=R.drafts.slice(-8); save(); ivcRender();
+  }catch(e){ $("ivcLive").innerHTML=`<div class="res ng"><div class="row">⚠ うまく読めませんでした（${esc(e.message||String(e))}）。もう一度。</div></div>`; if(reset) reset(); }
+}
+function ivcDraftText(){ const t=($("ivcDraftT").value||"").trim(); if(!t) return; if(!apiKey()){ alert("⚙設定で Gemini のキーが必要です"); return; } ivcDraftJudge(t, [], null); }
+function ivcDraftHtml(d){
+  return `<div class="res"><div class="row" style="font-size:13px;color:var(--sub)">原稿（${d.sec?`話すと約${d.sec}秒`:""}）：${esc(d.text)}</div>
+    ${(d.good||[]).map(x=>`<div class="row">👍 ${esc(x)}</div>`).join("")}
+    ${d.fix?ivcBubble("直すならここ1つ："+d.fix+(d.why?"　なぜなら、"+d.why:"")):""}
+    ${d.rewrite?`<div class="row" style="background:#f4f8f8;padding:8px;border-radius:8px">💬 たとえば：${esc(d.rewrite)}</div>`:""}
+    <div class="row" style="font-size:13px">紙の原稿を直したら、もう一度読んでもいいし、④の本番に進んでもOK。</div></div>`;
+}
+/* ④ 本番の結果 */
+function ivcTryHtml(t, idx){
+  const R=IVC.R, prev=R.tries[idx-1], up=[];
+  if(prev){
+    if(t.quiet.length<prev.quiet.length) up.push(`声が小さくなる所が ${prev.quiet.length}か所 → ${t.quiet.length}か所`);
+    if(t.sil.length<prev.sil.length) up.push(`沈黙が ${prev.sil.length}回 → ${t.sil.length}回`);
+    if(t.fill!=null && prev.fill!=null && t.fill<prev.fill) up.push(`「えー」などが ${prev.fill}回 → ${t.fill}回`);
+    if(t.loud>prev.loud*1.1) up.push(`声が前回より大きくなった`);
+    if(prev.sec<25 && t.sec>prev.sec) up.push(`答えが ${prev.sec}秒 → ${t.sec}秒 にのびた`);
+  }
+  const showScore = R.tries.length>=4 && t.score!=null;
+  const cpmNote = t.cpm==null?"":t.cpm>380?"（少し速い）":t.cpm<200?"（ゆっくりすぎ）":"（ちょうどいい）";
+  return `<div class="res" style="margin-top:8px">
+    <div class="row" style="font-weight:800">${idx+1}回目の本番　${t.sec}秒${t.sec<25?"（短め。具体例を足そう）":t.sec>75?"（長め。60秒くらいに）":""}${showScore?`　${t.score}点`:""}</div>
+    ${up.length?`<div class="row" style="color:var(--ok);font-weight:700">📈 前回より：${up.map(esc).join("／")}</div>`:""}
+    <div class="row"><b>声の大きさ</b>（赤＝声が小さくなった所。押すとそこから聞ける）</div>
+    <canvas id="ivcCv" width="600" height="90" style="width:100%;height:90px;background:#fafafa;border-radius:8px;cursor:pointer" onclick="ivcSeek(event,${idx})"></canvas>
+    <div class="row" style="font-size:14px">小さい所 <b>${t.quiet.length}</b>か所 ・ 沈黙（1.5秒以上）<b>${t.sil.length}</b>回 ・ 「えー」など <b>${t.fill??"－"}</b>回 ・ 速さ <b>${t.cpm??"－"}</b>字/分${cpmNote}</div>
+    ${(t.emph||[]).length?`<div class="row" style="font-size:14px"><b>強く言いたい言葉</b>：${t.emph.map(e=>`${e.ok?"✅":"❌"}「${esc(e.word)}」`).join("　")}</div>`:""}
+    ${t.good?ivcBubble("いいね！ "+t.good):""}
+    ${t.fix?ivcBubble("次はここだけ直そう："+t.fix+(t.why?"　なぜなら、"+t.why:"")):""}
+    ${t.next?`<div class="row" style="font-weight:700">🎯 次の1回：${esc(t.next)}</div>`:""}
+    <div class="row"><button class="btn sm" onclick="ivcPlay(0)">▶ 自分の声を聞く</button>${!showScore?`<span style="font-size:12px;color:var(--sub);margin-left:8px">点数は4回目から出ます</span>`:""}</div>
+    <details><summary style="font-size:13px;color:var(--sub)">聞き取った答え</summary><div style="font-size:13px">${esc(t.heard)}</div></details></div>`;
+}
+function ivcDraw(idx){
+  const t=IVC.R.tries[idx], cv=$("ivcCv"); if(!cv||!t||!t.env) return; const g=cv.getContext("2d"), W=cv.width, H=cv.height, n=t.env.length||1, dur=n*0.2;
+  g.clearRect(0,0,W,H);
+  t.sil.forEach(([a,b])=>{ g.fillStyle="rgba(150,150,150,.25)"; g.fillRect(a/dur*W,0,(b-a)/dur*W,H); });
+  t.quiet.forEach(([a,b])=>{ g.fillStyle="rgba(230,60,60,.25)"; g.fillRect(a/dur*W,0,(b-a)/dur*W,H); });
+  g.fillStyle="#3a7bd5"; const bw=W/n;
+  t.env.forEach((v,i)=>{ const h=Math.max(1,v/100*(H-6)); g.fillRect(i*bw,(H-h)/2,Math.max(1,bw-0.5),h); });
+  g.fillStyle="#c33"; g.font="12px sans-serif"; t.quiet.forEach(([a])=>g.fillText("▼小", a/dur*W+2, 12));
+}
+function ivcSeek(ev, idx){ const t=IVC.R.tries[idx], cv=$("ivcCv"); if(!t) return; const r=cv.getBoundingClientRect(); const dur=(t.env.length||1)*0.2; ivcPlay(Math.max(0,(ev.clientX-r.left)/r.width*dur-0.5)); }
+function ivcPlay(from){ if(!IVC||!IVC.blob){ alert("このページを開いてから録音した声だけ聞けます。"); return; } try{ if(IVC.audio) IVC.audio.pause(); const a=new Audio(URL.createObjectURL(IVC.blob)); IVC.audio=a; a.addEventListener("loadedmetadata",()=>{ a.currentTime=from||0; a.play(); }); a.load(); }catch(e){} }
+function ivcReport(){
+  const S=store.iv2||{}, ks=Object.keys(S); if(!ks.length) return "";
+  let t=`\n■面接（${nick("mic")}と）\n`;
+  ks.forEach(id=>{ const q=MENSETSU.find(x=>x.id===id), R=S[id], T=R.tries||[];
+    t+=`・${q?q.q:id}：チャット${(R.chat||[]).filter(x=>x.s!=null).length}回・原稿${(R.drafts||[]).length}回・本番${T.length}回\n`;
+    if((R.memo||[]).length) t+=`　材料：${R.memo.join("／")}\n`;
+    const d=(R.drafts||[]).slice(-1)[0]; if(d) t+=`　最新の原稿：${d.text}\n　原稿の直す所：${d.fix}\n`;
+    T.forEach((x,i)=>{ t+=`　[本番${i+1}] ${x.sec}秒・小さい所${x.quiet.length}・沈黙${x.sil.length}・えー${x.fill??"－"}・速さ${x.cpm??"－"}字/分・強調${(x.emph||[]).map(e=>(e.ok?"○":"×")+e.word).join(" ")}・${x.score??"－"}点／直す所：${x.fix}\n`; });
+  }); return t;
+}
+
 function taskDone(k){ (run.b.subs||[]).forEach(id=>{ if(k>(store.sub[id]||0)) store.sub[id]=k; }); save();
   const left=Math.floor((run.b.min*60-(Date.now()-run.t0)/1000)/60), sj=run.b.subj==="mix"?"all":run.b.subj, day=run.b.day, run_after=run.b.after;
   finishBlock(null);
@@ -4489,6 +4742,7 @@ function analysisText(){
       const wl=(store.work||{})[b.id]; if(wl&&wl.length) wl.forEach(x=>{ t+=`　- ${x.label}：${Math.floor(x.sec/60)}分${String(x.sec%60).padStart(2,"0")}秒（目安${x.plan}分）${x.sec>x.plan*60?" ⚠オーバー":""}${x.part?"（途中）":""}\n`; }); }); });
   try{ t+=ondReport(); }catch(e){}
   try{ t+=ivReport(); }catch(e){}
+  try{ t+=ivcReport(); }catch(e){}
   try{ t+=fixReport(); }catch(e){}
   try{ t+=loopReport(); }catch(e){}
   try{ const ka=Object.values(store.kai||{}).flat().sort((x,y)=>y.ts-x.ts).slice(0,40); if(ka.length){ t+=`\n■解き方の解説と理解の確認（数学・理科の✕・新しい順）\n`; ka.forEach(x=>{ const dt=new Date(x.ts); t+=`・${dt.getMonth()+1}/${dt.getDate()} ${SUBJ[x.subj]||""}：${x.q}… 確認問題 ${x.ok?"〇（理解OK）":"✕（"+x.wrong.join("・")+"問目でまちがい）"}${x.miss?"／まちがえた所："+x.miss:""}\n`; }); } }catch(e){}
@@ -4534,7 +4788,7 @@ function analysisText(){
   t+=`\n■弱点の目安時間（✕1問=2分〔類似問題〕、時間がかかった1問・もう一度1問=1分）\n`;
   plan.sort((a,b)=>b[1]-a[1]).forEach(p=>t+=`${p[0]}：${p[1]}分（✕・時間切れ${p[2]}問・スピード${p[3]}問）\n`);
   t+=`合計：${plan.reduce((a,p)=>a+p[1],0)}分\n`;
-  const raw={ created:now.toISOString(), fix:store.fix||{}, fixTalk:store.fixTalk||{}, blocks:store.blocks, explain:store.explain, sub:store.sub, ond:store.ond, ondLog:(store.ondLog||[]).slice(-200),
+  const raw={ created:now.toISOString(), iv2:store.iv2||{}, fix:store.fix||{}, fixTalk:store.fixTalk||{}, blocks:store.blocks, explain:store.explain, sub:store.sub, ond:store.ond, ondLog:(store.ondLog||[]).slice(-200),
     items:done.map(it=>Object.assign({id:it.id, ref:it.ref||"", subj:it._subj, q:stripTags(it.q||"").slice(0,80)}, store.res[it.id])) };
   t+=`\n----- データ（Claude読み取り用） -----\n`+JSON.stringify(raw);
   return t;
