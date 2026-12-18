@@ -1492,10 +1492,21 @@ function fixItems(b){
   if(b.pri && b.pri.length){ const P=b.pri.map(id=>R.find(it=>it.id===id)).filter(Boolean); return P.concat(R.filter(it=>!b.pri.includes(it.id))); }
   return R;
 }
+/* 3回目の確認（12/19〜）：模試で✕だった問題のうち、補強で〇にしたもの（前の日までに直したもの）を類似問題で確かめる。✕ならその場で補強へ */
+function k3Items(b){
+  const src=fixSrc(b); if(!src) return []; const F=store.fix||{}, t0=todayStart();
+  return src.items.filter(it=>{ const r=store.res[it.id], f=F[it.id]; return r && r.ok && f && (f.ts||0)<t0 && !(f.k3 && (f.k3.ts||0)>=t0) && String(r.h||"").startsWith("✕"); })
+    .map(it=>Object.assign({},it,{_subj:src.subj,_day:src.day}));
+}
 function showFixIntro(b){
   run.fixMode=true; run.round=3; run.fq=run.items.slice(); run.endQ=[]; run.fdone=0; run.flog=[]; run.fphase="main";
+  run.k3q = b.k3 ? k3Items(b) : []; run.k3n=run.k3q.length;
   hidePad(); setProg();
   const nm=run.items.filter(x=>x.k==="mem").length, nt=run.items.length-nm;
+  if(b.k3){ $("stage").innerHTML=`<div class="card"><div style="font-size:19px;font-weight:800;margin-bottom:8px">${b.title}</div>${b.lead?`<div class="lead">${b.lead}</div>`:""}
+      <div class="hintbox" style="line-height:1.7">✅ <b>3回目の確認</b>：今週直した問題 <b>${run.k3q.length}問</b> を、<b>類似問題</b>で確かめる（同じ問題だと答えを覚えているので、少し変えてある）。<br>
+      ✕だったら、その場で直す（✍ 覚える問題はノートに、💬 考え方の問題は${esc(nick("logi"))}と）。<br>${run.items.length?`そのあと、まだ✕の問題 <b>${run.items.length}問</b> を直す。`:""}</div></div>
+      <div class="tools"><div class="sp"></div><button class="btn primary" onclick="fixNext()">はじめる</button></div>`; speakGuide(); return; }
   const notYet = b.moshi && !(store.moshi||{})[b.moshi];
   let h=`<div class="card"><div style="font-size:19px;font-weight:800;margin-bottom:8px">${b.title}</div>${b.lead?`<div class="lead">${b.lead}</div>`:""}`;
   if(run.items.length) h+=`<div class="hintbox" style="line-height:1.7">✕だった問題 <b>${run.items.length}問</b>（✍ 覚える ${nm}問・💬 考え方 ${nt}問）<br>
@@ -1508,6 +1519,7 @@ function showFixIntro(b){
 function fixNext(){
   FX=null; hidePad(); run.queue=[]; run.idx=0; run.qt0=null; setProg();
   if(run.fphase==="end"){ const it=run.endQ2.shift(); return it ? fixConf(it,"end") : fixFinish(); }
+  if(run.k3q && run.k3q.length){ const k=run.k3q.shift(); run.fxOrig=k; run.fxN=0; run.fxT=0; run.fxE=0; return fixConf(k.m==="self"?k:vv(k),"k3"); }
   const el=(Date.now()-run.t0)/1000, left=run.b.min*60-el, it=run.fq[0];
   if(it){ const need = it.k==="mem" ? 120 : 360;   /* 覚える1問≒2分、考え方1問≒6分 */
     if(left>=need || run.fdone===0){ run.fq.shift(); run.fdone++; return it.k==="mem" ? memStart(it) : thinkStart(it); } }
@@ -1549,7 +1561,7 @@ function memJudge(ok){
 function fixConf(item, phase){
   run.fxPhase=phase; run.queue=[item]; run.idx=0; FX=null;
   showItem();
-  $("stage").insertAdjacentHTML("afterbegin", `<div class="hintbox" style="margin-bottom:8px">${phase==="end"?"✍ コマの最後の確認：見ないで書こう":item.k==="mem"?"✅ 確認：ノートを見ないで、アプリに書こう":"✅ 確認：類似問題。今の考え方で解こう"}</div>`);
+  $("stage").insertAdjacentHTML("afterbegin", `<div class="hintbox" style="margin-bottom:8px">${phase==="end"?"✍ コマの最後の確認：見ないで書こう":phase==="k3"?"✅ 3回目の確認：今週直した問題の類似問題。考え方を思い出して解こう":item.k==="mem"?"✅ 確認：ノートを見ないで、アプリに書こう":"✅ 確認：類似問題。今の考え方で解こう"}</div>`);
 }
 function fixRecord(ok){
   const it=curItem(), id=it.id, F=fxStore(), f=F[id]=F[id]||{k:it.k||"think"}, ph=run.fxPhase;
@@ -1557,7 +1569,8 @@ function fixRecord(ok){
   store.res[id]=Object.assign({}, prev, { ok, fixed:ok, untried:false, ts:Date.now(), tries:(prev.tries||0)+1,
     vi: it._vk!=null ? it._vk+1 : (prev.vi||0), h:((prev.h||"")+(ok?"〇":"✕")).slice(-12) });
   if(!ok) store.res[id].rc=null;
-  if(ph==="conf"){
+  if(ph==="k3"){ f.k3={ ok, ts:Date.now() }; if(!ok){ const o=run.fxOrig||it; run.k3x=(run.k3x||0); run.fq.splice(run.k3x++,0,Object.assign({},o,{_subj:o._subj||run.b.subj})); run.items.push(o); }   /* 3回目で✕＝忘れかけ。先に直す */ }
+  else if(ph==="conf"){
     Object.assign(f, { k:it.k||f.k, ts:Date.now(), day:run.b.day, subj:it._subj||run.b.subj, q:stripTags((run.fxOrig||it).q).slice(0,40), ok, n:run.fxN||0, turns:run.fxT||0, expl:run.fxE||0 });
     delete f.end; delete f.d2;
     f.hist=(f.hist||[]).concat([{ts:Date.now(), ok, day:run.b.day}]).slice(-6);
@@ -1569,11 +1582,12 @@ function fixRecord(ok){
 function fixFinish(){
   const b=run.b, sec=Math.floor((Date.now()-run.t0)/1000), leftMin=Math.floor((b.min*60-sec)/60);
   const cf=run.flog.filter(x=>x.ph==="conf"), cok=cf.filter(x=>x.ok).length, en=run.flog.filter(x=>x.ph==="end"), eok=en.filter(x=>x.ok).length;
+  const k3=run.flog.filter(x=>x.ph==="k3"), k3ok=k3.filter(x=>x.ok).length;
   const prevB=store.blocks[b.id];
   const hist=((prevB&&prevB.hist)||[]).concat(prevB&&prevB.done?[{score:prevB.score, sec:prevB.sec, ts:prevB.ts}]:[]).slice(-9);
-  store.blocks[b.id]={ done:true, score: cf.length?Math.round(cok/cf.length*100)+"%":null, sec, ts:Date.now(), hist, fix:{ n:cf.length, ok:cok, end:en.length, endOk:eok, rest:run.fq.length } }; save();
+  store.blocks[b.id]={ done:true, score: k3.length?Math.round(k3ok/k3.length*100)+"%":cf.length?Math.round(cok/cf.length*100)+"%":null, sec, ts:Date.now(), hist, fix:{ n:cf.length, ok:cok, end:en.length, endOk:eok, rest:run.fq.length, k3:k3.length, k3ok } }; save();
   clearInterval(clockTimer); hidePad(); run.qt0=null;
-  let msg = cf.length ? `直した問題 <b>${cf.length}問</b>：確認で〇 <b>${cok}問</b>${cf.length-cok?`／まだ✕ ${cf.length-cok}問（次の✕のコマでもう一度）`:""}` : "直す✕はありませんでした。";
+  let msg = (k3.length?`✅ 3回目の確認：<b>${k3.length}問中 ${k3ok}問 〇</b>${k3.length-k3ok?`（✕の${k3.length-k3ok}問は直しに回した）`:"　全部〇！"}<br>`:"") + (cf.length ? `直した問題 <b>${cf.length}問</b>：確認で〇 <b>${cok}問</b>${cf.length-cok?`／まだ✕ ${cf.length-cok}問（次の✕のコマでもう一度）`:""}` : "直す✕はありませんでした。");
   if(en.length) msg+=`<br>コマの最後の確認：${eok} / ${en.length}問 〇`;
   if(run.fq.length) msg+=`<br>時間が足りなかった ${run.fq.length}問 は、次の✕のコマにまわします。`;
   const more = leftMin>=3 && !run.fq.length;
@@ -1676,7 +1690,7 @@ function fixReport(){
   let t=`\n■✕の補強（✍覚える＝見ずに書く／💬考え方＝対話・新しい順）\n`;
   ks.sort((p,q)=>(F[q].ts||0)-(F[p].ts||0)).slice(0,60).forEach(id=>{ const f=F[id], d=new Date(f.ts||0);
     t+=`・${d.getMonth()+1}/${d.getDate()} ${SUBJ[f.subj]||""} ${f.k==="mem"?"✍":"💬"} ${id} ${f.q||""}：確認${f.ok?"〇":"✕"}`
-      +(f.k==="mem"?`（ノートに${f.n}回）`+(f.end!=null?`／コマの最後${f.end?"〇":"✕"}`:"")+(f.d2?`／翌日${f.d2.ok?"〇":"✕"}`:"")
+      +(f.k3?`／3回目${f.k3.ok?"〇":"✕"}`:"")+(f.k==="mem"?`（ノートに${f.n}回）`+(f.end!=null?`／コマの最後${f.end?"〇":"✕"}`:"")+(f.d2?`／翌日${f.d2.ok?"〇":"✕"}`:"")
                    :`（やりとり${f.turns}回${f.expl?`・説明${f.expl}段階`:""}）`)+`\n`; });
   return t;
 }
