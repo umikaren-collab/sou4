@@ -202,6 +202,7 @@ function renderHome(){
   DAYS[store.day].slots.forEach((sl,si)=>{
     const inSlot = bs.filter(b=>b.slot===si);
     html += `<div class="slothead">${sl[0]}〜${sl[1]}</div>`;
+    if(!inSlot.length) html += `<div class="blk" style="--c:#bbb;opacity:.8"><div class="tm"><b>${sl[0]}〜</b></div><div class="tt">🕊 予備（予定は入れていません）<small>終わらなかったものや、やり残しをやる時間</small></div></div>`;
     let t=toMin(sl[0]);
     html += inSlot.map(b=>{
     const i=bs.indexOf(b);
