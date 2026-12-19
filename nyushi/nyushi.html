@@ -202,6 +202,7 @@ const DAYS = {
   d1222: { label:"12/22（火）", note:"<b>社会の弱点（国会・内閣・選挙）＋面接（長所と短所）＋国語の弱点＋音読50分</b>。<br><b>最後の50分（22:00〜22:50）は予備</b>（予定は入れていない。終わらなかったものをやる時間）。", slots:[["16:00", "16:50"], ["17:00", "17:50"], ["20:00", "20:50"], ["21:00", "21:50"], ["22:00", "22:50"]] },
   d1223: { label:"12/23（水）", note:"<b>社会の弱点（地方自治と財政）＋面接＋音読50分</b>。17:50〜 塾。<br><b>最後の50分（22:30〜23:20）は予備</b>（予定は入れていない。終わらなかったものをやる時間）。", slots:[["14:00", "14:50"], ["15:00", "15:50"], ["16:00", "16:50"], ["17:00", "17:50"], ["22:30", "23:20"]] },
   d1224: { label:"12/24（木）", note:"<b>社会の弱点（資料の読み取り）＋数学・理科のまだ✕の直し＋英語・理科の弱点＋面接の通し練習＋音読50分</b>。<br><b>最後の50分（22:00〜22:50）は予備</b>（予定は入れていない。終わらなかったものをやる時間）。", slots:[["14:00", "14:50"], ["15:00", "15:50"], ["16:00", "16:50"], ["17:00", "17:50"], ["20:00", "20:50"], ["21:00", "21:50"], ["22:00", "22:50"]] },
+  d1225: { label:"12/25（金）", note:"<b>冬休み初日：私立入試の3教科を本番形式で（国語・英語・社会 各50分・50点）</b>。午前に解いて、午後に答え合わせと✕の直し。問題用紙は印刷しておく。<br><b>最後の50分（22:00〜22:50）は予備</b>（予定は入れていない）。", slots:[["9:00", "9:50"], ["10:00", "10:50"], ["11:00", "11:50"], ["13:00", "13:50"], ["14:00", "14:50"], ["15:00", "15:50"], ["16:00", "16:50"], ["17:00", "17:50"], ["20:00", "20:50"], ["21:00", "21:50"], ["22:00", "22:50"]] },
 };
 
 /* 提出物（範囲表より）。状態は アプリの「提出物」タブで管理 */
@@ -1939,7 +1940,7 @@ const ONDOKU = [
 }
 ];
 
-const DATAVER={at:"12/20 00:50", note:"平日も最後の50分を予備に。12/20〜12/24：弱点（1週間後の確認）・社会の弱点⑤〜⑧・新しい弱点プラス・音読の新8セットと文字なし・面接の言葉（御校）" };
+const DATAVER={at:"12/20 01:30", note:"12/25（金）本番形式①（国語・英語・社会）を追加。12/20〜12/24：弱点（1週間後の確認）・社会の弱点⑤〜⑧・音読の新8セットと文字なし・平日も最後の50分は予備" };
 
 /* 面接の質問 */
 const MENSETSU = [
@@ -3065,6 +3066,21 @@ BLOCKS.push(
 { id:"n1224-5", day:"d1224", slot:5, subj:"men", type:"mensetsu", min:35, qs:["kyoka", "pr", "shibo", "chugaku", "kokou", "choshot", "yume"], title:"🎤 面接：マイク先輩と（得意・苦手な教科 → 全部の質問を通しで）", lead:"得意・苦手な教科：前回85点。「計算系」→「計算問題」。そのあと、自己PR・志望理由・中学でがんばったこと・高校でがんばりたいこと・長所と短所・将来の夢を④本番で1回ずつ。話すときは相手の高校を<b>「御校（おんこう）」</b>と言う（「貴校」は書くとき）。" },
 { id:"n1224-6m", day:"d1224", slot:5, subj:"mix", type:"mini", min:15, title:"🧪 ミニテスト（10問）", lead:"今日なおした問題と、数日前の問題。まちがえたら明日の弱点に入る。" },
 { id:"n1224-6b", day:"d1224", slot:1, subj:"eigo", type:"weak-plus", min:25, title:"🔁 英語 弱点（1週間後の確認）（25分）", lead:"数日前にまちがえて直した問題・2回以上まちがえた問題を、もう一度。できたら卒業。足りなければ新しい弱点プラスの問題（関係代名詞・分詞・会話）。" },
+{ id:"n1225-0", day:"d1225", slot:0, subj:"kokugo", type:"task", min:50, subs:[], title:"📝 本番形式①：国語（50分・50点）", lead:"<b>印刷した問題用紙「本番形式1_国語」</b>で、本番と同じように50分で解く。答えはノートに「問題一(1) …」と番号をつけて書く。わからない問題はとばして、最後にもどる。教科書・解答は見ない。<br>終わったら午後の答え合わせまで、問題用紙はしまっておく。" },
+{ id:"n1225-1", day:"d1225", slot:1, subj:"eigo", type:"task", min:50, subs:[], title:"📝 本番形式①：英語（50分・50点）", lead:"<b>印刷した問題用紙「本番形式1_英語」</b>で、本番と同じように50分で解く。答えはノートに「問題1 A No.1 …」と番号をつけて書く。わからない問題はとばして、最後にもどる。教科書・解答は見ない。<br>終わったら午後の答え合わせまで、問題用紙はしまっておく。<br><b>問題1 リスニング（最初にやる）</b>：A No.1 から順にボタンを押す。英文は2回ずつ流れる（押したら、流れ終わるまで待つ）。<br><button class=\"btn sm\" onclick=\"listenPlay('A1')\">🔊 A No.1</button> <button class=\"btn sm\" onclick=\"listenPlay('A2')\">🔊 A No.2</button> <button class=\"btn sm\" onclick=\"listenPlay('B1')\">🔊 B No.1</button> <button class=\"btn sm\" onclick=\"listenPlay('B2')\">🔊 B No.2</button> <button class=\"btn sm\" onclick=\"listenPlay('B3')\">🔊 B No.3</button> <button class=\"btn sm\" onclick=\"listenPlay('C')\">🔊 C リサのスピーチ</button>" },
+{ id:"n1225-2", day:"d1225", slot:2, subj:"shakai", type:"task", min:50, subs:[], title:"📝 本番形式①：社会（50分・50点）", lead:"<b>印刷した問題用紙「本番形式1_社会」</b>で、本番と同じように50分で解く。答えはノートに「問題1(1) …」と番号をつけて書く。わからない問題はとばして、最後にもどる。教科書・解答は見ない。<br>終わったら午後の答え合わせまで、問題用紙はしまっておく。<br>社会は目標40点（8割）。" },
+{ id:"n1225-3a", day:"d1225", slot:3, subj:"kokugo", type:"drill", min:15, ref:"hk1", moshi:"本番形式① 国語", title:"✅ 本番形式①の答え合わせ：国語（15分）", lead:"ノートに書いた答えを、アプリに1問ずつ書く（問題番号は画面の上に出る）。すぐ採点して、つぎへ。<b>ここでは解説はしない</b>（✕はこのあとの「✕の補強」で直す）。最後に点数が出る。" },
+{ id:"n1225-3b", day:"d1225", slot:3, subj:"eigo", type:"drill", min:15, ref:"he1", moshi:"本番形式① 英語", title:"✅ 本番形式①の答え合わせ：英語（15分）", lead:"ノートに書いた答えを、アプリに1問ずつ書く（問題番号は画面の上に出る）。すぐ採点して、つぎへ。<b>ここでは解説はしない</b>（✕はこのあとの「✕の補強」で直す）。最後に点数が出る。英作文は、書いた英文をそのまま書く。" },
+{ id:"n1225-3c", day:"d1225", slot:3, subj:"shakai", type:"drill", min:20, ref:"hs1", moshi:"本番形式① 社会", title:"✅ 本番形式①の答え合わせ：社会（20分）", lead:"ノートに書いた答えを、アプリに1問ずつ書く（問題番号は画面の上に出る）。すぐ採点して、つぎへ。<b>ここでは解説はしない</b>（✕はこのあとの「✕の補強」で直す）。最後に点数が出る。記述は、書いた文をそのまま書く。" },
+{ id:"n1225-4", day:"d1225", slot:4, subj:"shakai", type:"fix", min:50, src:"hs1", moshi:"本番形式① 社会", title:"🛠 社会の✕の補強（50分）", lead:"さっきの答え合わせで✕だった問題を直す。✍ <b>覚える問題</b>：答えを見てノートに1回 → 隠して見ずに書く（3回続けて正解まで）→ アプリで確認。💬 <b>考え方の問題</b>：ロジ先生（AI）の質問に答えて、正しい考え方にたどり着く → 類似問題で確認。社会は柱なので、ここで全部直す。" },
+{ id:"n1225-5a", day:"d1225", slot:5, subj:"kokugo", type:"fix", min:25, src:"hk1", moshi:"本番形式① 国語", title:"🛠 国語の✕の補強（25分）", lead:"さっきの答え合わせで✕だった問題を直す。✍ <b>覚える問題</b>：答えを見てノートに1回 → 隠して見ずに書く（3回続けて正解まで）→ アプリで確認。💬 <b>考え方の問題</b>：ロジ先生（AI）の質問に答えて、正しい考え方にたどり着く → 類似問題で確認。" },
+{ id:"n1225-5b", day:"d1225", slot:5, subj:"eigo", type:"fix", min:25, src:"he1", moshi:"本番形式① 英語", title:"🛠 英語の✕の補強（25分）", lead:"さっきの答え合わせで✕だった問題を直す。✍ <b>覚える問題</b>：答えを見てノートに1回 → 隠して見ずに書く（3回続けて正解まで）→ アプリで確認。💬 <b>考え方の問題</b>：ロジ先生（AI）の質問に答えて、正しい考え方にたどり着く → 類似問題で確認。" },
+{ id:"n1225-6", day:"d1225", slot:6, subj:"mix", type:"task", min:50, subs:[], title:"✏️ いつものドリル（今日のメニュー・5教科×25問＋社会の声）", lead:"いつものドリル（手書き一問一答）。① ウォームアップ → ② 5教科×25問（まちがえたら弱点トレーニング）→ ③ 評価 → ④ 補強2回目 → ⑤ ✍ 声で言えた言葉を書く（1日40語）→ 🎤 社会の声の一問一答（自己ベスト100問）。" },
+{ id:"n1225-7", day:"d1225", slot:7, subj:"eigo", type:"ondoku", min:50, title:"🗣 音読（50分：前半 新しいセット → 後半 👂 文字なし）", lead:"<b>前半25分</b>：「はじめる」で新しいセット。80点で合格。<br><b>後半25分</b>：音読タブで、合格したセットの「👂 文字なし」。文字を見ないで、お手本を聞いてまねして言う（シャドーイング）。" },
+{ id:"n1225-8", day:"d1225", slot:8, subj:"men", type:"mensetsu", min:50, qs:["pr", "shibo", "chugaku", "kokou", "choshot", "kyoka", "yume"], title:"🎤 面接：マイク先輩と（全部の質問を通しで）", lead:"自己PR・志望理由・中学でがんばったこと・高校でがんばりたいこと・長所と短所・得意苦手な教科・将来の夢を、④本番で1回ずつ。点数がいちばん低かった質問をもう1回。話すときは相手の高校を<b>「御校（おんこう）」</b>と言う（「貴校」は書くとき）。" },
+{ id:"n1225-9a", day:"d1225", slot:9, subj:"sugaku", type:"weak-plus", min:20, title:"🔁 数学 弱点（1週間後の確認）（20分）", lead:"数日前にまちがえて直した問題・2回以上まちがえた問題を、もう一度。できたら卒業。足りなければ新しい弱点プラスの問題。" },
+{ id:"n1225-9b", day:"d1225", slot:9, subj:"rika", type:"weak-plus", min:15, title:"🔁 理科 弱点（1週間後の確認）（15分）", lead:"数日前にまちがえて直した問題・2回以上まちがえた問題を、もう一度。できたら卒業。足りなければ新しい弱点プラスの問題。" },
+{ id:"n1225-9m", day:"d1225", slot:9, subj:"mix", type:"mini", min:15, title:"🧪 ミニテスト（10問）", lead:"今日なおした問題と、数日前の問題。まちがえたら明日の弱点に入る。" },
 );
 /* 社会の弱点集中（12/19〜20）：tools/gen/shakai_jakuten.py */
 BLOCKS.push(
@@ -3324,6 +3340,100 @@ ONDOKU.push({"id": "o-n1", "kind": "文", "title": "関係代名詞（who・whic
 {"id": "p-n2", "kind": "文章", "title": "外国の友だちへのメール", "tip": "1文ずつ合格したら、最後に通して読む。", "s": ["Hi Emma, thank you for your e-mail.", "I was happy to hear that you will come to Japan next spring.", "I want to show you around Takamatsu.", "We can visit Ritsurin Garden and eat sanuki udon together.", "Please tell me what you want to do in Japan.", "I'm looking forward to seeing you soon."]},
 {"id": "p-n3", "kind": "文章", "title": "プラスチックごみ", "tip": "1文ずつ合格したら、最後に通して読む。", "s": ["Plastic is very useful in our daily lives.", "However, a lot of plastic waste goes into the sea every year.", "Some sea animals eat it by mistake and die.", "To solve this problem, we should use less plastic.", "For example, we can bring our own bags when we go shopping.", "Small actions can make a big difference."]},
 {"id": "p-n4", "kind": "文章", "title": "野球とチームワーク", "tip": "1文ずつ合格したら、最後に通して読む。", "s": ["I have been a member of the baseball team for three years.", "Our team was not strong when I joined it.", "We practiced hard every day, even on cold winter mornings.", "I always tried to cheer up my teammates.", "Last summer, we won our first game in the tournament.", "I learned that teamwork is the key to success."]});
+
+/* 12/25 本番形式①（私立入試の3教科）：tools/gen/honban1.py */
+BLOCKS.push(
+{ id:"hk1", day:"bank0", subj:"kokugo", type:"drill", title:"本番形式① 国語", items:[
+Object.assign(A("hk1-1","「会議で意見を述べる」の「述べる」の読み",["の"],"ひらがなが正解と同じなら正解。","",[]),{ref:"問題一(1)",sc:1,k:"mem"}),
+Object.assign(A("hk1-2","「穏やかな天気」の「穏やか」の読み",["おだやか"],"ひらがなが正解と同じなら正解。","",[]),{ref:"問題一(2)",sc:1,k:"mem"}),
+Object.assign(A("hk1-3","「責任を負う」の「負う」の読み",["おう"],"ひらがなが正解と同じなら正解。","",[]),{ref:"問題一(3)",sc:1,k:"mem"}),
+Object.assign(A("hk1-4","「新しい技術を導入する」の「導入」の読み",["どうにゅう"],"ひらがなが正解と同じなら正解。","",[]),{ref:"問題一(4)",sc:1,k:"mem"}),
+Object.assign(A("hk1-5","体をキタえる（漢字で）",["鍛える", "鍛"],"漢字が正しければ正解（送りがなはなくてもよい）。","",[]),{ref:"問題一(5)",sc:1,k:"mem"}),
+Object.assign(A("hk1-6","伝統をケイショウする（漢字で）",["継承"],"漢字が正しければ正解。","",[]),{ref:"問題一(6)",sc:1,k:"mem"}),
+Object.assign(A("hk1-7","声がトドく（漢字で）",["届く", "届"],"漢字が正しければ正解（送りがなはなくてもよい）。","",[]),{ref:"問題一(7)",sc:1,k:"mem"}),
+Object.assign(A("hk1-8","研究のセイカを発表する（漢字で）",["成果"],"漢字が正しければ正解。","",[]),{ref:"問題一(8)",sc:1,k:"mem"}),
+Object.assign(A("hk1-9","「おもしろくない」の「ない」と同じ用法のもの（記号）",["イ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","「寒くない」の「ない」も、形容詞のあとについて打ち消す補助形容詞。「降らない」「知らない」は助動詞、「お金がない」は形容詞。",[]),{ref:"問題二(1)",sc:2,k:"think"}),
+Object.assign(A("hk1-10","「先生が来る」の「来る」を尊敬語に",["いらっしゃる", "おいでになる", "来られる", "お見えになる"],"尊敬語の形が正しければ正解。","",[]),{ref:"問題二(2)",sc:2,k:"mem"}),
+Object.assign(A("hk1-11","「勉強する」の活用の種類",["サ行変格活用"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","「する」「〜する」はサ行変格活用。",[]),{ref:"問題二(3)",sc:2,k:"mem"}),
+Object.assign(A("hk1-12","一度に二つの利益を得ることを表す四字熟語",["一石二鳥"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題二(4)",sc:2,k:"mem"}),
+Object.assign(A("hk1-13","「すずめの涙」の意味",["ごくわずかなこと", "ほんの少し"],"意味が合っていれば正解（言い方は自由）。","",[]),{ref:"問題二(5)",sc:2,k:"mem"}),
+Object.assign(A("hk1-14","「思ひ立ちて」を現代仮名遣いに",["おもいたちて"],"ひらがなが正解と同じなら正解。","語中・語尾の「ひ」は「い」。",[]),{ref:"問題三(1)",sc:2,k:"mem"}),
+Object.assign(A("hk1-15","「ゆかしかりしかど」の意味（記号）",["イ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","「ゆかし」＝見たい・知りたい（心がひかれる）。",[]),{ref:"問題三(2)",sc:2,k:"mem"}),
+Object.assign(A("hk1-16","「尊くこそおはしけれ」の、「こそ」に応じて文末の形が変わるきまり",["係り結び", "係り結びの法則"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","「こそ」→ 已然形（けれ）。",[]),{ref:"問題三(3)",sc:2,k:"mem"}),
+Object.assign(A("hk1-17","法師が山まで登らなかった理由（現代語で）",["神へお参りすることが本来の目的だと思ったから"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。","「神へ参るこそ本意なれと思ひて」＝神社にお参りすることこそが本来の目的だと思って。",[]),{ref:"問題三(4)",sc:3,k:"think"}),
+Object.assign(A("hk1-18","法師の失敗（どんな失敗をしたか）",["山の上の石清水八幡宮にお参りせず、ふもとの寺社だけを拝んで帰ってしまった"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。","極楽寺・高良はふもとの寺社。本当の石清水は山の上にあった。だから「先達（案内する人）はあらまほしき事なり」。",[]),{ref:"問題三(5)",sc:3,k:"think"}),
+Object.assign(A("hk1-19","【A】に入る接続語（記号）",["ア"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","頭の中だけでは「まとまりにくい」→ 紙に書くと「目に見える」。前と反対の内容が続くので逆接「ところが」。",[]),{ref:"問題四(1)",sc:2,k:"think"}),
+Object.assign(A("hk1-20","【B】に入る接続語（記号）",["イ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","前の内容をまとめて言いかえているので「つまり」。",[]),{ref:"問題四(2)",sc:2,k:"think"}),
+Object.assign(A("hk1-21","「これ」が指す内容",["思いついたことを紙に書き出すと、どの考えが大切で、どの考えとどの考えがつながっているのかが目に見えるようになること"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。","指示語は直前を見る。",[]),{ref:"問題四(3)",sc:3,k:"think"}),
+Object.assign(A("hk1-22","説明しようとして言葉が出てこない部分は何か（本文から12字で抜き出し）",["まだ理解できていない部分"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題四(4)",sc:2,k:"think"}),
+Object.assign(A("hk1-23","筆者の考え（30字以内）",["メモは記録のためだけでなく、考えるための道具でもある。"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。","最後の段落の「このように」のあとが筆者のまとめ。",[]),{ref:"問題四(5)",sc:3,k:"think"}),
+Object.assign(A("hk1-24","「ぼく」が返事ができなかった理由",["早く外に行きたかったから"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。","直後の「正直に言えば、早く外に行きたかったのだ」。",[]),{ref:"問題五(1)",sc:2,k:"think"}),
+Object.assign(A("hk1-25","「ぼく」が自分をはずかしく思ったのは、何を見たからか",["美咲の手が少しふるえているのを見たから"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。","",[]),{ref:"問題五(2)",sc:2,k:"think"}),
+Object.assign(A("hk1-26","最後の美咲の気持ち（記号）",["イ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","歌は「まだばらばら」だったので「うまくなって満足」ではない。みんながもどってきてくれたことがうれしい。",[]),{ref:"問題五(3)",sc:2,k:"think"}),
+Object.assign(A("hk1-27","この文章の表現の特徴（記号）",["イ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","「ぼく」の目から見た場面と、「ぼく」の気持ちの変化（返事ができない→はずかしい→声をかける）。",[]),{ref:"問題五(4)",sc:2,k:"think"})
+] },
+{ id:"he1", day:"bank0", subj:"eigo", type:"drill", title:"本番形式① 英語", items:[
+Object.assign(A("he1-1","リスニング A No.1（記号）",["イ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","In the afternoon, I'll do my homework. → 午後は宿題。",[]),{ref:"問題1 A No.1",sc:1,k:"think"}),
+Object.assign(A("he1-2","リスニング A No.2（記号）",["ウ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","It's next to the hospital. → 病院のとなり。",[]),{ref:"問題1 A No.2",sc:1,k:"think"}),
+Object.assign(A("he1-3","リスニング B No.1（記号）",["イ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","How long will you stay there? → For three days.（期間を答える）",[]),{ref:"問題1 B No.1",sc:1,k:"think"}),
+Object.assign(A("he1-4","リスニング B No.2（記号）",["ア"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","店員の May I help you? → 白いTシャツをさがしている → How about this one?（こちらはいかがですか）",[]),{ref:"問題1 B No.2",sc:1,k:"think"}),
+Object.assign(A("he1-5","リスニング B No.3（記号）",["イ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","You look tired. → 夜おそくまで勉強した → 今夜は早く寝たほうがいい。",[]),{ref:"問題1 B No.3",sc:1,k:"think"}),
+Object.assign(A("he1-6","リスニング C No.1 リサが日本に来たのはいつか（日本語）",["2週間前"],"意味が合っていれば正解（言い方は自由）。","I came to Japan from Australia two weeks ago.",[]),{ref:"問題1 C No.1",sc:1,k:"think"}),
+Object.assign(A("he1-7","リスニング C No.2 What did Lisa do for the first time last Saturday?",["She made udon.", "She made udon for the first time."],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。","I made udon there for the first time.",[]),{ref:"問題1 C No.2",sc:2,k:"think"}),
+Object.assign(A("he1-8","「1年の8番目の月」を英語で",["August"],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。","",[]),{ref:"問題2(1)",sc:2,k:"mem"}),
+Object.assign(A("he1-9","I'm (　　) in Japanese history.（興味がある）",["interested"],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。","be interested in 〜",[]),{ref:"問題2(2)",sc:2,k:"mem"}),
+Object.assign(A("he1-10","My sister is a (　　). She works at a restaurant and cooks food.",["cook", "chef"],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。","",[]),{ref:"問題2(3)",sc:2,k:"mem"}),
+Object.assign(A("he1-11","Thursday comes after (　　).",["Wednesday"],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。","",[]),{ref:"問題2(4)",sc:2,k:"mem"}),
+Object.assign(A("he1-12","I have to (　　) my room before dinner.（掃除する）",["clean"],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。","",[]),{ref:"問題2(5)",sc:2,k:"mem"}),
+Object.assign(A("he1-13","If it (　　) tomorrow, we will not go to the zoo.（rain）",["rains"],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。","if の文では、未来のことも現在形。主語 it なので rains。",[]),{ref:"問題3(1)",sc:2,k:"think"}),
+Object.assign(A("he1-14","This is the most (　　) movie I have ever seen.（記号）",["イ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","「おもしろい（物）」は interesting。most のあとなので形容詞。",[]),{ref:"問題3(2)",sc:2,k:"think"}),
+Object.assign(A("he1-15","Ken has (　　) in Kagawa since he was born.（live）",["lived"],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。","has ＋ 過去分詞（現在完了・継続）。",[]),{ref:"問題3(3)",sc:2,k:"think"}),
+Object.assign(A("he1-16","The letter (　　) by my grandmother was very long.（write）",["written"],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。","「祖母によって書かれた手紙」＝過去分詞の後置修飾。",[]),{ref:"問題3(4)",sc:2,k:"think"}),
+Object.assign(A("he1-17","I wish I (　　) a bird.（記号）",["ウ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","I wish I were 〜（仮定法）。",[]),{ref:"問題3(5)",sc:2,k:"think"}),
+Object.assign(A("he1-18","(I / you / want / to / help) me.",["I want you to help me."],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。語順が正しいこと。","want ＋ 人 ＋ to 〜（人に〜してほしい）。",[]),{ref:"問題4(1)",sc:2,k:"think"}),
+Object.assign(A("he1-19","Do you know (is / who / that / man)?",["Do you know who that man is?"],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。語順が正しいこと。","間接疑問：疑問詞 ＋ 主語 ＋ 動詞。",[]),{ref:"問題4(2)",sc:2,k:"think"}),
+Object.assign(A("he1-20","This is the bag (bought / my / me / father / for).",["This is the bag my father bought for me."],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。語順が正しいこと。","名詞 ＋ 主語 ＋ 動詞（関係代名詞の省略）。",[]),{ref:"問題4(3)",sc:2,k:"think"}),
+Object.assign(A("he1-21","対話文 ①に入る文（記号）",["イ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","このあと太郎が「1000年以上前にうどんが香川に来た」と歴史を答えている。",[]),{ref:"問題5(1)",sc:2,k:"think"}),
+Object.assign(A("he1-22","太郎がうどんを選んだ理由（日本語）",["外国の人に香川のことを知ってもらいたいから"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。","Because I want people from other countries to know about Kagawa.",[]),{ref:"問題5(2)",sc:2,k:"think"}),
+Object.assign(A("he1-23","対話文の内容に合うもの（記号）",["イ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","I'm going to make a speech about it in English class next week.",[]),{ref:"問題5(3)",sc:1,k:"think"}),
+Object.assign(A("he1-24","1年生のころ、ハルトが思っていたこと（日本語）",["チームをやめたいと思っていた"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。","he wanted to quit the team.",[]),{ref:"問題6(1)",sc:2,k:"think"}),
+Object.assign(A("he1-25","コーチが大切だと言ったハルトの行動（日本語・2つ）",["いつも最初に練習に来ること・練習のあとグラウンドを掃除すること"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。2つそろって正解。","you are always the first person to come to practice, and you clean the ground after practice.",[]),{ref:"問題6(2)",sc:2,k:"think"}),
+Object.assign(A("he1-26","Did Haruto help his team win the game in his last summer tournament?",["Yes, he did."],"英語のつづり・形が正しければ正解。大文字小文字とピリオドの有無は問わない。正解と同じ意味の別の正しい英文も正解。","Did 〜? → Yes, he did.",[]),{ref:"問題6(3)",sc:2,k:"think"}),
+Object.assign(A("he1-27","本文の内容に合うもの（記号）",["ウ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","He also started to talk to younger members and help them.",[]),{ref:"問題6(4)",sc:2,k:"think"}),
+Object.assign(A("he1-28","英作文：好きな季節とその理由（2文以上）",["I like summer. Because I can swim in the sea.", "I like spring because it is warm. I can see beautiful flowers."],"2文以上の英文で、選んだ季節とその理由が書かれていて、文法・つづりの大きなまちがいがなければ正解。","例：I like winter. I can enjoy skiing with my family. ／ My favorite season is spring because it is warm.",[]),{ref:"問題7",sc:3,k:"think"})
+] },
+{ id:"hs1", day:"bank0", subj:"shakai", type:"drill", title:"本番形式① 社会", items:[
+Object.assign(A("hs1-1","資料Ⅰのうちブラジル（記号）",["ウ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","ブラジルは大豆・原油・鉄鉱石。ア＝サウジアラビア（原油）、イ＝オーストラリア（鉄鉱石・石炭）、エ＝ドイツ（機械類・自動車）。",[]),{ref:"問題1(1)",sc:2,k:"think"}),
+Object.assign(A("hs1-2","EU（ヨーロッパ連合）の多くの国が使う共通通貨",["ユーロ"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題1(2)",sc:2,k:"mem"}),
+Object.assign(A("hs1-3","一年中寒く、短い夏にこけ類が生える気候",["ツンドラ気候"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題1(3)",sc:1,k:"mem"}),
+Object.assign(A("hs1-4","ロンドンが札幌より北にあるのに冬が温暖な理由",["暖流（北大西洋海流）の上をふく偏西風の影響を受けるから"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。「暖流」と「偏西風」の両方が入って正解。","",[]),{ref:"問題1(4)",sc:3,k:"think"}),
+Object.assign(A("hs1-5","2万5千分の1の地形図で6cmは実際の何m",["1500m", "1.5km"],"数値・単位が正解と同じなら正解。","6cm×25000＝150000cm＝1500m。",[]),{ref:"問題2(1)",sc:2,k:"think"}),
+Object.assign(A("hs1-6","川が山地から平地に出たところにできる扇形の地形",["扇状地"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題2(2)",sc:1,k:"mem"}),
+Object.assign(A("hs1-7","香川県で、雨の少ない気候に備えて多く作られたもの",["ため池"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題2(3)",sc:2,k:"mem"}),
+Object.assign(A("hs1-8","温暖な気候を生かして、野菜を早い時期に出荷する栽培",["促成栽培"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題2(4)",sc:1,k:"mem"}),
+Object.assign(A("hs1-9","瀬戸内の気候の特徴（記号）",["イ"],"記号が正解と同じなら正解（ア・イ・ウ・エ）。","",[]),{ref:"問題2(5)",sc:2,k:"think"}),
+Object.assign(A("hs1-10","聖徳太子が役人の心構えを示したもの",["十七条の憲法"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題3(1)",sc:1,k:"mem"}),
+Object.assign(A("hs1-11","できごとを古い順に（記号）",["イ→エ→ア→ウ"],"記号の順番が正解と同じなら正解（「→」「、」などで区切ってもよい）。","大化の改新（645）→ 承久の乱（1221）→ 応仁の乱（1467）→ 関ヶ原の戦い（1600）。",[]),{ref:"問題3(2)",sc:2,k:"think"}),
+Object.assign(A("hs1-12","将軍が領地を与え、御家人が戦いに参加する関係",["御恩と奉公"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題3(3)",sc:2,k:"mem"}),
+Object.assign(A("hs1-13","足利義満が始めた、勘合を使った明との貿易",["勘合貿易", "日明貿易"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題3(4)",sc:1,k:"mem"}),
+Object.assign(A("hs1-14","参勤交代が大名にとって負担になった理由",["領地と江戸の往復や江戸での生活に多くの費用がかかったから"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。","",[]),{ref:"問題3(5)",sc:3,k:"think"}),
+Object.assign(A("hs1-15","地租改正で、税は地価の何％を現金で納めることになったか",["3％", "3%"],"数値・単位が正解と同じなら正解。","",[]),{ref:"問題4(1)",sc:2,k:"mem"}),
+Object.assign(A("hs1-16","日清戦争の講和条約",["下関条約"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題4(2)",sc:1,k:"mem"}),
+Object.assign(A("hs1-17","1925年の普通選挙法で選挙権をもった人",["満25歳以上のすべての男子", "満25歳以上の男子", "25歳以上の男子"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。「満25歳以上」と「男子」の両方で正解。","",[]),{ref:"問題4(3)",sc:2,k:"mem"}),
+Object.assign(A("hs1-18","戦後の農地改革の内容",["政府が地主の土地を買い上げて小作人に安く売りわたし、自作農を増やした"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。","",[]),{ref:"問題4(4)",sc:3,k:"think"}),
+Object.assign(A("hs1-19","1956年、日本の国際連合加盟のきっかけとなった宣言",["日ソ共同宣言"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題4(5)",sc:1,k:"mem"}),
+Object.assign(A("hs1-20","日本国憲法の三つの基本原理",["国民主権・基本的人権の尊重・平和主義"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題5(1)",sc:2,k:"mem"}),
+Object.assign(A("hs1-21","衆議院の優越が認められている理由",["任期が短く解散もあるので、国民の意見をより反映しやすいから"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。","",[]),{ref:"問題5(2)",sc:3,k:"think"}),
+Object.assign(A("hs1-22","重大な刑事裁判の第一審に国民が参加する制度",["裁判員制度"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題5(3)",sc:1,k:"mem"}),
+Object.assign(A("hs1-23","条例の制定の請求に必要な署名と、請求先",["有権者の50分の1以上・首長"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題5(4)",sc:2,k:"mem"}),
+Object.assign(A("hs1-24","需要量が供給量を上回ると、価格はどうなるか",["上がる"],"意味が合っていれば正解（言い方は自由）。","",[]),{ref:"問題6(1)",sc:1,k:"think"}),
+Object.assign(A("hs1-25","日本銀行が紙幣を発行する役割",["発券銀行"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題6(2)",sc:1,k:"mem"}),
+Object.assign(A("hs1-26","所得が多い人ほど税率が高くなるしくみ",["累進課税"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題6(3)",sc:2,k:"mem"}),
+Object.assign(A("hs1-27","欠陥商品の被害で、製造業者の過失を証明しなくても賠償を求められる法律",["製造物責任法", "PL法"],"正解と同じ用語なら正解。漢字で書く用語をひらがなで書いたものや、漢字のまちがいは不正解。2つ以上答える問題は順番は自由で、全部そろって正解。","",[]),{ref:"問題6(4)",sc:1,k:"mem"}),
+Object.assign(A("hs1-28","資料Ⅲ 公債金の割合が高いことの問題点",["借金の返済や利子の支払いが、将来の世代の負担になる"],"要点が入っていれば正解。言い方は自由。要点が足りなければ不正解。","公債金＝国の借金（国債）。",[]),{ref:"問題6(5)",sc:3,k:"think"})
+] }
+);
+const LISTEN = {"A1": ["A: Hi, Ken. What are you going to do this Sunday?", "B: I'm going to play baseball in the park in the morning. In the afternoon, I'll do my homework.", "Question: What will Ken do on Sunday afternoon?"], "A2": ["A: Excuse me. How can I get to the city library?", "B: Go straight and turn left at the second corner. It's next to the hospital.", "Question: Where is the city library?"], "B1": ["A: I'm going to visit Kyoto with my family tomorrow.", "B: That's nice. How long will you stay there?", "What will A say next?"], "B2": ["A: May I help you?", "B: Yes. I'm looking for a white T-shirt.", "What will A say next?"], "B3": ["A: You look tired, Mika.", "B: Yes. I studied until late last night.", "What will A say next?"], "C": ["Hello, everyone. I'm Lisa.", "I came to Japan from Australia two weeks ago.", "I'm staying with the Tanaka family in Takamatsu.", "Last Saturday, Mrs. Tanaka took me to an udon shop.", "I made udon there for the first time.", "It was difficult, but it was fun.", "Next month, I want to climb a mountain in Kagawa with my host family.", "Thank you."]};
 
 /* 模試⑤の✕の補強：k="mem"（✍覚える＝ノートに見ずに書く）／ほかは "think"（💬考え方＝対話）。
    hard＝社会以外は目標25点（5割）なので後回し。mc＝記号で答える問題を、覚えるときは言葉で答える形にする */
@@ -5125,7 +5235,7 @@ function analysisText(){
   const items=allItems(), done=items.filter(it=>store.res[it.id]);
   const pct=(a,b)=>b?Math.round(a/b*100)+"%":"—";
   let t=`入試対策 分析レポート\n作成：${now.toLocaleString("ja-JP")}\n\n`;
-  { const mo=store.moshi||{}; const ks=Object.keys(mo); if(ks.length){ t+=`■模試の解き直し（香川県統一模試 第5回）\n`; ks.forEach(k=>{ const m=mo[k]; const d=new Date(m.ts); t+=`・${k}：${m.score} / ${m.max}点（${d.getMonth()+1}/${d.getDate()}）${m.notYet?`　未答え合わせ ${m.notYet}問`:""}\n　✕：${m.wrong.map(id=>{ const it=allItems().find(x=>x.id===id); return it?(it.ref||id):id; }).join("、")||"なし"}\n`; }); t+="\n"; } }
+  { const mo=store.moshi||{}; const ks=Object.keys(mo); if(ks.length){ t+=`■模試・本番形式の解き直し\n`; ks.forEach(k=>{ const m=mo[k]; const d=new Date(m.ts); t+=`・${k}：${m.score} / ${m.max}点（${d.getMonth()+1}/${d.getDate()}）${m.notYet?`　未答え合わせ ${m.notYet}問`:""}\n　✕：${m.wrong.map(id=>{ const it=allItems().find(x=>x.id===id); return it?(it.ref||id):id; }).join("、")||"なし"}\n`; }); t+="\n"; } }
   t+=`■ブロックの結果\n`;
   Object.keys(DAYS).filter(d=>!DAYS[d].hidden).forEach(d=>{ t+=`[${DAYS[d].label}]\n`;
     blocksOf(d).forEach(b=>{ const s=store.blocks[b.id];
@@ -5306,6 +5416,11 @@ async function geminiTTS(text){
   blob=pcmToWav(d.data, rate); idbPut(key, blob); return blob;
 }
 function voiceLabel(){ return (apiKey() && !store.ttsFail) ? "Gemini の音声（自然な声・一度作ると保存して使います）" : `端末の音声（${(enVoice()||{}).name||"英語の声が見つかりません"}）`; }
+/* 本番形式のリスニング：LISTEN[key] の英文を2回流す（1回目と2回目の間は3秒） */
+let LPLAY=false;
+async function listenPlay(key){ if(LPLAY||typeof LISTEN==="undefined"||!LISTEN[key]) return; LPLAY=true;
+  try{ for(let r=0;r<2;r++){ for(const t of LISTEN[key]){ await sayEN(t); await new Promise(ok=>setTimeout(ok,500)); } if(r===0) await new Promise(ok=>setTimeout(ok,3000)); } }
+  finally{ LPLAY=false; } }
 async function sayEN(text, slow){
   ondStopAudio();
   if(apiKey() && !store.ttsFail){

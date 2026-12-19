@@ -1937,7 +1937,7 @@ function analysisText(){
   const items=allItems(), done=items.filter(it=>store.res[it.id]);
   const pct=(a,b)=>b?Math.round(a/b*100)+"%":"—";
   let t=`入試対策 分析レポート\n作成：${now.toLocaleString("ja-JP")}\n\n`;
-  { const mo=store.moshi||{}; const ks=Object.keys(mo); if(ks.length){ t+=`■模試の解き直し（香川県統一模試 第5回）\n`; ks.forEach(k=>{ const m=mo[k]; const d=new Date(m.ts); t+=`・${k}：${m.score} / ${m.max}点（${d.getMonth()+1}/${d.getDate()}）${m.notYet?`　未答え合わせ ${m.notYet}問`:""}\n　✕：${m.wrong.map(id=>{ const it=allItems().find(x=>x.id===id); return it?(it.ref||id):id; }).join("、")||"なし"}\n`; }); t+="\n"; } }
+  { const mo=store.moshi||{}; const ks=Object.keys(mo); if(ks.length){ t+=`■模試・本番形式の解き直し\n`; ks.forEach(k=>{ const m=mo[k]; const d=new Date(m.ts); t+=`・${k}：${m.score} / ${m.max}点（${d.getMonth()+1}/${d.getDate()}）${m.notYet?`　未答え合わせ ${m.notYet}問`:""}\n　✕：${m.wrong.map(id=>{ const it=allItems().find(x=>x.id===id); return it?(it.ref||id):id; }).join("、")||"なし"}\n`; }); t+="\n"; } }
   t+=`■ブロックの結果\n`;
   Object.keys(DAYS).filter(d=>!DAYS[d].hidden).forEach(d=>{ t+=`[${DAYS[d].label}]\n`;
     blocksOf(d).forEach(b=>{ const s=store.blocks[b.id];
@@ -2118,6 +2118,11 @@ async function geminiTTS(text){
   blob=pcmToWav(d.data, rate); idbPut(key, blob); return blob;
 }
 function voiceLabel(){ return (apiKey() && !store.ttsFail) ? "Gemini の音声（自然な声・一度作ると保存して使います）" : `端末の音声（${(enVoice()||{}).name||"英語の声が見つかりません"}）`; }
+/* 本番形式のリスニング：LISTEN[key] の英文を2回流す（1回目と2回目の間は3秒） */
+let LPLAY=false;
+async function listenPlay(key){ if(LPLAY||typeof LISTEN==="undefined"||!LISTEN[key]) return; LPLAY=true;
+  try{ for(let r=0;r<2;r++){ for(const t of LISTEN[key]){ await sayEN(t); await new Promise(ok=>setTimeout(ok,500)); } if(r===0) await new Promise(ok=>setTimeout(ok,3000)); } }
+  finally{ LPLAY=false; } }
 async function sayEN(text, slow){
   ondStopAudio();
   if(apiKey() && !store.ttsFail){
