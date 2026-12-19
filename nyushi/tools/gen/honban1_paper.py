@@ -15,7 +15,7 @@ table{border-collapse:collapse;margin:2mm 0}td,th{border:1px solid #333;padding:
 .small{font-size:9.5pt}
 </style>"""
 HEAD=lambda t: f"<!DOCTYPE html><html lang='ja'><head><meta charset='utf-8'><title>{t}</title>{CSS}</head><body>"
-NOTE=lambda m: f"<div class='note'>時間 {m}分・50点。<b>答えはノートに「問題一(1) …」のように番号をつけて書く</b>。わからない問題はとばして、最後にもどる。終わったら、入試対策アプリの「答え合わせ」のコマで1問ずつ入力する。</div>"
+NOTE=lambda m: f"<div class='note'>時間 {m}分・50点。<b>答えは別紙の解答用紙に書く</b>。わからない問題はとばして、最後にもどる。終わったら、入試対策アプリの「答え合わせ」のコマで1問ずつ入力する。</div>"
 KOKUGO=HEAD("本番形式① 国語")+"<h1>本番形式① 国語（私立入試の形）　12月25日</h1>"+NOTE(50)+"""
 <h2>問題一　漢字 <span class=pt>（各1点）</span></h2>
 <div class=q>次の――の漢字の読みをひらがなで書きなさい。</div>
