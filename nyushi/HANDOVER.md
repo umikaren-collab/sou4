@@ -49,7 +49,7 @@
   - 面接：`IVRULE`（話すときは「御校」、将来の夢は「まだ決まっていませんが、〜」で例を作る・看護師の例は作らない）を かんたん練習とマイク先輩の両方の指示に入れた。録音は前から2分で自動停止。
   - sou3：声→書く確認を1日20→40問（`VW_N`）。12/19時点で書き確認待ち171（12/20朝で約229）。
   - 予定：12/20 を作り直し（基本セット25分＋弱点25分）、12/21〜12/24 を登録（写真の時間割）。12/25（金・冬休み初日）は私立入試3教科（国語・英語・社会）の本番形式。**過去問はない**（ユーザー回答）ので本番形式の問題はこちらで作る（各50分・50点で、志望校の時間・配点が分かれば合わせる）。→ 12/19 夜に作って入れた（下）。12/25の20:00の書き込みは「塾」ではない（勉強に使う）。
-  - 12/19 23:45（ユーザー「それで作って」）：**12/25 本番形式①を作成済み**。`tools/gen/honban1.py`（問題 hk1 国語・he1 英語・hs1 社会、各50点、sc と k つき／`LISTEN`＝リスニング英文）と `tools/gen/honban1_paper.py`（印刷用HTML→PDF、`paper/`）。答え合わせは moshi:"本番形式① 国語" など（模試⑤の記録とは別名）。英語のリスニングは英語のコマの「🔊」ボタン（`listenPlay`、2回ずつ）。問題用紙PDFは kimatsu フォルダ：国語 `1c6EaC7x5R-CgoepKFAbwtFnzTH12Ec83`・英語 `1uIm304qQkZsBpzr6KWc3mCWSaGuv8Uj4`・社会 `1JwRtMRgtSFZdNbhxc7bkoMZtZUH_x_Fd`。
+  - 12/19 23:45（ユーザー「それで作って」）：**12/25 本番形式①を作成済み**。`tools/gen/honban1.py`（問題 hk1 国語・he1 英語・hs1 社会、各50点、sc と k つき／`LISTEN`＝リスニング英文）と `tools/gen/honban1_paper.py`（印刷用HTML→PDF、`paper/`）。答え合わせは moshi:"本番形式① 国語" など（模試⑤の記録とは別名）。英語のリスニングは英語のコマの「🔊」ボタン（`listenPlay`、2回ずつ）。問題用紙PDF（kimatsu フォルダ）：国語 `18ncUAGYrrSk4vitGZmgnRzZR_hn_01dk`・英語 `1rHiC4zM4SmkZ6A5oV-DfT0oXicn82hI9`・社会 `1JQ0gRY4T7qoG2AxLi0cBG-0egNIFOMte`。解答用紙PDF（`tools/gen/honban1_answer.py`）：国語 `1q8X1dN3PQSycIcIGDVhf0de0C2BBYeCD`・英語 `1fy81hcgBwy3xLIHFHwTiMmwdXEeGR0Oe`・社会 `1fxTMYchoAbqyi53BYWeIoj1lKwAvyiTZ`（ユーザー「回答用紙は？」で追加。答えは解答用紙に書き、答え合わせで〇✕もつける）。
   - 12/19 23:42（ユーザー指示）：**平日も最後の50分は予備**（ブロックなし）。月〜木を組み直した（ミニテストは前のコマに移した）。
 
 ### ④ 水曜（12/16）夜に判断
@@ -120,7 +120,7 @@
   - `nyushi/tools/tests/`：Playwrightテスト（tn1, tn4〜tn7, tm1, **tfix**＝答え合わせ・補強・ミニ・一問一答, **tvoice**＝声の一問一答）とテスト用ストア store_1203.json（tn6・tm1 は古い仕様のため失敗する）
   - テストはパスが `/tmp/store_1203.json`・`/home/claude/nyushi/nyushi.html` 固定なので、作業場所に合わせてコピーするか書き換える
 - **ドライブ**：kimatsu フォルダ（id `1ONeDAz1gipb8JOjI7116GVv6IplSFF6m`）
-  - 現行：`入試対策アプリ.html`（id `1e9ES4L8ithTW2HduiMLMWVKsDb4oJ-3u`、12/20 01:30 版）。1つ前は `旧_入試対策アプリ_1220_0050.html`。sou3 の Drive 版：`sou3アプリ/手書き一問一答.html`（id `1xN-h3mARr6wRvAN3QbaS1Ow2ohspIo_q`、12/19 23:37 版）、1つ前は `旧_手書き一問一答_1216_2358.html`
+  - 現行：`入試対策アプリ.html`（id `1ckzwCETIdTSXtf3pXuDcnQ0ce5LIiLRY`、12/20 01:45 版）。1つ前は `旧_入試対策アプリ_1220_0130.html`。sou3 の Drive 版：`sou3アプリ/手書き一問一答.html`（id `1xN-h3mARr6wRvAN3QbaS1Ow2ohspIo_q`、12/19 23:37 版）、1つ前は `旧_手書き一問一答_1216_2358.html`
   - 旧版は `旧_入試対策アプリ_XXXX.html` に改名して残している（`_1208不具合版` は開かない）
   - 毎晩の分析ファイルもこのフォルダ
 - 本人は Chromebook の Chrome で、ダウンロードしたファイルを開いて使う。localStorage キー `sou4-nyushi-2027`（旧 `sou4-kimatsu-2026-11` から移行）
