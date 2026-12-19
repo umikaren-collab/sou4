@@ -175,7 +175,8 @@ load();
 const $ = id => document.getElementById(id);
 function color(s){ return `var(--${s})`; }
 function revNote(b){ try{ const n=mixItems(b).filter(x=>x._rev).length; return n?`<b style="color:var(--warn)">　＋総復習 ${n}問（新しい問題が足りない分）</b>`:""; }catch(e){ return ""; } }
-function plusLeft(sj){ return BLOCKS.filter(x=>x.day==="bank"&&x.subj===sj).flatMap(x=>x.items).filter(it=>!store.res[it.id]).length; }
+const NOPLUS=new Set(["sk1","sk2","sk3"]);  /* 社会の一問一答は いつものドリル（声の一問一答）でやる */
+function plusLeft(sj){ return BLOCKS.filter(x=>x.day==="bank"&&x.subj===sj&&!NOPLUS.has(x.id)).flatMap(x=>x.items).filter(it=>!store.res[it.id]).length; }
 let TMPB=[];
 function blocksOf(day){ return BLOCKS.filter(b=>b.day===day).sort((a,b)=>(a.slot??99)-(b.slot??99)); }
 function toMin(t){ const [h,m]=t.split(":").map(Number); return h*60+m; }
@@ -267,7 +268,7 @@ function renderWeak(){
       <button class="btn sm ${st.done?"":"primary"}" onclick="startBlock('${b.id}')">${st.done?"もう一度":"はじめる"}</button></div>`; });
   }
   $("blockList").innerHTML=html; $("dayBar").style.width="0%";
-  $("modeNote").innerHTML="弱点は時間割の空きや「時間があれば」で。毎日の最後に「📖 記録」から分析ファイルを保存すると、次の日の時間割に反映します。";
+  $("modeNote").innerHTML="弱点は時間割の「🔁 弱点（1週間後の確認）」のコマでやります（もう一度＝数日前に直した問題・2回以上まちがえた問題）。社会の一問一答は いつものドリルの「社会 声の一問一答」でやります。毎日の最後に「📖 記録」から分析ファイルを保存すると、次の日の時間割に反映します。";
 }
 const SUBST=["未着手","取り組み中","完了","答え合わせ済"];
 function importHtml(){
@@ -305,7 +306,7 @@ function pickDay(d){ if(d!=="ondoku"){ try{ srStop(); }catch(e){} } store.day=d;
 let run=null, clockTimer=null;
 function startBlock(id){
   let b = BLOCKS.concat(revBlocks(),TMPB).find(x=>x.id===id);
-  if(b && b.type==="ondoku") return ondNext();
+  if(b && b.type==="ondoku"){ store.ondBlk={ id:b.id, d:new Date().toDateString() }; save(); return ondNext(); }
   run = { b, t0:Date.now(), idx:0, queue:[], round:1, ok:0, n:0, phase:"intro" };
   if(b.type==="mix"||b.type==="weak"||b.type==="weak-all"||b.type==="weak-plus"||b.type==="mini") run.items = mixItems(b);
   else if(b.type==="fix") run.items = fixItems(b);
@@ -535,6 +536,8 @@ function ivHist(id){
 function sayJA(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="ja-JP"; const v=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u); }catch(e){} }
 let ivRecSt=null;
 const IVMAX=120;
+const IVRULE=`・面接で話すときは、相手の学校を「御校（おんこう）」と言う（「貴校」は書き言葉）。生徒が「御校」と言っていたら正しいので直さない。「貴校」と言っていたら「話すときは『御校』」と直す。答え方の例も「御校」を使う。
+・将来の夢の質問では、この生徒の基本の答えは「まだ決まっていませんが、〜」。生徒が職業名だけを短く言っても、その職業を前提にした答え方の例を作らない。答え方の例は「まだ決まっていませんが、〜」の形で作る。看護師の例は作らない。`;
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && typeof ivRecSt!=="undefined" && ivRecSt){ ivRecSt.hiddenStop=true; ivRec(); } });
 async function ivRec(){
   const btn=$("ivRecBtn");
@@ -573,6 +576,7 @@ async function ivAsk(q, sec, said, parts){
   const audio=parts.length>0;
   return callGeminiParts(`あなたは高校入試の面接官で、中学3年生の面接指導もしています。${audio?"生徒が面接の質問に声で答えた録音を聞いてください。":"生徒が面接の質問に答えた内容（文字）を読んでください。"}
 質問：「${q.q}」　（この質問で面接官が見たいこと：${q.look}）
+${IVRULE}
 ${sec?`答えの長さ：${sec}秒（目安30〜60秒）`:""}
 ${said?`端末の聞き取り結果（まちがいがあるかもしれない）：${said}`:""}
 1) ${audio?"録音をそのまま書き起こす":"生徒の答えをそのまま"}（heard）。
@@ -693,6 +697,7 @@ function ivcPersona(){
 ・あなたにも意見がある。「ぼくは〜だと思う。なぜなら〜」と理由つきではっきり言ってよい。ただし後輩の考えを否定しない。最後に決めるのは後輩。
 ・事実を作り足さない。後輩が言っていない経験を勝手に足さない。
 ・この後輩の将来の夢は「看護師」ではない。夢がまだ決まっていなければ「まだ決まっていませんが…」から始める答え方でよい。
+${IVRULE}
 ・です・ます を使わない、くだけた先輩口調（でも乱暴にしない）。1回の発言は2〜3文。`;
 }
 async function ivcChat(stu){
@@ -984,7 +989,7 @@ function showItem(){
   if(run.rushMsg){ h += `<div class="hintbox" style="margin-bottom:8px">${run.rushMsg}</div>`; run.rushMsg=null; }
   if(run.round===2 && run.cur) h += `<div class="ref" style="margin-bottom:4px">${{fix:"① まちがえた問題の類似問題",speed:"② もう一度・速く",other:"③ ほかのコマの まだ✕"}[run.cur.phase]}${curItem()._ai?"（AIが作った類似問題）":""}</div>`;
   if(it._fx2) h += `<div class="ref" style="margin-bottom:4px">✍ きのう覚えた問題：見ないで書こう</div>`;
-  if(it._rc) h += `<div class="ref" style="margin-bottom:4px">🔁 もう一度（${it._rc==="正答率が低かったコマ"?"正答率が低かったコマで1回目に✕だった問題":"2回以上まちがえた問題"}。できたら卒業）${(store.res[it.id]||{}).h?"　これまで "+store.res[it.id].h:""}</div>`;
+  if(it._rc) h += `<div class="ref" style="margin-bottom:4px">🔁 もう一度（${it._rc==="正答率が低かったコマ"?"正答率が低かったコマで1回目に✕だった問題":it._rc==="数日前に直した問題"?"1週間後の確認：数日前にまちがえて直した問題":"2回以上まちがえた問題"}。できたら卒業）${(store.res[it.id]||{}).h?"　これまで "+store.res[it.id].h:""}</div>`;
   h += `<div class="card">`;
   if(it.ref) h += `<div class="ref">問題用紙 ${it.ref}</div>`;
   if(it.say){
@@ -1054,7 +1059,7 @@ function todayStart(){ const d=new Date(); d.setHours(0,0,0,0); return d.getTime
 function blockOf(id){ return String(id).replace(/-[^-]+$/,""); }
 function lowBlocks(){ return new Set(Object.entries(store.blocks||{}).filter(([k,v])=>v&&v.score&&parseInt(v.score)<70).map(([k])=>k)); }
 function testOver(sj){ const i=TEST.findIndex(t=>t[1].includes(sj)); if(i<0) return false; const m=TEST[i][0].match(/(\d+)\/(\d+)/); const y=+m[1]>=11?2026:2027; return Date.now() > new Date(y,+m[1]-1,+m[2],15,0).getTime(); }
-function rcReason(r, low, id){ return nX(r.h)>=2 ? "2回以上まちがえた" : (r.wrong1 && low.has(blockOf(id)) ? "正答率が低かったコマ" : ""); }
+function rcReason(r, low, id){ return nX(r.h)>=2 ? "2回以上まちがえた" : (r.wrong1 && low.has(blockOf(id)) ? "正答率が低かったコマ" : (r.wrong1 && !/^m5/.test(id) && Date.now()-(r.ts||0)>=3*864e5 ? "数日前に直した問題" : "")); }
 function recheckItems(filter){ const t0=todayStart(), low=lowBlocks();
   return allItems().filter(it=>{ const r=store.res[it.id]; return r && r.ok && !r.rc && (r.ts||0)<t0 && !testOver(it._subj) && rcReason(r,low,it.id) && (!filter||filter(it)); })
     .sort((p,q)=>testRank(p._subj)-testRank(q._subj) || nX(store.res[q.id].h)-nX(store.res[p.id].h))
@@ -1090,7 +1095,7 @@ function mixItems(b){
   if(b.type==="weak") return remaining(it=>it._subj===b.subj).map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems(it=>it._subj===b.subj));
   if(b.type==="weak-plus"){ const f=b.subj==="all" ? (it=>["eigo","sugaku","kokugo","shakai","rika"].includes(it._subj)) : (it=>it._subj===b.subj);
     const w=remaining(f).map(it=>store.res[it.id].untried?it:vv(it)).concat(recheckItems(f));
-    const plus=b.subj==="all"?[]:BLOCKS.filter(x=>x.day==="bank"&&x.subj===b.subj).reverse().flatMap(x=>x.items.map(it=>Object.assign({},it,{_subj:x.subj,_day:"bank"}))).filter(it=>!store.res[it.id]);
+    const plus=b.subj==="all"?[]:BLOCKS.filter(x=>x.day==="bank"&&x.subj===b.subj&&!NOPLUS.has(x.id)).reverse().flatMap(x=>x.items.map(it=>Object.assign({},it,{_subj:x.subj,_day:"bank"}))).filter(it=>!store.res[it.id]);
     const have=w.concat(plus), need=b.subj==="all"?0:Math.ceil((b.min||50)/2.5);
     /* 問題が足りないコマは、総復習（前に✕があった問題→古い順）で自動的に補う。空のコマを作らない */
     if(have.length<need){ const used=new Set(have.map(x=>x.id)), t0=todayStart();
@@ -2205,7 +2210,7 @@ function renderOndoku(){
   if(!MIC){ getMic().then(()=>{ const m=$("micMsg"); if(m) m.textContent="✅ マイクOK（このまま使えます）"; }).catch(e=>{ const m=$("micMsg"); if(m) m.textContent="⚠ マイクが使えません（"+(e.name||e)+"）"; }); }
   const rl=ondRetryList(), bw=ondBadWords().slice(0,12);
   let h=`<div class="card"><div style="font-size:18px;font-weight:800">🗣 音読（耳から覚える）</div>
-    <div class="lead">① お手本を聞く → ② 🎤 で読む → ③ 赤い単語を聞き直して、もう一度。合格したら次の文へ。<br>お手本の声：<b>${voiceLabel()}</b>
+    <div class="lead">合格したセットは「👂 文字なし」で、お手本を聞いてまねして言う（シャドーイング＝リスニングの練習）。<br>① お手本を聞く → ② 🎤 で読む → ③ 赤い単語を聞き直して、もう一度。合格したら次の文へ。<br>お手本の声：<b>${voiceLabel()}</b>
     <br><button class="btn sm" onclick="sayEN('Hello. Let\\'s read English aloud together.')">🔊 声のテスト</button> <button class="btn sm" onclick="micTest()">🎤 マイクのテスト</button> <span id="micMsg" style="font-size:13px"></span>
     <br><label style="font-size:13px"><input type="checkbox" ${store.ondSR!==false?"checked":""} onchange="store.ondSR=this.checked;save(); if(this.checked) srEnsure(); else srStop();"> 端末の聞き取りも使う（音読タブを開いたときに1回だけ許可。そのあとは聞きっぱなしにして、🎤 の間だけ使います）</label></div></div>`;
   if(bw.length) h+=`<div class="card"><div style="font-weight:800">つまずいた単語</div><div class="lead">${bw.map(([w,c])=>`<button class="btn sm" onclick="sayEN('${w.replace(/'/g,"\\'")}',true)">🔊 ${esc(w)}${c>1?`×${c}`:""}</button>`).join(" ")}</div></div>`;
@@ -2213,18 +2218,24 @@ function renderOndoku(){
   ["文","文章"].forEach(k=>{ h+=`<div class="slothead">${k==="文"?"文法・単語・発音の文（1セット10文）":"短い文章（6文・最後に通し読み）"}</div>`;
     ONDOKU.filter(s=>s.kind===k).forEach(set=>{ const p=ondPassCount(set), all=set.s.length, done=p===all;
       h+=`<div class="blk ${done?"done":""}" style="--c:${color("eigo")}"><div class="tm"><b>${p}/${all}</b>合格</div><div class="tt">${esc(set.title)}<small>${esc(set.tip)}</small></div><div class="st">${done?"✔":""}</div>
-      <button class="btn sm ${done?"":"primary"}" onclick="ondStart('${set.id}',${done?0:Math.max(0,set.s.findIndex((_,i)=>!(ondRes(set.id,i)||{}).pass))})">${done?"もう一度":"はじめる"}</button></div>`; }); });
+      <div style="display:flex;flex-direction:column;gap:3px">${done?`<button class="btn sm primary" onclick="ondStart('${set.id}',0,true)">👂 文字なし</button>`:""}<button class="btn sm ${done?"":"primary"}" onclick="ondStart('${set.id}',${done?0:Math.max(0,set.s.findIndex((_,i)=>!(ondRes(set.id,i)||{}).pass))})">${done?"文字ありで":"はじめる"}</button></div></div>`; }); });
   $("blockList").innerHTML=h; $("dayBar").style.width=Math.round(ONDOKU.reduce((s,x)=>s+ondPassCount(x),0)/ONDOKU.reduce((s,x)=>s+x.s.length,0)*100)+"%";
   $("modeNote").innerHTML="お手本はゆっくり（🐢）でも聞けます。単語をタップするとその単語だけ聞けます。判定には Gemini キーを使います（キーがないと単語の聞き取りだけで判定）。";
 }
 async function micTest(){ const m=$("micMsg"); m.textContent="…"; try{ await getMic();
   m.textContent="✅ マイクOK"+((window.SpeechRecognition||window.webkitSpeechRecognition)?"・聞き取りOK":"・聞き取りは Gemini で"); }catch(e){ m.textContent="⚠ マイクが使えません（"+(e.name||e)+"）。Chrome の設定でマイクを許可してください。"; } }
+/* 新しいセット（まだ合格していない文）が先。全部合格していたら、いちばん前に読んだセットを「文字なし（シャドーイング）」で */
+function ondLastTs(set){ return Math.max(0,...set.s.map((_,i)=>(ondRes(set.id,i)||{}).ts||0)); }
 function ondNext(){ const rl=ondRetryList(); if(rl.length>=3) return ondStart("retry",0);
-  const set=ONDOKU.find(s=>ondPassCount(s)<s.s.length)||ONDOKU[0]; ondStart(set.id, Math.max(0,set.s.findIndex((_,i)=>!(ondRes(set.id,i)||{}).pass))); }
-function ondStart(sid, i){
+  const set=ONDOKU.find(s=>ondPassCount(s)<s.s.length);
+  if(set) return ondStart(set.id, Math.max(0,set.s.findIndex((_,i)=>!(ondRes(set.id,i)||{}).pass)));
+  const old=ONDOKU.slice().sort((p,q)=>ondLastTs(p)-ondLastTs(q))[0]; ondStart(old.id, 0, true); }
+function ondStart(sid, i, blind){
   let list;
   if(sid==="retry"){ list=ondRetryList(); if(!list.length) return renderOndoku(); OND={ title:"🔁 合格していない文", list, i:0, kind:"文" }; }
   else { const set=ONDOKU.find(x=>x.id===sid); OND={ title:set.title, tip:set.tip, kind:set.kind, set, list:set.s.map((t,k)=>({sid,i:k,t})), i:i||0 }; }
+  OND.blind=!!blind; if(blind) OND.title="👂 文字なし："+OND.title;
+  if(store.ondBlk && store.ondBlk.d===new Date().toDateString()) OND.blk=store.ondBlk.id;
   OND.t0=Date.now(); run={ ond:true, b:{id:"ondoku",subj:"eigo",min:10,type:"ondoku"} };
   clearInterval(clockTimer); $("home").classList.add("hidden"); $("run").classList.remove("hidden");
   document.documentElement.style.setProperty("--c", color("eigo")); $("rTag").textContent="音読"; $("rTag").style.background=color("eigo");
@@ -2236,8 +2247,8 @@ function ondShow(auto, marks, resHtml){
   hidePad(); const c=ondCur(), r=ondRes(c.sid,c.i)||{}, n=OND.list.length;
   let h=`<div class="card"><div style="font-size:13px;color:var(--sub)">${esc(OND.title)}　${OND.i+1} / ${n}${r.pass?"　✔ 合格ずみ":""}${r.tries?`　（${r.tries}回）`:""}</div>
     ${OND.tip?`<div style="font-size:13px;color:var(--sub);margin:4px 0">${esc(OND.tip)}</div>`:""}
-    <div class="osent">${wordSpans(c.t, marks)}</div>
-    <div class="tools" style="margin-top:6px"><button class="btn" onclick="sayEN(ondCur().t)">🔊 お手本</button><button class="btn" onclick="sayEN(ondCur().t,true)">🐢 ゆっくり</button><div class="sp"></div>
+    ${OND.blind&&!resHtml ? `<div class="osent" style="color:var(--sub);font-size:18px">👂 文字はかくしています。お手本をよく聞いて、聞こえたとおりにまねして言おう（シャドーイング）。</div>` : `<div class="osent">${wordSpans(c.t, marks)}</div>`}
+    <div class="tools" style="margin-top:6px"><button class="btn" onclick="sayEN(ondCur().t)">🔊 お手本</button><button class="btn" onclick="sayEN(ondCur().t,true)">🐢 ゆっくり</button><button class="btn sm" onclick="OND.blind=!OND.blind; ondShow(false)">${OND.blind?"👁 文字を見る":"👂 文字をかくす"}</button><div class="sp"></div>
       <button class="btn primary" id="ondRecBtn" onclick="ondRecToggle()">🎤 読む</button></div>
     <div id="srBadge" style="font-size:12px;margin-top:4px"></div><div id="ondHeard" style="min-height:22px;font-size:14px;color:var(--sub);margin-top:6px"></div><div id="ondMsg" style="font-size:13px;color:var(--sub)"></div>
     <div id="ondRes">${resHtml||""}</div></div>
@@ -2284,7 +2295,7 @@ JSONのみ：{"heard":"","score":0,"ok":false,"problems":[{"word":"","issue":""}
   const rate=Math.round(a.rate*100), gs=(g&&g.score!=null)?Math.round(+g.score):null, total = heard ? (gs!=null?Math.round((rate+gs)/2):rate) : (gs!=null?gs:0), pass = total>=80;
   const bad=Object.keys(marks).filter(w=>marks[w]==="ng");
   const prev=ondRes(c.sid,c.i)||{}; ondSetRes(c.sid,c.i,{ pass: prev.pass||pass, tries:(prev.tries||0)+1, last:pass, rate, total, score:g?g.score:null, bad: pass?[]:bad, ts:Date.now() });
-  store.ondLog=store.ondLog||[]; store.ondLog.push({ sid:c.sid, i:c.i, ts:Date.now(), pass, rate, score:g?g.score:null, bad, by:heardBy, srErr:st.srErr||"", peak:st.peak, kicks:st.kicks||0, srAudio:SRG.audio, total, gErr:st.gErr1||"", gErr2:st.gErr||"" }); if(store.ondLog.length>400) store.ondLog=store.ondLog.slice(-400); save();
+  store.ondLog=store.ondLog||[]; store.ondLog.push({ sid:c.sid, i:c.i, ts:Date.now(), blind:!!OND.blind, pass, rate, score:g?g.score:null, bad, by:heardBy, srErr:st.srErr||"", peak:st.peak, kicks:st.kicks||0, srAudio:SRG.audio, total, gErr:st.gErr1||"", gErr2:st.gErr||"" }); if(store.ondLog.length>400) store.ondLog=store.ondLog.slice(-400); save();
   let h=`<div class="res ${pass?"ok":"ng"}" style="margin-top:8px"><div class="row" style="font-weight:800">${pass?"⭕ 合格！":"もう一度！"}　${total}点（80点で合格）</div><div class="row" style="font-size:13px">単語 ${rate}%${gs!=null?`・発音 ${gs}点`:""}</div>`;
   h+=`<div class="row" style="font-size:13px">聞こえた英語${heardBy?`（${heardBy}）`:""}：${esc(heard||"（聞き取れませんでした）")}</div>`;
   if(g&&g.problems&&g.problems.length) h+=`<div class="row">${g.problems.map(p=>`<div>🔴 <b>${esc(p.word)}</b>：${esc(p.issue)} <button class="btn sm" onclick="sayEN('${String(p.word).replace(/[^A-Za-z' ]/g,"").replace(/'/g,"\\'")}',true)">🔊</button></div>`).join("")}</div>`;
@@ -2337,11 +2348,14 @@ function ondWhole(){ /* 文章の通し読み：お手本を通しで聞いて�
   OND.list=[{sid:OND.set.id+"-all", i:0, t:text}]; OND.i=0; OND.title=OND.set.title+"（通し読み）"; ondShow(true);
 }
 function ondEnd(){ ondStopAudio(); if(ondRec){ try{ recStop(ondRec); }catch(e){} ondRec=null; }
-  const m=Math.round((Date.now()-OND.t0)/60000); store.ondMin=(store.ondMin||0)+m; store.ondDays=store.ondDays||{}; const dk=new Date().toDateString(); store.ondDays[dk]=(store.ondDays[dk]||0)+m; save();
+  const m=Math.round((Date.now()-OND.t0)/60000); store.ondMin=(store.ondMin||0)+m; store.ondDays=store.ondDays||{}; const dk=new Date().toDateString(); store.ondDays[dk]=(store.ondDays[dk]||0)+m;
+  if(OND.blk){ const pb=store.blocks[OND.blk]||{}; const sec=(pb.sec||0)+Math.round((Date.now()-OND.t0)/1000); store.blocks[OND.blk]={ done:true, score:null, sec, ts:Date.now(), hist:pb.hist||[] }; }
+  save();
   OND=null; run=null; store.day="ondoku"; goHome(); }
 function ondReport(){
   if(!store.ond) return "";
   let t=`\n■音読\n`; ONDOKU.forEach(set=>{ const p=ondPassCount(set); const tr=set.s.reduce((s,_,i)=>s+((ondRes(set.id,i)||{}).tries||0),0); if(tr) t+=`・${set.title}：合格 ${p}/${set.s.length}（読んだ回数 ${tr}）\n`; });
+  const bl=(store.ondLog||[]).filter(x=>x.blind); if(bl.length) t+=`・文字なし（シャドーイング）で読んだ回数：${bl.length}（合格点 ${bl.filter(x=>x.pass).length}）\n`;
   const bw=ondBadWords().slice(0,15); if(bw.length) t+=`・つまずいた単語：${bw.map(([w,c])=>w+(c>1?`×${c}`:"")).join("、")}\n`;
   if(store.ondDays) t+=`・音読した時間：${Object.entries(store.ondDays).slice(-7).map(([d,m])=>{ const x=new Date(d); return `${x.getMonth()+1}/${x.getDate()} ${m}分`; }).join("、")}\n`;
   return t;
