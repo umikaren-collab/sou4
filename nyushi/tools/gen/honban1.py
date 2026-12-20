@@ -99,7 +99,28 @@ S=[
 ("問題6(4)","欠陥商品の被害で、製造業者の過失を証明しなくても賠償を求められる法律","製造物責任法|PL法",RK,"",1,"mem"),
 ("問題6(5)","資料Ⅲ 公債金の割合が高いことの問題点","借金の返済や利子の支払いが、将来の世代の負担になる",RD,"公債金＝国の借金（国債）。",3,"think"),
 ]
-for nm,L in (("国語",K),("英語",E),("社会",S)):
+M=[
+("問題1(1)","−7＋3×(−2) を計算","−13",RN,"かけ算を先に。3×(−2)＝−6。",3,"think"),
+("問題1(2)","(−2)²−3² を計算","−5",RN,"(−2)²＝4、3²＝9。",3,"think"),
+("問題1(3)","2(3a−b)−(a−4b) を計算","5a＋2b",RN,"−(a−4b)＝−a＋4b。",3,"think"),
+("問題1(4)","12a²b÷4ab を計算","3a",RN,"",3,"think"),
+("問題1(5)","√12＋√27 を計算","5√3",RN,"2√3＋3√3。",3,"think"),
+("問題1(6)","(x＋3)(x−5) を展開","x²−2x−15",RN,"",3,"think"),
+("問題2(1)","3x−4＝11 を解く","x＝5|5",RN,"",3,"think"),
+("問題2(2)","x＋y＝7、2x−y＝2 を解く","x＝3, y＝4",RN+"x と y の両方そろって正解。","2式をたすと 3x＝9。",3,"think"),
+("問題2(3)","x²−9x＋20 を因数分解","(x−4)(x−5)",RN,"かけて20・たして−9 の2数は −4 と −5。",3,"think"),
+("問題2(4)","x²−5x＋6＝0 を解く","x＝2, 3|2, 3",RN+"2つそろって正解。","(x−2)(x−3)＝0。",3,"think"),
+("問題2(5)","y は x に反比例し、x＝3 のとき y＝4。x＝6 のときの y","2",RN,"xy＝12。",3,"think"),
+("問題2(6)","赤玉3個・白玉2個から同時に2個取り出すとき、2個とも赤玉の確率","3/10|10分の3",RN,"取り出し方は全部で10通り、2個とも赤は3通り。",3,"think"),
+("問題3(1)","点A（x座標が負の交点）の座標","(−2, 4)",RN,"x²＝x＋6 → (x＋2)(x−3)＝0。",3,"think"),
+("問題3(2)","点Bの座標","(3, 9)",RN,"",2,"think"),
+("問題3(3)","△OAB の面積","15",RN,"直線と y軸の交点(0, 6)で2つの三角形に分ける：6×2÷2＋6×3÷2＝15。",2,"think"),
+("問題4(1)","正五角形の1つの内角","108°|108",RN,"内角の和 180°×3＝540°、540÷5。",2,"think"),
+("問題4(2)","直角をはさむ2辺が3cmと4cmの直角三角形の斜辺","5cm|5",RN,"三平方の定理 3²＋4²＝5²。",2,"think"),
+("問題4(3)","相似比2：3。小さいほうの面積が20cm²のとき大きいほうの面積","45cm²|45",RN,"面積比は 4：9。",3,"think"),
+]
+
+for nm,L in (("国語",K),("英語",E),("社会",S),("数学",M)):
     t=sum(x[5] for x in L); assert t==50,(nm,t)
 LISTEN={
 "A1":["A: Hi, Ken. What are you going to do this Sunday?","B: I'm going to play baseball in the park in the morning. In the afternoon, I'll do my homework.","Question: What will Ken do on Sunday afternoon?"],
@@ -120,6 +141,7 @@ if sys.argv[1]=="js":
     print("BLOCKS.push(")
     print('{ id:"hk1", day:"bank0", subj:"kokugo", type:"drill", title:"本番形式① 国語", items:[\n%s\n] },'%items(K,"hk1"))
     print('{ id:"he1", day:"bank0", subj:"eigo", type:"drill", title:"本番形式① 英語", items:[\n%s\n] },'%items(E,"he1"))
-    print('{ id:"hs1", day:"bank0", subj:"shakai", type:"drill", title:"本番形式① 社会", items:[\n%s\n] }'%items(S,"hs1"))
+    print('{ id:"hs1", day:"bank0", subj:"shakai", type:"drill", title:"本番形式① 社会", items:[\n%s\n] },'%items(S,"hs1"))
+    print('{ id:"hm1", day:"bank0", subj:"sugaku", type:"drill", title:"本番形式① 数学", items:[\n%s\n] }'%items(M,"hm1"))
     print(");")
     print("const LISTEN = %s;"%json.dumps(LISTEN,ensure_ascii=False))

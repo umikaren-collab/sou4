@@ -120,7 +120,7 @@ Now Haruto says, "I learned that everyone has a role on a team. I want to keep t
 <h2>問題7　英作文 <span class=pt>（3点）</span></h2>
 <div class=q>あなたが好きな季節を1つ選び、その理由をふくめて、2文以上の英語で書きなさい。</div>
 </body></html>"""
-SHAKAI=HEAD("本番形式① 社会")+"<h1>本番形式① 社会（私立入試の形）　12月25日</h1>"+NOTE(50)+"""
+SHAKAI=HEAD("本番形式① 社会")+"<h1>本番形式① 社会（公立入試の練習）</h1>"+NOTE(50)+"""
 <h2>問題1　世界の地理 <span class=pt>（8点）</span></h2>
 <div class=q>資料Ⅰは、ブラジル・オーストラリア・サウジアラビア・ドイツの主な輸出品（上位2品目）を表したものである。</div>
 <table><tr><th>資料Ⅰ</th><th>主な輸出品</th></tr><tr><td>ア</td><td>原油・石油製品</td></tr><tr><td>イ</td><td>鉄鉱石・石炭</td></tr><tr><td>ウ</td><td>大豆・原油</td></tr><tr><td>エ</td><td>機械類・自動車</td></tr></table>
@@ -161,7 +161,27 @@ SHAKAI=HEAD("本番形式① 社会")+"<h1>本番形式① 社会（私立入試
 <table><tr><th>資料Ⅲ　国の歳入</th><th>租税</th><th>公債金</th><th>その他</th></tr><tr><td>割合</td><td>約60％</td><td>約35％</td><td>約5％</td></tr></table>
 <div class=small>（注）公債金＝国債を発行して借りたお金。</div>
 </body></html>"""
+SUGAKU=HEAD("本番形式① 数学")+"<h1>本番形式① 数学（私立入試の形）　12月25日</h1>"+NOTE(50)+"""
+<h2>問題1　計算 <span class=pt>（各3点）</span></h2>
+<div class=ch>(1) −7＋3×(−2)　　(2) (−2)²−3²　　(3) 2(3a−b)−(a−4b)<br>(4) 12a²b÷4ab　　(5) √12＋√27　　(6) (x＋3)(x−5) を展開しなさい</div>
+<h2>問題2　小問 <span class=pt>（各3点）</span></h2>
+<div class=q>(1) 方程式 3x−4＝11 を解きなさい。</div>
+<div class=q>(2) 連立方程式 x＋y＝7、2x−y＝2 を解きなさい。</div>
+<div class=q>(3) x²−9x＋20 を因数分解しなさい。</div>
+<div class=q>(4) 2次方程式 x²−5x＋6＝0 を解きなさい。</div>
+<div class=q>(5) y は x に反比例し、x＝3 のとき y＝4 である。x＝6 のときの y の値を求めなさい。</div>
+<div class=q>(6) 赤玉3個と白玉2個が入った袋から、同時に2個取り出す。2個とも赤玉である確率を求めなさい。</div>
+<h2>問題3　関数 <span class=pt>（7点）</span></h2>
+<div class=q>放物線 y＝x² と直線 y＝x＋6 が、2点A、Bで交わっている。点Aの x座標は負、点Bの x座標は正である。Oは原点とする。</div>
+<div class=q>(1) 点Aの座標を求めなさい。<span class=pt>（3点）</span><br>(2) 点Bの座標を求めなさい。<span class=pt>（2点）</span><br>(3) △OAB の面積を求めなさい。<span class=pt>（2点）</span></div>
+<h2>問題4　図形 <span class=pt>（7点）</span></h2>
+<div class=q>(1) 正五角形の1つの内角の大きさを求めなさい。<span class=pt>（2点）</span></div>
+<div class=q>(2) 直角をはさむ2辺の長さが3cmと4cmの直角三角形の、斜辺の長さを求めなさい。<span class=pt>（2点）</span></div>
+<div class=q>(3) 相似な2つの三角形があり、相似比は2：3である。小さいほうの面積が20cm²のとき、大きいほうの面積を求めなさい。<span class=pt>（3点）</span></div>
+<div class=q style="margin-top:6mm">（計算はこの用紙の余白を使ってよい）</div>
+</body></html>"""
+
 out=sys.argv[1]; os.makedirs(out,exist_ok=True)
-for nm,h in (("国語",KOKUGO),("英語",EIGO),("社会",SHAKAI)):
+for nm,h in (("国語",KOKUGO),("英語",EIGO),("社会",SHAKAI),("数学",SUGAKU)):
     open(os.path.join(out,f"本番形式1_{nm}.html"),"w").write(h)
 print("ok")
