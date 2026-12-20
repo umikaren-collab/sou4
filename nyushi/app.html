@@ -167,7 +167,7 @@ function modelName(){
   if(store.model) return store.model;
   return "gemini-flash-latest";
 }
-load();
+load(); kakoSync();
 
 /* ============================================================
    ホーム
@@ -1064,7 +1064,23 @@ function allItems(){
   const seen={}; const out=[];
   BLOCKS.concat(revBlocks()).filter(x=>x.items && x.type!=="explain" && x.type!=="mix" && x.type!=="weak")
     .forEach(x=>x.items.forEach(it=>{ if(!seen[it.id]){ seen[it.id]=1; out.push(Object.assign({},it,{_subj:x.subj,_day:x.day})); } }));
+  kakoItems().forEach(it=>{ if(!seen[it.id]){ seen[it.id]=1; out.push(it); } });
   return out;
+}
+/* ---------- 過去問アプリと共有（localStorage「nyushi-shared-v1」の kakomon） ----------
+   過去問の✕は、ここの弱点（まだ✕・もう一度・総復習）に入る。過去問アプリで直したら、ここでも〇にする。
+   ここで〇にした問題は res.kako が付いたまま残るので、過去問アプリからも「入試対策アプリで〇」と見える。 */
+var KAKO_CACHE=null;
+function kakoShared(){ if(KAKO_CACHE) return KAKO_CACHE; try{ const S=JSON.parse(localStorage.getItem("nyushi-shared-v1")||"{}"); KAKO_CACHE=(S.kakomon&&S.kakomon.items)||[]; }catch(e){ KAKO_CACHE=[]; } return KAKO_CACHE; }
+function kakoItems(){
+  return kakoShared().map(x=>({ id:x.id, q:x.q+(x.fig?`<br><small>（図・資料：${x.src} の問題冊子）</small>`:""), a:x.a, m:x.m||"ai", rule:x.rule||"正解と同じ内容なら正解。表記のゆれ・ひらがな書きは可。", hint:x.hint, exp:x.exp,
+    v:x.v, k:x.k, ref:x.src, tan:x.tan, read:x.read, _subj:x.subj, _day:"kako" }));
+}
+function kakoSync(){
+  kakoShared().forEach(x=>{ const r=store.res[x.id];
+    if(!r){ if(x.status==="✕") store.res[x.id]={ ok:false, ts:x.ts||Date.now(), day:"kako", subj:x.subj, h:"✕", kako:true, read:x.read }; return; }
+    if(r.kako && !r.ok && x.status!=="✕" && !r.tries){ r.ok=true; r.fixed=true; r.ts=x.ts||Date.now(); r.h=(r.h||"")+"〇"; } });
+  save();
 }
 function remaining(filter){ return allItems().filter(it=>store.res[it.id] && !store.res[it.id].ok && (!filter||filter(it))); }
 /* 2回以上まちがえた問題は、○になっても翌日以降の弱点のコマでもう一度（定着の確認） */

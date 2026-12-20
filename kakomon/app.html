@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>過去問</title>
+/*STYLE*/
+<style>
+.grid{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden}
+.grid th,.grid td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+.grid th:first-child,.grid td:first-child{text-align:left}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#eef3f7;color:var(--accent)}
+.pill.ng{background:#fde8e8;color:#9b1c1c}.pill.ok{background:#e3f4e8;color:#1e6b3a}.pill.wait{background:#fff3d6;color:#8a5a00}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--c,var(--accent))}
+.timer{font-size:64px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0}
+.timer.over{color:var(--ng)}
+.xrow{padding:8px 4px;border-bottom:1px dashed var(--line);font-size:15px;line-height:1.6}
+.xrow b{font-size:13px;color:var(--sub);font-weight:600;margin-right:4px}
+.sec{font-size:16px;font-weight:800;color:var(--accent);margin:16px 2px 8px}
+</style>
+</head>
+<body>
+
+<div id="home" class="wrap">
+  <header>
+    <h1>過去問（香川県 公立）</h1>
+    <div style="display:flex;gap:8px">
+      <button class="btn sm" onclick="openSave()">💾 分析を保存</button>
+      <button class="btn sm" onclick="openSettings()">⚙ 設定</button>
+    </div>
+  </header>
+  <div id="verLine" style="font-size:13px;color:var(--sub);margin:-4px 2px 8px"></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="homeBody"></div>
+  <div class="note" id="homeNote"></div>
+</div>
+
+<div id="run" class="wrap hidden">
+  <div class="qtop">
+    <button class="btn sm" onclick="goHome()">✕</button>
+    <span class="tag" id="rTag"></span>
+    <div class="prog"><i id="rProg"></i></div>
+    <span class="qcount" id="rCount"></span>
+    <span class="clock" id="rClock"></span>
+  </div>
+  <div id="stage"></div>
+  <div id="padArea" class="hidden">
+    <div class="padwrap"><canvas id="pad"></canvas><div class="padhint">ここに答えを書こう</div></div>
+    <div class="tools">
+      <button class="btn" onclick="undo()">↶ 1画もどす</button>
+      <button class="btn" onclick="clearPad()">🗑 全部消す</button>
+      <div class="sp"></div>
+      <button class="btn primary" id="gradeBtn" onclick="onGrade()">答え合わせ</button>
+    </div>
+  </div>
+  <div id="resBox"></div>
+</div>
+
+<div id="modal" class="modal hidden"><div class="card" id="modalBody"></div></div>
+
+<script src="data.js"></script>
+<script>
+/* ============================================================
+   過去問アプリ（sou4/kakomon）
+   問題・解答・採点（MARKS）は Claude が data.js に入れる。
+   アプリは「解く（時間を計る）→ 結果 → ✕の補強（✍／💬）→ 3回目の確認」と分析。
+   弱点は localStorage「nyushi-shared-v1」に書き出し、入試対策アプリ・いつものドリルと共有する。
+   ============================================================ */
+const STORE_KEY="sou4-kakomon-2027", SHARED_KEY="nyushi-shared-v1";
+const SJ=["kokugo","sugaku","eigo","shakai","rika"];
+const NAME_DEF={ logi:"ロジ先生", kaki:"カキ丸" };
+let store={ key:"", model:"gemini-flash-latest", names:{}, solve:{}, fx:{}, talk:{}, res:{}, tab:"exam" };
+const $=id=>document.getElementById(id);
+function load(){ try{ const s=JSON.parse(localStorage.getItem(STORE_KEY)||"null"); if(s) store=Object.assign(store,s); }catch(e){} }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){} publishShared(); }
+function apiKey(){
+  if(store.key) return store.key;
+  try{ const k=JSON.parse(localStorage.getItem("kijutsu250_v1")||"null"); if(k&&k.key) return k.key; }catch(e){}
+  try{ const k=JSON.parse(localStorage.getItem("sou4-nyushi-2027")||"null"); if(k&&k.key) return k.key; }catch(e){}
+  return "";
+}
+function modelName(){ return store.model || "gemini-flash-latest"; }
+function nick(k){ return ((store.names||{})[k]||"").trim() || NAME_DEF[k]; }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/'/g,"&#39;").replace(/"/g,"&quot;"); }
+function stripTags(h){ const d=document.createElement("div"); d.innerHTML=String(h||"").replace(/<br>/g," / "); return d.textContent; }
+function todayStart(){ const d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+function color(sj){ return `var(--${sj})`; }
+function mmss(sec){ sec=Math.max(0,Math.round(sec)); return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"); }
+function md(ts){ const d=new Date(ts); return `${d.getMonth()+1}/${d.getDate()}`; }
+
+/* ---------- データの参照 ---------- */
+function pid(e,sj){ return e.id+"-"+sj; }
+function paper(p){ const i=p.lastIndexOf("-"), e=EXAMS.find(x=>x.id===p.slice(0,i)), sj=p.slice(i+1); return e&&e.papers[sj] ? {e, sj, P:e.papers[sj], id:p} : null; }
+function itemsOf(p){ const x=paper(p); return x ? (x.P.items||[]).map(it=>Object.assign({}, it, {_subj:x.sj, _pid:p, _src:`${x.e.short} ${SUBJ[x.sj]} ${refOf(it)}`})) : []; }
+function refOf(it){ return it.ref || ((it.dai||"")+(it.no||"")); }
+function fullOf(p){ const x=paper(p); return x ? (x.P.full || (x.P.items||[]).reduce((s,it)=>s+(it.sc||0),0)) : 0; }
+function marked(p){ return MARKS[p] || null; }
+function gotOf(p,it){ const m=marked(p); const r=m&&m.items[it.id]; return r ? (r.got||0) : 0; }
+function isX(p,it){ const m=marked(p); if(!m) return false; const r=m.items[it.id]; return !r || (r.got||0) < (it.sc||0); }
+function scoreOf(p){ return itemsOf(p).reduce((s,it)=>s+gotOf(p,it),0); }
+function xItems(p){ return itemsOf(p).filter(it=>isX(p,it)); }
+function allPapers(){ const L=[]; EXAMS.forEach(e=>SJ.forEach(sj=>{ if(e.papers[sj]) L.push(pid(e,sj)); })); return L; }
+function allX(){ return allPapers().filter(marked).flatMap(xItems); }
+
+/* 直したか：このアプリの確認〇、または入試対策アプリで同じ問題を〇にした */
+function otherRes(id){ try{ const s=JSON.parse(localStorage.getItem("sou4-nyushi-2027")||"null"); return s&&s.res&&s.res[id]; }catch(e){ return null; } }
+function fixedHere(id){ const f=store.fx[id]; return !!(f && f.ok); }
+function fixed(id){ if(fixedHere(id)) return true; const o=otherRes(id); return !!(o && o.ok && o.kako); }
+function toFix(list){ return list.filter(it=>!fixed(it.id)); }
+function toK3(list){ const t0=todayStart(); return list.filter(it=>{ const f=store.fx[it.id]; return f && f.ok && (f.ts||0)<t0 && !f.k3; }); }
+function status(p){
+  const x=paper(p); if(!x || !(x.P.items||[]).length) return {k:"none", t:"問題はまだ入っていません"};
+  const m=marked(p), s=store.solve[p];
+  if(m){ const L=xItems(p), r=toFix(L).length, k3=toK3(L).length, done=L.filter(it=>(store.fx[it.id]||{}).k3&&store.fx[it.id].k3.ok).length;
+    return {k:"marked", t:`${scoreOf(p)} / ${fullOf(p)}点`, rest:r, k3, done, nx:L.length}; }
+  if(s && s.end) return {k:"wait", t:"採点待ち"};
+  if(s && s.start) return {k:"doing", t:"解いている途中"};
+  return {k:"new", t:"まだ解いていない"};
+}
+
+/* ============================================================
+   ホーム
+   ============================================================ */
+const TABS=[["exam","📝 年度別","解く・結果"],["weak","🔁 弱点","✕を直す"],["ana","📊 分析","単元・点数"]];
+function renderHome(){
+  $("verLine").textContent = `アプリ：${DATAVER.at} 版`+(DATAVER.note?`　${DATAVER.note}`:"");
+  $("tabs").innerHTML=TABS.map(([k,l,s])=>`<button class="tab ${store.tab===k?"on":""}" onclick="store.tab='${k}';save();renderHome()">${l}<small>${s}</small></button>`).join("");
+  ({exam:renderExam, weak:renderWeak, ana:renderAna})[store.tab||"exam"]();
+}
+function renderExam(){
+  let h="";
+  EXAMS.forEach(e=>{
+    h+=`<div class="sec">${esc(e.label)}${e.note?`<span style="font-size:13px;color:var(--sub);font-weight:400">　${esc(e.note)}</span>`:""}</div>`;
+    SJ.forEach(sj=>{ if(!e.papers[sj]) return; const p=pid(e,sj), st=status(p), P=e.papers[sj];
+      let btn="", sub="";
+      if(st.k==="none"){ sub="問題と解答の写真が届いたら入れます"; }
+      else if(st.k==="new"){ btn=`<button class="btn sm primary" onclick="openSolve('${p}')">▶ 解く（${P.min||50}分）</button>`; sub=`${(P.items||[]).length}問・${fullOf(p)}点満点`; }
+      else if(st.k==="doing"){ btn=`<button class="btn sm primary" onclick="openSolve('${p}')">▶ つづき</button>`; sub="時間を計っています"; }
+      else if(st.k==="wait"){ const s=store.solve[p]; sub=`${md(s.end)} に解いた（${mmss(s.sec)}）。答案の写真を送って採点を待つ`; btn=`<button class="btn sm" onclick="openSolve('${p}')">記録を見る</button>`; }
+      else { sub=`✕ ${st.nx}問：のこり ${st.rest}問${st.k3?`・3回目の確認 ${st.k3}問`:""}${st.done?`・定着 ${st.done}問`:""}`;
+        btn=`<button class="btn sm ${st.rest||st.k3?"primary":""}" onclick="openPaper('${p}')">結果・直す</button>`; }
+      h+=`<div class="blk ${st.k==="marked"&&!st.rest&&!st.k3?"done":""}" style="--c:${color(sj)}"><div class="tm"><b>${SUBJ[sj]}</b>${P.min||50}分</div>
+        <div class="tt">${esc(st.t)}<small>${esc(sub)}</small></div>
+        <div class="st">${st.k==="marked"?targetMark(sj,scoreOf(p),fullOf(p)):st.k==="wait"?`<span class="pill wait">採点待ち</span>`:""}</div>${btn}</div>`;
+    });
+  });
+  if(!EXAMS.length) h=`<div class="card lead">過去問はまだ入っていません。問題と解答の写真が届いたら入れます。</div>`;
+  $("homeBody").innerHTML=h;
+  $("homeNote").innerHTML=`進め方：①「解く」で時間を計って、問題冊子と解答用紙で解く → ② 答案（解答用紙）の写真を、Googleドライブの「過去問アプリ」フォルダに入れる → ③ 採点が入ったら「結果・直す」で✕を直す → ④ 次の日以降に「3回目の確認」（類似問題）。<br>毎日の最後に「💾 分析を保存」をしてください。弱点は、入試対策アプリといつものドリルにも共有されます。`;
+}
+function targetMark(sj,sc,full){ const t=TARGET[sj]*(full?full/50:1); return `<span class="pill ${sc>=t?"ok":"ng"}">目標${Math.round(t)}点${sc>=t?" 達成":` まで${Math.round(t-sc)}点`}</span>`; }
+
+/* ---------- 解く（時間を計る） ---------- */
+let clockTimer=null, curP=null;
+function showRun(tag, sj){ $("home").classList.add("hidden"); $("run").classList.remove("hidden"); $("rTag").textContent=tag; $("run").style.setProperty("--c", color(sj||"mix")); $("rCount").textContent=""; $("rClock").textContent=""; $("rProg").style.width="0%"; hidePad(); $("resBox").innerHTML=""; window.scrollTo(0,0); }
+function goHome(){ clearInterval(clockTimer); try{ speechSynthesis.cancel(); }catch(e){} hidePad(); FX=null; RUN=null; $("run").classList.add("hidden"); $("home").classList.remove("hidden"); renderHome(); }
+function openSolve(p){
+  const x=paper(p); curP=p; showRun(`${x.e.short} ${SUBJ[x.sj]}`, x.sj);
+  const s=store.solve[p]||{}, min=x.P.min||50;
+  clearInterval(clockTimer);
+  const lis = x.P.listen && x.P.listen.length ? `<div class="hintbox" style="margin-top:10px">🔊 <b>リスニング</b>（問題冊子の${esc(x.P.listenRef||"問題1")}）：始まったらすぐに、下のボタンを順に押す。各2回ずつ流れます。<div class="tools">${x.P.listen.map((L,i)=>`<button class="btn sm" onclick="listenPlay(${i})">▶ ${esc(L.label)}</button>`).join("")}</div></div>` : "";
+  if(s.end){
+    $("stage").innerHTML=`<div class="card"><div style="font-size:19px;font-weight:800">${esc(x.e.label)} ${SUBJ[x.sj]}</div>
+      <div class="lead" style="margin-top:8px">${md(s.end)} に解きました。かかった時間 <b>${mmss(s.sec)}</b>（${min}分）。</div>
+      <div class="hintbox" style="margin-top:10px">📸 解答用紙の写真を、Googleドライブの「過去問アプリ」フォルダに入れて、採点を頼んでください。<br>採点が入ると、ここに点数と✕の問題が出ます。</div></div>
+      <div class="tools"><button class="btn sm" onclick="undoSolve('${p}')">記録を取り消す</button><div class="sp"></div><button class="btn primary" onclick="goHome()">ホームへ</button></div>`; return; }
+  if(!s.start){
+    $("stage").innerHTML=`<div class="card"><div style="font-size:19px;font-weight:800">${esc(x.e.label)} ${SUBJ[x.sj]}（${min}分・${fullOf(p)}点）</div>
+      <div class="lead" style="margin-top:8px">本番と同じように解こう。</div>
+      <ul class="points"><li>問題冊子の <b>${esc(x.e.short)} ${SUBJ[x.sj]}</b> と解答用紙、筆記用具、時計を用意する。</li>
+      <li>答えは<b>解答用紙</b>に書く。分からない問題も、何か書いて次へ進む。</li>
+      <li>終わったら見直し。時間が来たら、途中でも「終わり」を押す。</li>
+      ${x.P.tip?`<li>${x.P.tip}</li>`:""}</ul>${lis}</div>
+      <div class="tools"><div class="sp"></div><button class="btn primary" onclick="startSolve('${p}')">はじめ（${min}分を計る）</button></div>`; return; }
+  $("stage").innerHTML=`<div class="card" style="text-align:center"><div class="lead">${esc(x.e.label)} ${SUBJ[x.sj]}　のこり時間</div>
+    <div class="timer" id="bigClock"></div><div class="lead" id="clockNote" style="color:var(--sub)"></div></div>${lis}
+    <div class="tools"><button class="btn sm" onclick="cancelSolve('${p}')">やり直す（最初から）</button><div class="sp"></div><button class="btn primary" onclick="endSolve('${p}')">終わり</button></div>`;
+  const tick=()=>{ const el=(Date.now()-s.start)/1000, left=min*60-el, c=$("bigClock"); if(!c) return;
+    c.textContent = left>=0 ? mmss(left) : "+"+mmss(-left); c.classList.toggle("over", left<0);
+    $("clockNote").textContent = left>=0 ? (left<300?"あと5分。見直しをしよう。":"") : "時間を過ぎています。本番ならここで終わり。";
+    if(left<0 && !s.beeped){ s.beeped=true; beep(); } };
+  tick(); clockTimer=setInterval(tick,1000);
+}
+function startSolve(p){ store.solve[p]={start:Date.now()}; save(); openSolve(p); }
+function cancelSolve(p){ if(!confirm("時間の記録を消して、最初からにしますか？")) return; delete store.solve[p]; save(); openSolve(p); }
+function undoSolve(p){ if(!confirm("この回の「解いた」記録を消しますか？")) return; delete store.solve[p]; save(); goHome(); }
+function endSolve(p){ const s=store.solve[p]; s.end=Date.now(); s.sec=Math.round((s.end-s.start)/1000); delete s.beeped; save(); clearInterval(clockTimer); openSolve(p); }
+function beep(){ try{ const a=new (window.AudioContext||window.webkitAudioContext)(), o=a.createOscillator(); o.frequency.value=880; o.connect(a.destination); o.start(); setTimeout(()=>{o.stop();a.close();},600); }catch(e){} }
+function enVoice(){ const vs=speechSynthesis.getVoices(); return vs.find(v=>/en-US/i.test(v.lang)&&/Google/i.test(v.name)) || vs.find(v=>/^en/i.test(v.lang)); }
+function listenPlay(i){
+  const x=paper(curP), L=x.P.listen[i]; try{ speechSynthesis.cancel(); }catch(e){}
+  const v=enVoice(); const parts=[].concat(L.text);
+  for(let r=0;r<(L.times||2);r++) parts.forEach(t=>{ const u=new SpeechSynthesisUtterance(t); u.lang="en-US"; if(v) u.voice=v; u.rate=L.rate||0.9; speechSynthesis.speak(u); });
+}
+
+/* ---------- 結果 ---------- */
+function openPaper(p){
+  const x=paper(p), m=marked(p), its=itemsOf(p), sc=scoreOf(p), full=fullOf(p); curP=p;
+  showRun(`${x.e.short} ${SUBJ[x.sj]}`, x.sj);
+  const dai={}; its.forEach(it=>{ const d=it.dai||"—"; dai[d]=dai[d]||{max:0,got:0}; dai[d].max+=it.sc||0; dai[d].got+=gotOf(p,it); });
+  const L=xItems(p), rest=toFix(L), k3=toK3(L);
+  const lost={mem:0, think:0}; L.forEach(it=>{ lost[it.k==="mem"?"mem":"think"]+=(it.sc||0)-gotOf(p,it); });
+  let h=`<div class="card"><div style="font-size:19px;font-weight:800">${esc(x.e.label)} ${SUBJ[x.sj]}</div>
+    <div class="big" style="--c:${color(x.sj)}">${sc}<span style="font-size:24px"> / ${full}点</span></div>
+    <div style="text-align:center">${targetMark(x.sj,sc,full)}　${m.sec||(store.solve[p]||{}).sec?`時間 ${mmss(m.sec||store.solve[p].sec)}`:""}　採点 ${esc(m.date||"")}</div>
+    ${m.comment?`<div class="hintbox" style="margin-top:10px">${m.comment}</div>`:""}
+    <div class="lead" style="margin-top:10px">落とした点：✍ 覚えれば取れた点 <b>${lost.mem}点</b>／💬 考え方の点 <b>${lost.think}点</b></div>
+    <table class="grid" style="margin-top:8px"><tr><th>大問</th><th>得点</th><th></th></tr>${Object.keys(dai).map(d=>`<tr><td>${esc(d)}</td><td>${dai[d].got} / ${dai[d].max}</td><td><div class="bar" style="--c:${color(x.sj)}"><i style="width:${dai[d].max?dai[d].got/dai[d].max*100:0}%"></i></div></td></tr>`).join("")}</table></div>`;
+  h+=`<div class="tools">${k3.length?`<button class="btn primary" onclick="startFix('${p}','k3')">✅ 3回目の確認（${k3.length}問）</button>`:""}<div class="sp"></div>
+    ${rest.length?`<button class="btn primary" onclick="startFix('${p}','fix')">✕を直す（のこり${rest.length}問）</button>`:`<span class="pill ok">✕はすべて直しました</span>`}</div>`;
+  h+=`<div class="card"><div style="font-weight:800;margin-bottom:4px">答え合わせ（✕の問題 ${L.length}問）</div><div class="lead" style="font-size:14px;color:var(--sub)">短く見るだけでOK。直すのは「✕を直す」で。</div>`
+    + L.map(it=>{ const r=(m.items[it.id]||{}), f=store.fx[it.id]||{};
+      return `<div class="xrow">${it.k==="mem"?"✍":"💬"} <b>${esc(refOf(it))}</b>${esc(it.tan||"")}　${f.ok?`<span class="pill ok">直した${f.k3&&f.k3.ok?"・定着":""}</span>`:fixed(it.id)?`<span class="pill ok">入試対策アプリで〇</span>`:""}<br>
+        <b>きみの答え</b>${esc(r.read||"（空らん）")}　<b>正解</b>${esc(it.a[0])}　<b>点</b>${r.got||0}/${it.sc}</div>`; }).join("")+`</div>`;
+  $("stage").innerHTML=h;
+}
+
+/* ============================================================
+   ✕の補強：✍ 覚える（カキ丸）／💬 考え方（ロジ先生）→ アプリに書いて確認
+   ============================================================ */
+let RUN=null, FX=null;
+function vv(it, step){ const v=it.v||[]; if(!v.length) return it; const k=Math.min(step||0, v.length-1); return Object.assign({}, it, v[k], {id:it.id, _vk:k}); }
+function startFix(src, mode){
+  const list = src==="all" ? allX() : SJ.includes(src) ? allX().filter(it=>it._subj===src) : xItems(src);
+  let q = mode==="k3" ? toK3(list) : toFix(list);
+  if(mode==="fix") q = q.filter(it=>it.k==="mem").concat(q.filter(it=>it.k!=="mem"));
+  const sj = SJ.includes(src) ? src : (q[0]||{})._subj || "mix";
+  RUN={ src, mode, q, n:q.length, i:0, t0:Date.now(), log:[], endQ:[] };
+  showRun(mode==="k3"?"3回目の確認":"✕を直す", sj);
+  clearInterval(clockTimer); clockTimer=setInterval(()=>{ if(RUN) $("rClock").textContent=mmss((Date.now()-RUN.t0)/1000); },1000);
+  const nm=q.filter(x=>x.k==="mem").length;
+  $("stage").innerHTML = mode==="k3"
+    ? `<div class="card"><div style="font-size:19px;font-weight:800">✅ 3回目の確認（${q.length}問）</div><div class="lead">前の日までに直した問題を、<b>類似問題</b>で確かめる。✕だったら、もう一度「✕を直す」に戻ります。</div></div><div class="tools"><div class="sp"></div><button class="btn primary" onclick="fixNext()">はじめる</button></div>`
+    : `<div class="card"><div style="font-size:19px;font-weight:800">✕を直す（${q.length}問）</div>
+      <div class="hintbox" style="line-height:1.7">✍ <b>覚える問題 ${nm}問</b>（${esc(nick("kaki"))}）：答えを見てノートに1回 → 隠して見ずに書く。<b>3回続けて正解</b>するまで → アプリに書いて確認。<br>
+      💬 <b>考え方の問題 ${q.length-nm}問</b>（${esc(nick("logi"))}）：質問に1つずつ答えて、自分で正しい考え方にたどり着く → 類似問題で確認。<br>問題冊子を手元に置いておこう。</div></div>
+      <div class="tools"><div class="sp"></div><button class="btn primary" onclick="fixNext()">はじめる</button></div>`;
+}
+function setProg(){ if(!RUN) return; $("rCount").textContent=`${Math.min(RUN.i,RUN.n)}/${RUN.n}`; $("rProg").style.width=(RUN.n?RUN.i/RUN.n*100:100)+"%"; }
+function fixNext(){
+  FX=null; hidePad(); $("resBox").innerHTML=""; setProg();
+  if(RUN.phase==="end"){ const it=RUN.endQ.shift(); return it ? confirmItem(it,"end") : fixFinish(); }
+  const it=RUN.q[RUN.i];
+  if(it){ RUN.i++; setProg(); if(RUN.mode==="k3") return confirmItem(vv(it, (it.v||[]).length>1?1:0),"k3");
+    return it.k==="mem" ? memStart(it) : thinkStart(it); }
+  if(RUN.endQ.length){ RUN.phase="end";
+    $("stage").innerHTML=`<div class="card"><div style="font-size:18px;font-weight:800">✍ 最後の確認</div><div class="lead">いま覚えた <b>${RUN.endQ.length}問</b> を、もう一度<b>見ないで</b>書こう。</div></div><div class="tools"><div class="sp"></div><button class="btn primary" onclick="fixNext()">はじめる</button></div>`; return; }
+  fixFinish();
+}
+function fxHead(it,kind){ return `<div class="ref" style="margin-bottom:4px">${kind==="mem"?"✍ 覚える問題":"💬 考え方の問題"}　${esc(it._src||"")}${it.tan?`　${esc(it.tan)}`:""}</div>`; }
+function figNote(it){ return it.fig ? `<div class="hintbox" style="margin-top:8px">📖 図・資料は問題冊子の <b>${esc(it._src||refOf(it))}</b> を見よう。</div>` : ""; }
+/* ✍ */
+function memStart(it){ FX={it, n:0, streak:0, st:"look"}; memShow(); }
+function memShow(msg){
+  const c=FX.it, st=FX.st;
+  let h=fxHead(c,"mem")+`<div class="card"><div class="qtext">${c.q}</div>${figNote(c)}`;
+  if(st!=="hide") h+=`<div class="res" style="margin-top:10px"><div class="row"><b>正解</b><span style="font-size:22px;font-weight:800">${esc(c.a[0])}</span></div>${st==="look"&&c.exp?`<div class="row">${c.exp}</div>`:""}</div>`;
+  const KK=[`${esc(nick("kaki"))}：3回続けて書けたら勝ち。手が覚えるまでやろう。`,`${esc(nick("kaki"))}：いいぞ、その調子。見ないで書けるのが本物。`,`${esc(nick("kaki"))}：あと1回！ ここで決めよう。`][Math.min(FX.streak,2)];
+  h+=`<div style="margin-top:8px;font-size:14px;color:var(--accent);font-weight:700">✍ ${KK}</div><div class="hintbox" style="margin-top:6px">書いた回数 <b>${FX.n}回</b>　／　見ないで続けて正解 <b>${FX.streak} / 3</b></div>${msg||""}</div><div class="tools"><div class="sp"></div>`;
+  if(st==="look") h+=`<div class="lead" style="flex-basis:100%;margin-bottom:6px">ノートに、答えを<b>見ながら1回</b>書こう。</div><button class="btn primary" onclick="FX.n++;FX.st='hide';memShow()">書いた</button>`;
+  if(st==="hide") h+=`<div class="lead" style="flex-basis:100%;margin-bottom:6px">答えは隠しました。ノートに<b>見ないで</b>書こう（${FX.streak+1}回目）。</div><button class="btn primary" onclick="FX.st='judge';memShow()">書けた → 答えを見る</button>`;
+  if(st==="judge") h+=`<div class="lead" style="flex-basis:100%;margin-bottom:6px">ノートの答えは、正解と<b>一字一句</b>同じ？</div><button class="btn ng" onclick="memJudge(false)">✕ ちがった</button><button class="btn ok" onclick="memJudge(true)">〇 合っていた</button>`;
+  $("stage").innerHTML=h+`</div>`;
+}
+function memJudge(ok){
+  FX.n++;
+  if(!ok){ FX.streak=0; FX.st="look"; return memShow(`<div class="row" style="color:var(--ng);margin-top:6px">もう一度、見ながら1回書いてから、隠して書こう。</div>`); }
+  FX.streak++;
+  if(FX.streak>=3){ RUN.memN=FX.n; return confirmItem(FX.it,"conf"); }
+  FX.st="hide"; memShow(`<div class="row" style="color:var(--ok);margin-top:6px">⭕ あと${3-FX.streak}回。</div>`);
+}
+/* 💬 */
+const FX_MAXTURN=10;
+function thinkStart(it){ FX={it, hist:[], stuck:0, turns:0, expl:0, solved:false, busy:false, err:""}; if(it.m==="self"||!apiKey()){ FX.plain=true; return thinkShow(); } thinkShow(); thinkCall(null); }
+function thinkPrompt(explainNow){
+  const it=FX.it, r=(marked(it._pid)||{items:{}}).items[it.id]||{};
+  const log=FX.hist.map(x=>(x.t!=null?"先生："+x.t:"生徒："+x.s)).join("\n");
+  return `あなたは中学3年生の家庭教師「${nick("logi")}」です。筋道を大事にする、落ち着いてあたたかい先生。生徒は香川県公立高校入試の過去問（${it._src}）の次の問題をまちがえました。
+あなたにも自分の考えがあります。解き方の好みや大事だと思うことは「ぼくは〜だと思う。なぜなら〜」と理由つきではっきり言ってよい。ただし生徒の考えを否定せず、答えそのものは言わない。
+生徒ができたところは、どこが良かったかを具体的にほめる。
+答えを先に教えず、短い質問を1つずつして、生徒が自分で正しい考え方にたどり着けるように誘導してください。
+単元：${it.tan||""}
+問題：${stripTags(it.q)}
+正解：${it.a.join("／")}
+解説メモ：${stripTags(it.exp||"")}
+生徒が入試の練習で書いた答え：${r.read||"（空らん）"}
+図・グラフ・本文は生徒の手元の問題冊子にあり、あなたには見えません。必要なら「問題冊子の〜を見て」と言ってください。
+ルール：
+・1回の発言は2〜3文。最後は必ず、生徒が短く答えられる質問を1つ。
+・最初の発言は、この問題を解くための最初の一歩（使う公式・用語・注目する所）を確かめる質問から始める。生徒の答えのどこがまちがいだったかにも触れる。
+・生徒の答えが合っていたら、短くほめて次の段階の質問へ（judge:"ok"）。
+・ちがっていたら、責めず、ヒントを1つ出して同じ段階をもう一度聞く（judge:"ng"）。「わからない」も ng。
+・正解そのものは、生徒が自分で言うまで言わない。
+・生徒が元の問題の答えを正しく言えたら solved を true にし、say は「考え方のまとめ」を2文で（質問はしない）。
+${explainNow?"・【今回】生徒はこの段階で3回つまずきました。この段階の答えと理由を、やさしく2〜3文で説明してから、次の段階の質問をしてください（judge:\"explain\"）。\n":""}${FX.turns>=FX_MAXTURN-1?"・【今回が最後】正解と考え方を3文以内でまとめて説明し、solved を true にしてください。\n":""}
+これまでの会話：
+${log||"（まだなし。最初の発言をしてください）"}
+JSONのみ：{"say":"先生の発言","judge":"first|ok|ng|explain","solved":false}`;
+}
+async function thinkCall(stu){
+  if(!FX||FX.busy) return; const my=FX;
+  if(stu!=null){ stu=String(stu).trim(); if(!stu) return; my.hist.push({s:stu}); my.turns++; }
+  const explainNow=my.stuck>=3; if(explainNow){ my.stuck=0; my.expl++; }
+  my.busy=true; my.err=""; thinkShow();
+  try{ const r=await callGemini(thinkPrompt(explainNow), [], 1200, "low"); if(FX!==my) return;
+    if(!r||!r.say) throw new Error("返事を作れませんでした");
+    my.hist.push({t:String(r.say)}); if(stu!=null){ if(r.judge==="ng") my.stuck++; else my.stuck=0; }
+    if(r.solved || my.turns>=FX_MAXTURN) my.solved=true;
+  }catch(e){ if(FX!==my) return; my.err=e.message||String(e); if(stu!=null){ my.hist.pop(); my.turns--; } }
+  my.busy=false; thinkShow(); const inp=$("fxIn"); if(inp){ if(stu!=null&&!my.err) inp.value=""; try{inp.focus();}catch(e){} }
+}
+function thinkShow(){
+  if(!FX) return; const it=FX.it;
+  let h=fxHead(it,"think")+`<div class="card"><div class="qtext">${it.q}</div>${figNote(it)}</div>`;
+  if(FX.plain){
+    h+=`<div class="res"><div class="row"><b>正解</b>${esc(it.a[0])}</div><div class="row">${it.exp||""}</div><div class="row">${apiKey()?"":"（考え方の対話には ⚙設定で Gemini のキーが必要です）"}解説を読んで、ノートで解き直そう。</div></div>
+      <div class="tools"><div class="sp"></div><button class="btn primary" onclick="thinkDone()">解き直した → 類似問題で確認</button></div>`;
+    $("stage").innerHTML=h; return; }
+  h+=`<div class="card" id="fxLog" style="max-height:52vh;overflow:auto">`+FX.hist.map(x=>x.t!=null
+      ? `<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:#eef4ff;font-size:16px;line-height:1.6"><b style="font-size:13px;color:var(--accent)">💬 ${esc(nick("logi"))}</b><br>${esc(x.t)}</div>`
+      : `<div style="margin:6px 0 6px 40px;padding:8px 10px;border-radius:10px;background:#fff6e0;font-size:16px;text-align:right">${esc(x.s)} 🙋</div>`).join("")
+    +(FX.busy?`<div class="row" style="color:var(--sub)"><span class="spinner" style="border-color:var(--accent);border-top-color:transparent"></span> ${esc(nick("logi"))}が考えています…</div>`:"")
+    +(FX.err?`<div class="row" style="color:var(--ng)">⚠ うまく返事ができませんでした（${esc(FX.err)}）。もう一度送ってください。</div>`:"")+`</div>`;
+  if(FX.solved) h+=`<div class="res ok"><div class="row" style="font-weight:800">🎉 考え方にたどり着いた！</div><div class="row"><b>正解</b>${esc(it.a[0])}</div><div class="row">${it.exp||""}</div></div><div class="tools"><div class="sp"></div><button class="btn primary" onclick="thinkDone()">類似問題で確認する</button></div>`;
+  else h+=`<div class="card"><textarea id="fxIn" rows="2" style="width:100%;font-size:17px;padding:8px" placeholder="ここに答えを書く（短くてOK）" ${FX.busy?"disabled":""}></textarea>
+      <div class="tools" style="margin-top:6px"><button class="btn" ${FX.busy?"disabled":""} onclick="thinkCall('わからない')">わからない</button><div class="sp"></div>
+      ${!FX.hist.length&&!FX.busy?`<button class="btn" onclick="thinkCall(null)">もう一度はじめる</button>`:""}
+      <button class="btn primary" ${FX.busy||!FX.hist.length?"disabled":""} onclick="thinkCall($('fxIn').value)">送る</button></div>
+      <div style="color:var(--sub);font-size:13px">やりとり ${FX.turns} / ${FX_MAXTURN}回${FX.expl?`　（説明してもらった段階 ${FX.expl}）`:""}</div></div>`;
+  const keep=$("fxIn")?$("fxIn").value:""; $("stage").innerHTML=h; if($("fxIn")&&keep) $("fxIn").value=keep;
+  const lg=$("fxLog"); if(lg) lg.scrollTop=lg.scrollHeight;
+}
+function thinkDone(){
+  const it=FX.it; if(FX.hist.length){ store.talk[it.id]={ts:Date.now(), turns:FX.turns, expl:FX.expl, solved:FX.solved, log:FX.hist.map(x=>x.t!=null?"先生："+x.t:"生徒："+x.s).join("\n").slice(0,2500)}; }
+  RUN.turns=FX.turns; RUN.expl=FX.expl; confirmItem(vv(it,0),"conf");
+}
+/* ---------- 確認：アプリに書く → 採点 ---------- */
+let CUR=null;
+function confirmItem(it, phase){
+  CUR={it, phase}; FX=null;
+  const lab = phase==="end"?"✍ 最後の確認：見ないで書こう" : phase==="k3"?"✅ 3回目の確認：類似問題。考え方を思い出して解こう" : it.k==="mem"?"✅ 確認：ノートを見ないで、アプリに書こう" : "✅ 確認：類似問題。今の考え方で解こう";
+  $("stage").innerHTML=`<div class="hintbox" style="margin-bottom:8px">${lab}</div><div class="ref">${esc(it._src||"")}${it._vk!=null?"（類似問題）":""}</div><div class="card"><div class="qtext">${it.q}</div>${it._vk==null?figNote(it):""}${it.hint?`<div class="lead" style="color:var(--sub);margin-top:6px">答え方：${esc(it.hint)}</div>`:""}</div>`;
+  $("resBox").innerHTML="";
+  if(it.m==="self" || !apiKey()){ $("stage").insertAdjacentHTML("beforeend", `<div class="tools"><div class="sp"></div><button class="btn primary" onclick="selfShow()">ノートに書いた → 答えを見る</button></div>`); return; }
+  showPad();
+}
+function selfShow(){ const it=CUR.it; $("resBox").innerHTML=`<div class="res"><div class="row"><b>正解</b><span style="font-size:20px;font-weight:800">${esc(it.a.join("／"))}</span></div>${it.exp?`<div class="row">${it.exp}</div>`:""}
+  <div class="fix"><button class="btn ng" onclick="record(false)">✕ ちがった</button><button class="btn ok" onclick="record(true)">〇 合っていた</button></div></div>`; }
+async function onGrade(){
+  if(!strokes.length) return; const it=CUR.it, btn=$("gradeBtn"); btn.disabled=true; btn.innerHTML=`<span class="spinner"></span>採点中`;
+  const img=pad.toDataURL("image/jpeg",0.8);
+  try{
+    const r=await callGemini(`中学生が手書きで書いた答えを読み取り、採点してください。
+問題：${stripTags(it.q)}
+正解：${it.a.join("／")}
+採点のきまり：${it.m==="exact"?"一字一句同じなら正解（数字・記号・つづりの誤りは不正解）。":(it.rule||"正解と同じ内容なら正解。表記のゆれ・ひらがな書きは可。誤字は不正解。")}
+${it.hint?"答え方："+it.hint+"\n":""}JSONのみ：{"read":"読み取った答え（そのまま）","ok":true,"why":"不正解なら短い理由"}`, [{inline_data:{mime_type:"image/jpeg",data:img.split(",")[1]}}], 300, "minimal");
+    showResult(!!r.ok, r.read, r.why);
+  }catch(e){ $("resBox").innerHTML=`<div class="res"><div class="row" style="color:var(--ng)">⚠ 採点できませんでした（${esc(e.message)}）。答えを見て自分で判定してください。</div></div>`; selfShowAppend(); }
+  btn.disabled=false; btn.textContent="答え合わせ";
+}
+function selfShowAppend(){ const it=CUR.it; $("resBox").insertAdjacentHTML("beforeend", `<div class="res"><div class="row"><b>正解</b>${esc(it.a.join("／"))}</div><div class="fix"><button class="btn ng" onclick="record(false)">✕ ちがった</button><button class="btn ok" onclick="record(true)">〇 合っていた</button></div></div>`); }
+function showResult(ok, read, why){
+  const it=CUR.it; hidePad();
+  $("resBox").innerHTML=`<div class="res ${ok?"ok":"ng"}"><span class="mark">${ok?"〇":"✕"}</span>
+    <div class="row"><b>読み取り</b>${esc(read||"")}</div><div class="row"><b>正解</b><span style="font-weight:800">${esc(it.a.join("／"))}</span></div>
+    ${!ok&&why?`<div class="row">${esc(why)}</div>`:""}${it.exp?`<div class="row">${it.exp}</div>`:""}
+    <div class="fix"><button class="btn sm" onclick="record(${!ok})">${ok?"読み取りがちがう（✕にする）":"読み取りがちがう（〇にする）"}</button><div class="sp" style="flex:1"></div><button class="btn primary" onclick="record(${ok})">つぎへ</button></div></div>`;
+}
+function record(ok){
+  const it=CUR.it, ph=CUR.phase, id=it.id, f=store.fx[id]=store.fx[id]||{k:it.k||"think"};
+  const r=store.res[id]=store.res[id]||{h:""}; r.h=(r.h+(ok?"〇":"✕")).slice(-12); r.ts=Date.now();
+  if(ph==="conf"){ Object.assign(f,{ok, ts:Date.now(), subj:it._subj, pid:it._pid, n:RUN.memN||0, turns:RUN.turns||0, expl:RUN.expl||0}); RUN.memN=0; RUN.turns=0; RUN.expl=0;
+    f.hist=(f.hist||[]).concat([{ts:Date.now(), ok}]).slice(-6); if(ok&&f.k==="mem") RUN.endQ.push(it); }
+  else if(ph==="k3"){ f.k3={ok, ts:Date.now()}; if(!ok){ f.ok=false; delete f.k3; f.k3miss=(f.k3miss||0)+1; } }
+  else if(ph==="end"){ f.end=ok; if(!ok) f.ok=false; }
+  RUN.log.push({id, ph, ok}); save(); CUR=null; fixNext();
+}
+function fixFinish(){
+  clearInterval(clockTimer); hidePad(); const c=RUN.log.filter(x=>x.ph==="conf"), k=RUN.log.filter(x=>x.ph==="k3"), e=RUN.log.filter(x=>x.ph==="end");
+  const cnt=a=>a.filter(x=>x.ok).length;
+  $("stage").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:19px;font-weight:800">おつかれさま！</div><div class="lead" style="margin-top:8px">
+    ${c.length?`直した問題 <b>${c.length}問</b>：確認で〇 <b>${cnt(c)}問</b>${c.length-cnt(c)?`／まだ✕ ${c.length-cnt(c)}問（次にもう一度）`:""}<br>`:""}
+    ${k.length?`3回目の確認：<b>${k.length}問中 ${cnt(k)}問 〇</b>${k.length-cnt(k)?`（✕の${k.length-cnt(k)}問は「✕を直す」に戻した）`:"　全部〇！"}<br>`:""}
+    ${e.length?`最後の確認：${cnt(e)} / ${e.length}問 〇<br>`:""}かかった時間：${Math.round((Date.now()-RUN.t0)/60000)}分</div></div>
+    <div class="tools"><div class="sp"></div><button class="btn primary" onclick="${paper(RUN.src)?`openPaper('${RUN.src}')`:"goHome()"}">もどる</button></div>`;
+  $("rProg").style.width="100%";
+}
+
+/* ============================================================
+   弱点（全部の年度の✕）・分析
+   ============================================================ */
+function renderWeak(){
+  const X=allX(); let h=`<div class="card"><div style="font-size:18px;font-weight:800">弱点（過去問の✕）</div><div class="lead">採点した全部の年度の✕が、教科ごとに集まります。<b>まだ直していない ${toFix(X).length}問</b>・3回目の確認 ${toK3(X).length}問。<br>同じ問題は、入試対策アプリの弱点のコマにも出ます。</div></div>`;
+  SJ.forEach(sj=>{ const L=X.filter(it=>it._subj===sj); if(!L.length) return; const r=toFix(L).length, k=toK3(L).length;
+    h+=`<div class="blk" style="--c:${color(sj)}"><div class="tm"><b>${SUBJ[sj]}</b>✕ ${L.length}問</div><div class="tt">のこり ${r}問${k?`・3回目 ${k}問`:""}<small>${topUnits(sj,3).map(u=>`${esc(u.t)} −${u.lost}点`).join("　")}</small></div>
+      ${k?`<button class="btn sm" onclick="startFix('${sj}','k3')">3回目</button>`:""}<button class="btn sm ${r?"primary":""}" ${r?"":"disabled"} onclick="startFix('${sj}','fix')">直す</button></div>`; });
+  if(!X.length) h+=`<div class="lead" style="margin:10px 4px">まだ採点した過去問がありません。</div>`;
+  $("homeBody").innerHTML=h; $("homeNote").innerHTML="";
+}
+function unitStats(sj){
+  const U={}; allPapers().filter(p=>marked(p) && paper(p).sj===sj).forEach(p=>itemsOf(p).forEach(it=>{ const t=it.tan||"（単元なし）", u=U[t]=U[t]||{t,max:0,got:0,n:0,x:0,mem:0,papers:new Set()};
+    u.max+=it.sc||0; u.got+=gotOf(p,it); u.n++; if(isX(p,it)){ u.x++; if(it.k==="mem") u.mem+=(it.sc||0)-gotOf(p,it); } u.papers.add(paper(p).e.short); }));
+  return Object.values(U).map(u=>Object.assign(u,{lost:u.max-u.got, papers:[...u.papers]})).sort((a,b)=>b.lost-a.lost);
+}
+function topUnits(sj,n){ return unitStats(sj).filter(u=>u.lost>0).slice(0,n); }
+function renderAna(){
+  const P=allPapers();
+  let h=`<div class="sec">点数（目標：社会40点・ほかは25点）</div><table class="grid"><tr><th>年度</th>${SJ.map(sj=>`<th>${SUBJ[sj]}</th>`).join("")}<th>合計</th></tr>`;
+  EXAMS.forEach(e=>{ let tot=0, any=false;
+    h+=`<tr><td>${esc(e.short)}</td>`+SJ.map(sj=>{ const p=pid(e,sj); if(!e.papers[sj]||!marked(p)) return `<td>—</td>`; const s=scoreOf(p); tot+=s; any=true; return `<td style="color:${s>=TARGET[sj]?"var(--ok)":"var(--ng)"};font-weight:700">${s}</td>`; }).join("")+`<td><b>${any?tot:"—"}</b></td></tr>`; });
+  h+=`</table>`;
+  SJ.forEach(sj=>{ const U=unitStats(sj); if(!U.length) return;
+    const lostMem=U.reduce((s,u)=>s+u.mem,0), lost=U.reduce((s,u)=>s+u.lost,0);
+    h+=`<div class="sec" style="color:${color(sj)}">${SUBJ[sj]}：単元ごと（落とした点の多い順）</div><div class="lead" style="font-size:14px;margin:0 4px 6px">落とした点 ${lost}点のうち、✍ 覚えれば取れた点 ${lostMem}点</div>
+      <table class="grid"><tr><th>単元</th><th>得点</th><th>正答率</th><th>✕</th><th>年度</th></tr>${U.map(u=>`<tr><td>${esc(u.t)}</td><td>${u.got}/${u.max}</td><td><div class="bar" style="--c:${color(sj)}"><i style="width:${u.max?u.got/u.max*100:0}%"></i></div></td><td>${u.x}</td><td style="font-size:12px">${u.papers.join("・")}</td></tr>`).join("")}</table>`; });
+  if(!P.some(marked)) h+=`<div class="lead" style="margin:10px 4px">採点が入ると、ここに単元ごとの分析が出ます。</div>`;
+  $("homeBody").innerHTML=h; $("homeNote").innerHTML="";
+}
+
+/* ============================================================
+   共有（入試対策アプリ・いつものドリルと）
+   ============================================================ */
+function publishShared(){
+  try{
+    const X=allX().map(it=>{ const f=store.fx[it.id]||{};
+      return { id:it.id, subj:it._subj, src:"過去問 "+it._src, tan:it.tan||"", k:it.k||"think", q:it.q, a:it.a, m:it.m||"ai", rule:it.rule, hint:it.hint, exp:it.exp, v:it.v, fig:!!it.fig, sc:it.sc,
+        read:((marked(it._pid)||{items:{}}).items[it.id]||{}).read||"", status: f.k3&&f.k3.ok ? "定着" : f.ok ? "直した" : "✕", ts:f.ts||0 }; });
+    const units={}; SJ.forEach(sj=>{ const U=unitStats(sj); if(U.length) units[sj]=U.map(u=>({tan:u.t, max:u.max, got:u.got, x:u.x, mem:u.mem})); });
+    const scores=allPapers().filter(marked).map(p=>({paper:p, subj:paper(p).sj, label:paper(p).e.short, score:scoreOf(p), full:fullOf(p)}));
+    const S=JSON.parse(localStorage.getItem(SHARED_KEY)||"{}");
+    S.kakomon={ updated:Date.now(), ver:DATAVER.at, items:X, units, scores };
+    localStorage.setItem(SHARED_KEY, JSON.stringify(S));
+  }catch(e){}
+}
+
+/* ============================================================
+   分析ファイル（Claude が読む）・記録の書き出し
+   ============================================================ */
+function analysisText(){
+  const now=new Date(); let t=`過去問 分析レポート\n作成：${now.toLocaleString("ja-JP")}\nアプリ：${DATAVER.at} 版\n\n■解いた記録\n`;
+  allPapers().forEach(p=>{ const s=store.solve[p], x=paper(p); if(!s) return;
+    t+=`・${x.e.short} ${SUBJ[x.sj]}：${s.end?`${md(s.end)} ${mmss(s.sec)}（${x.P.min||50}分）`:"途中"}${marked(p)?`　${scoreOf(p)}/${fullOf(p)}点`:s.end?"　採点待ち":""}\n`; });
+  t+=`\n■点数と単元（落とした点の多い順）\n`;
+  SJ.forEach(sj=>{ const U=unitStats(sj).filter(u=>u.lost>0); if(!U.length) return; t+=`[${SUBJ[sj]}] `+U.map(u=>`${u.t} ${u.got}/${u.max}（✕${u.x}${u.mem?`・覚える−${u.mem}`:""}）`).join("／")+"\n"; });
+  t+=`\n■✕の補強（新しい順）\n`;
+  Object.keys(store.fx).sort((a,b)=>(store.fx[b].ts||0)-(store.fx[a].ts||0)).forEach(id=>{ const f=store.fx[id], it=allX().find(x=>x.id===id); if(!it) return;
+    t+=`・${f.ts?md(f.ts):""} ${it._src} ${f.k==="mem"?"✍":"💬"} ${it.tan||""}：確認${f.ok?"〇":"✕"}${f.k3?`／3回目${f.k3.ok?"〇":"✕"}`:""}${f.k3miss?`（3回目✕ ${f.k3miss}回）`:""}${f.k==="mem"?`（ノートに${f.n||0}回）`:`（やりとり${f.turns||0}回${f.expl?`・説明${f.expl}段階`:""}）`}\n`; });
+  const rest=toFix(allX()); t+=`\n■まだ直していない✕：${rest.length}問\n`+rest.map(it=>`・${it._src} ${it.tan||""}`).join("\n")+"\n";
+  const raw={ created:now.toISOString(), ver:DATAVER.at, solve:store.solve, fx:store.fx, talk:store.talk, res:store.res };
+  return t+`\n----- データ（Claude読み取り用） -----\n`+JSON.stringify(raw);
+}
+function fname(pre,ext){ const n=new Date(), z=x=>String(x).padStart(2,"0"); return `${pre}_${n.getFullYear()}${z(n.getMonth()+1)}${z(n.getDate())}_${z(n.getHours())}${z(n.getMinutes())}.${ext}`; }
+function download(name, text, type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+function openSave(){
+  modal(`<div style="font-size:18px;font-weight:800;margin-bottom:8px">分析を保存</div><div class="lead">毎日の最後に保存してください（Googleドライブの「過去問アプリ」フォルダへ）。次の予定と弱点の補強は、これを見て組みます。</div>
+    <div class="tools"><button class="btn" onclick="download(fname('過去問_分析','txt'),analysisText(),'text/plain;charset=utf-8');$('saveMsg').textContent='✔ ダウンロードに保存しました。「過去問アプリ」フォルダに入れてください。'">💾 この端末に保存</button><button class="btn" onclick="saveDrive()">☁ Googleドライブに保存</button></div>
+    <div class="lead" id="saveMsg" style="margin-top:6px;color:var(--sub)"></div><div class="tools"><div class="sp"></div><button class="btn primary" onclick="closeModal()">閉じる</button></div>`);
+}
+async function saveDrive(){
+  const text=analysisText(), name=fname("過去問_分析","txt");
+  if(window.showSaveFilePicker){ try{ const h=await showSaveFilePicker({suggestedName:name, types:[{description:"テキスト",accept:{"text/plain":[".txt"]}}]}); const w=await h.createWritable(); await w.write(text); await w.close();
+    $("saveMsg").textContent="✔ 保存しました。「過去問アプリ」フォルダを選んでいれば、ドライブに入っています。"; return; }catch(e){ if(e.name==="AbortError") return; } }
+  download(name,text,"text/plain;charset=utf-8"); $("saveMsg").textContent="この端末では保存先を選べないので、ダウンロードしたファイルを「過去問アプリ」フォルダに入れてください。";
+}
+function openSettings(){
+  modal(`<div style="font-size:18px;font-weight:800">設定</div>
+    <label>Gemini APIキー（空欄なら、手書き一問一答・入試対策アプリのキーを使う）<input type="text" id="sKey" value="${esc(store.key||"")}" placeholder="${apiKey()?"ほかのアプリのキーを使用中":"未設定"}"></label>
+    <label>モデル<input type="text" id="sModel" value="${esc(store.model||"")}" placeholder="gemini-flash-latest"></label>
+    ${Object.keys(NAME_DEF).map(k=>`<label>${k==="logi"?"💬 考え方の先生":"✍ 書いて覚えるコーチ"}<input type="text" id="sN_${k}" value="${esc((store.names||{})[k]||"")}" placeholder="${NAME_DEF[k]}"></label>`).join("")}
+    <div class="tools"><div class="sp"></div><button class="btn" onclick="closeModal()">やめる</button><button class="btn primary" onclick="saveSettings()">保存</button></div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #ddd"><div style="font-weight:800;margin-bottom:4px">記録の引き継ぎ</div>
+      <div style="font-size:13px;color:#555;margin-bottom:8px">ふつうは新しい版を開いても記録は残ります。別の端末に移すときなどに使います。</div>
+      <div class="tools"><button class="btn" onclick="exportRecord()">📤 記録を書き出す</button><button class="btn" onclick="$('recFile').click()">📥 記録を読み込む</button></div>
+      <input type="file" id="recFile" accept=".json,application/json" style="display:none" onchange="importRecord(this)"><div id="recMsg" style="font-size:13px;margin-top:6px"></div></div>`);
+}
+function saveSettings(){ store.key=$("sKey").value.trim(); store.model=$("sModel").value.trim()||"gemini-flash-latest"; store.names={}; Object.keys(NAME_DEF).forEach(k=>{ const v=$("sN_"+k).value.trim(); if(v) store.names[k]=v.slice(0,10); }); save(); closeModal(); renderHome(); }
+function exportRecord(){ const d=Object.assign({},store); delete d.key; download(fname("過去問_記録","json"), JSON.stringify({app:"sou4-kakomon", ver:DATAVER.at, store:d}), "application/json"); }
+function importRecord(inp){ const f=inp.files[0]; if(!f) return; f.text().then(t=>{ try{ const o=JSON.parse(t); if(o.app!=="sou4-kakomon") throw new Error("過去問アプリの記録ではありません");
+  const k=store.key; store=Object.assign(store,o.store); store.key=k; save(); $("recMsg").textContent="✔ 読み込みました"; renderHome(); }catch(e){ $("recMsg").textContent="⚠ "+e.message; } }); }
+function modal(h){ $("modalBody").innerHTML=h; $("modal").classList.remove("hidden"); }
+function closeModal(){ $("modal").classList.add("hidden"); }
+
+/* ============================================================
+   Gemini
+   ============================================================ */
+async function callGemini(prompt, extra, maxTok, think){
+  const body={contents:[{parts:[{text:prompt}].concat(extra||[])}],generationConfig:{temperature:0,responseMimeType:"application/json",maxOutputTokens:maxTok,thinkingConfig:{thinkingLevel:think||"minimal"}}};
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName())}:generateContent`;
+  const call=b=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey()},body:JSON.stringify(b)});
+  let res=await call(body);
+  if(res.status===400){ body.generationConfig.thinkingConfig={thinkingBudget:0}; res=await call(body); }
+  if(res.status===400){ delete body.generationConfig.thinkingConfig; body.generationConfig.maxOutputTokens=Math.max(4096,maxTok); res=await call(body); }
+  if(!res.ok){ let m="HTTP "+res.status; try{ const j=await res.json(); m=j.error?.message?.slice(0,80)||m; }catch(e){} throw new Error(m); }
+  const j=await res.json(), t=j.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"", mm=t.match(/\{[\s\S]*\}/);
+  if(!mm) throw new Error("応答を読み取れません（"+(j.candidates?.[0]?.finishReason||"")+"）");
+  return JSON.parse(mm[0]);
+}
+
+/* ============================================================
+   手書きパッド
+   ============================================================ */
+const pad=$("pad"), ctx=pad.getContext("2d"); let strokes=[], cur=null;
+function sizePad(){ const r=pad.getBoundingClientRect(), d=window.devicePixelRatio||1; pad.width=r.width*d; pad.height=r.height*d; redraw(); }
+function redraw(){ const d=window.devicePixelRatio||1; ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle="#fff"; ctx.fillRect(0,0,pad.width,pad.height); ctx.setTransform(d,0,0,d,0,0);
+  ctx.lineWidth=3.2; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#111";
+  strokes.forEach(s=>{ ctx.beginPath(); s.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); if(s.length===1) ctx.lineTo(s[0][0]+.1,s[0][1]); ctx.stroke(); }); }
+function pos(e){ const r=pad.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; }
+pad.addEventListener("pointerdown",e=>{ pad.setPointerCapture(e.pointerId); cur=[pos(e)]; strokes.push(cur); redraw(); });
+pad.addEventListener("pointermove",e=>{ if(!cur) return; cur.push(pos(e)); redraw(); });
+["pointerup","pointercancel"].forEach(t=>pad.addEventListener(t,()=>{ cur=null; }));
+function undo(){ strokes.pop(); redraw(); }
+function clearPad(){ strokes=[]; redraw(); }
+function showPad(){ $("padArea").classList.remove("hidden"); strokes=[]; sizePad(); }
+function hidePad(){ $("padArea").classList.add("hidden"); }
+window.addEventListener("resize",()=>{ if(!$("padArea").classList.contains("hidden")) sizePad(); });
+
+load(); publishShared(); renderHome();
+</script>
+</body>
+</html>
