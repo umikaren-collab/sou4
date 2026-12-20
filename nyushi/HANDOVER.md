@@ -52,7 +52,7 @@
   - 12/19 23:45（ユーザー「それで作って」）：**12/25 本番形式①を作成済み**。`tools/gen/honban1.py`（問題 hk1 国語・he1 英語・hs1 社会、各50点、sc と k つき／`LISTEN`＝リスニング英文）と `tools/gen/honban1_paper.py`（印刷用HTML→PDF、`paper/`）。答え合わせは moshi:"本番形式① 国語" など（模試⑤の記録とは別名）。英語のリスニングは英語のコマの「🔊」ボタン（`listenPlay`、2回ずつ）。問題用紙PDF（kimatsu フォルダ）：国語 `18ncUAGYrrSk4vitGZmgnRzZR_hn_01dk`・英語 `1rHiC4zM4SmkZ6A5oV-DfT0oXicn82hI9`・社会 `1JQ0gRY4T7qoG2AxLi0cBG-0egNIFOMte`。解答用紙PDF（`tools/gen/honban1_answer.py`）：国語 `1q8X1dN3PQSycIcIGDVhf0de0C2BBYeCD`・英語 `1fy81hcgBwy3xLIHFHwTiMmwdXEeGR0Oe`・社会 `1fxTMYchoAbqyi53BYWeIoj1lKwAvyiTZ`（ユーザー「回答用紙は？」で追加。答えは解答用紙に書き、答え合わせで〇✕もつける）。
   - 12/20 22:40（ユーザー「明日のアプリを作成」→両方）：sou3 に今週（12/21〜）の問題（`tools/gen/week1221.py`、国語 漢字・文法・古文・敬語／数学 中3計算・平方根・2次方程式・関数・図形／英語 文法総復習／社会 歴史総復習／理科 中3の4分野＋中1・2）。sou4 は 12/21 の社会弱点20分 → 面接④本番（将来の夢・高校でがんばりたいこと、12/20は原稿まで）。12/24 の数学・理科の直しは模試の✕がほぼ0なので類似問題・弱点プラス。**来週（12/28〜）の sou3 WEEKS と sou4 予定はまだ**。
   - **12/20 22:49 受験校（ユーザー）**：私立＝**高松中央高校 商業科**・**英明高校 総合コース**、公立＝**高松南高校 環境科学科**（農業科。2年から都市園芸コース／環境土木コース）。調べた結果（2026年度要項ベース・要確認）：高松中央 商業科 一般（C日程）＝学力試験 国・数・英＋面接、英明 総合コース 一般（C日程）＝国・英・数＋面接（専願は国・英）。公立一般＝5教科（3/9）＋面接（3/10）。**私立の学力試験に社会はない** → 12/25 本番形式を国語・数学・英語に変更（hm1 数学を追加、hs1 社会は公立の練習用に残す）。数学PDF `1O1qN6X617iIbgKofJIzu3J9p4uxbcswB`・解答用紙 `1a--tOItqn-EdBu8io2upnZLiORP1WVuc`、社会PDF（題を公立の練習に）`1z1V0bD8D7MeV6LPzHzbxYNlTRpz3eBQf`。
-  - 面接：ユーザー「各受験校を想定して内容を出して添削」→ Claude Docs「面接の答え（受験校別）と添削」https://claude.ai/artifact/7LXYwwkgyKHd2NEd6Tbtx1 に作成（共通5問は添削済み、志望理由・高校でがんばりたいことは学校別。英明・高松南はたたき台で［　］を本人が埋める）。今の志望理由（簿記・検定）は高松中央 商業科にしか合わない。次：［　］が埋まったら、入試対策アプリの面接（マイク先輩）に学校別の質問・答えを入れる。
+  - 面接：ユーザー「各受験校を想定して内容を出して添削」→ Claude Docs「面接の答え（受験校別）と添削」https://claude.ai/artifact/7LXYwwkgyKHd2NEd6Tbtx1 に作成（共通5問は添削済み、志望理由・高校でがんばりたいことは学校別。英明・高松南はたたき台で［　］を本人が埋める）。今の志望理由（簿記・検定）は高松中央 商業科にしか合わない。12/20 23:40（ユーザー指示「面接の準備は各校別に。一度に1校で」）：`SCHOOLS`（tc 高松中央 商業科／em 英明 総合コース／mn 高松南 環境科学科：学校の情報・まざってはいけない話）と学校別の質問（tc-shibo・tc-kokou・tc-why・tc-shikaku・tc-dai1／em-shibo・em-kokou・em-why・em-kei・em-shinro・em-dai1／mn-shibo・mn-kokou・mn-why・mn-kikkake・mn-course・mn-jisshu）を data.js の MENSETSU に追加。mensetsu ブロックに `school` を持たせ、`schoolCtx()` で かんたん練習の採点とマイク先輩の指示に学校の情報を入れる。画面に「🏫 今日は○○の面接だけを練習する」。tc-shibo・tc-kokou は 前の shibo・kokou（iv2 の原稿、なければ かんたん練習の最高点の答え）を材料メモに引きつぐ。予定：12/21・12/22 高松中央、12/23・12/24 英明、12/25 高松中央の通し。高松南は12/26以降（公立の面接は3/10）。
   - 12/19 23:42（ユーザー指示）：**平日も最後の50分は予備**（ブロックなし）。月〜木を組み直した（ミニテストは前のコマに移した）。
 
 ### ④ 水曜（12/16）夜に判断
@@ -123,7 +123,7 @@
   - `nyushi/tools/tests/`：Playwrightテスト（tn1, tn4〜tn7, tm1, **tfix**＝答え合わせ・補強・ミニ・一問一答, **tvoice**＝声の一問一答）とテスト用ストア store_1203.json（tn6・tm1 は古い仕様のため失敗する）
   - テストはパスが `/tmp/store_1203.json`・`/home/claude/nyushi/nyushi.html` 固定なので、作業場所に合わせてコピーするか書き換える
 - **ドライブ**：kimatsu フォルダ（id `1ONeDAz1gipb8JOjI7116GVv6IplSFF6m`）
-  - 現行：`入試対策アプリ.html`（id `1wjundeZ12oD1EpCKpy5mAtZTsJqOPijp`、12/20 23:15 版）。1つ前は `旧_入試対策アプリ_1220_2245.html`。sou3 の Drive 版：`sou3アプリ/手書き一問一答.html`（id `14ALqyS5OrC7LSrmsIfGy0g6kG-2sE9qQ`、12/20 22:42 版。WEEKS["2026-12-21"]＝総復習②250問、日曜メニューにも社会の声）、1つ前は `旧_手書き一問一答_1220_2043.html`
+  - 現行：`入試対策アプリ.html`（id 下の12/20 23:40版）。1つ前は `旧_入試対策アプリ_1220_2315.html`。sou3 の Drive 版：`sou3アプリ/手書き一問一答.html`（id `14ALqyS5OrC7LSrmsIfGy0g6kG-2sE9qQ`、12/20 22:42 版。WEEKS["2026-12-21"]＝総復習②250問、日曜メニューにも社会の声）、1つ前は `旧_手書き一問一答_1220_2043.html`
   - 旧版は `旧_入試対策アプリ_XXXX.html` に改名して残している（`_1208不具合版` は開かない）
   - 毎晩の分析ファイルもこのフォルダ
 - 本人は Chromebook の Chrome で、ダウンロードしたファイルを開いて使う。localStorage キー `sou4-nyushi-2027`（旧 `sou4-kimatsu-2026-11` から移行）

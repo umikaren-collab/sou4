@@ -498,13 +498,18 @@ function showCatchup(b){
 }
 /* ---------- 🎤 面接の練習：質問に声で答える → Gemini が書き起こして、よい所・直す所・言い方の例を返す ---------- */
 let IV=null;
+/* 受験校の情報（質問の school、なければブロックの school） */
+function schoolOf(q){ const k=(q&&q.school)||(IV&&IV.b&&IV.b.school); return (typeof SCHOOLS!=="undefined"&&k&&SCHOOLS[k])?SCHOOLS[k]:null; }
+function schoolCtx(q){ const S=schoolOf(q); if(!S) return "";
+  return `・この練習は「${S.name}」の面接。学校の情報：${S.info}\n・答えはこの学校・学科に合わせる。ほかの学校・学科の話（${S.not}など）が混ざっていたら、この学校向けに直すよう言う。学校の事実は上の情報だけを使い、作り足さない。`; }
 function ivStore(){ store.iv=store.iv||{}; return store.iv; }
 function showIV(b){
   hidePad(); IV={ b, q:null };
   const L=b.qs.map(id=>MENSETSU.find(x=>x.id===id)).filter(Boolean);
   const rows=L.map(q=>{ const h=ivStore()[q.id]||[], last=h[h.length-1];
     return `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eee"><span style="flex:1"><b>${esc(q.q)}</b><br><small style="color:var(--sub)">${h.length?`練習 ${h.length}回・前回 ${last.score??"－"}点`:"まだ練習していない"}</small></span><button class="btn sm" onclick="ivQ('${q.id}')">かんたん練習</button><button class="btn sm primary" onclick="ivcOpen('${q.id}')">🎤 ${esc(nick("mic"))}と練習</button></div>`; }).join("");
-  $("stage").innerHTML=`<div class="card"><div style="font-size:19px;font-weight:800">${b.title}</div><div class="lead">${b.lead||""}</div>${rows}
+  const SC=b.school&&typeof SCHOOLS!=="undefined"?SCHOOLS[b.school]:null;
+  $("stage").innerHTML=`<div class="card"><div style="font-size:19px;font-weight:800">${b.title}</div>${SC?`<div style="margin:6px 0;padding:6px 10px;border-radius:8px;background:#eef4ff;font-weight:800">🏫 今日は「${esc(SC.name)}」の面接だけを練習する</div>`:""}<div class="lead">${b.lead||""}</div>${rows}
     <div class="lead" style="margin-top:8px">1つの質問を3回くらい練習して、だんだん良くしていこう。目安は1つの答えが30〜60秒。</div></div>
     <div class="tools"><button class="btn" onclick="finishBlock(null)">終わる</button></div>`;
 }
@@ -577,6 +582,7 @@ async function ivAsk(q, sec, said, parts){
   return callGeminiParts(`あなたは高校入試の面接官で、中学3年生の面接指導もしています。${audio?"生徒が面接の質問に声で答えた録音を聞いてください。":"生徒が面接の質問に答えた内容（文字）を読んでください。"}
 質問：「${q.q}」　（この質問で面接官が見たいこと：${q.look}）
 ${IVRULE}
+${schoolCtx(q)}
 ${sec?`答えの長さ：${sec}秒（目安30〜60秒）`:""}
 ${said?`端末の聞き取り結果（まちがいがあるかもしれない）：${said}`:""}
 1) ${audio?"録音をそのまま書き起こす":"生徒の答えをそのまま"}（heard）。
@@ -621,7 +627,14 @@ function ivReport(){ const H=store.iv||{}; const ks=Object.keys(H); if(!ks.lengt
    ============================================================ */
 let IVC=null;
 function iv2(){ return store.iv2=store.iv2||{}; }
-function ivcRec(id){ const S=iv2(); return S[id]=S[id]||{ memo:[], plan:null, chat:[], drafts:[], tries:[] }; }
+function ivcRec(id){ const S=iv2();
+  if(!S[id]){ S[id]={ memo:[], plan:null, chat:[], drafts:[], tries:[] };
+    const from={"tc-shibo":"shibo","tc-kokou":"kokou"}[id], P=from&&S[from];   /* 12/20まで練習した原稿は 高松中央 向けだったので引きつぐ */
+    if(P){ S[id].memo=(P.memo||[]).slice(); S[id].plan=P.plan||null; S[id].drafts=(P.drafts||[]).slice(-1); }
+    else if(from && store.iv && (store.iv[from]||[]).length){   /* かんたん練習の答えで、いちばん点が高かったものを材料に */
+      const H=store.iv[from].filter(r=>r.heard), best=H.slice().sort((x,y)=>(y.score||0)-(x.score||0))[0];
+      if(best) S[id].memo=[`これまでの答え（${best.score??"－"}点）：${best.heard}`]; } }
+  return S[id]; }
 const IVC_STEPS=["① 話を引き出す","② 紙に書く","③ 原稿を読む","④ 本番"];
 function ivcOpen(id, step){
   hidePad(); const q=MENSETSU.find(x=>x.id===id); const R=ivcRec(id);
@@ -698,6 +711,7 @@ function ivcPersona(){
 ・事実を作り足さない。後輩が言っていない経験を勝手に足さない。
 ・この後輩の将来の夢は「看護師」ではない。夢がまだ決まっていなければ「まだ決まっていませんが…」から始める答え方でよい。
 ${IVRULE}
+${schoolCtx(IVC&&IVC.q)}
 ・です・ます を使わない、くだけた先輩口調（でも乱暴にしない）。1回の発言は2〜3文。`;
 }
 async function ivcChat(stu){
@@ -859,7 +873,8 @@ function ivcReport(){
   const S=store.iv2||{}, ks=Object.keys(S); if(!ks.length) return "";
   let t=`\n■面接（${nick("mic")}と）\n`;
   ks.forEach(id=>{ const q=MENSETSU.find(x=>x.id===id), R=S[id], T=R.tries||[];
-    t+=`・${q?q.q:id}：チャット${(R.chat||[]).filter(x=>x.s!=null).length}回・原稿${(R.drafts||[]).length}回・本番${T.length}回\n`;
+    const SC=q&&q.school&&typeof SCHOOLS!=="undefined"?SCHOOLS[q.school]:null;
+    t+=`・${SC?"【"+SC.short+"】":""}${q?q.q:id}：チャット${(R.chat||[]).filter(x=>x.s!=null).length}回・原稿${(R.drafts||[]).length}回・本番${T.length}回\n`;
     if((R.memo||[]).length) t+=`　材料：${R.memo.join("／")}\n`;
     const d=(R.drafts||[]).slice(-1)[0]; if(d) t+=`　最新の原稿：${d.text}\n　原稿の直す所：${d.fix}\n`;
     T.forEach((x,i)=>{ t+=`　[本番${i+1}] ${x.sec}秒・小さい所${x.quiet.length}・沈黙${x.sil.length}・えー${x.fill??"－"}・速さ${x.cpm??"－"}字/分・強調${(x.emph||[]).map(e=>(e.ok?"○":"×")+e.word).join(" ")}・${x.score??"－"}点／直す所：${x.fix}\n`; });
