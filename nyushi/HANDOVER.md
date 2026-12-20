@@ -120,7 +120,7 @@
   - `nyushi/tools/tests/`：Playwrightテスト（tn1, tn4〜tn7, tm1, **tfix**＝答え合わせ・補強・ミニ・一問一答, **tvoice**＝声の一問一答）とテスト用ストア store_1203.json（tn6・tm1 は古い仕様のため失敗する）
   - テストはパスが `/tmp/store_1203.json`・`/home/claude/nyushi/nyushi.html` 固定なので、作業場所に合わせてコピーするか書き換える
 - **ドライブ**：kimatsu フォルダ（id `1ONeDAz1gipb8JOjI7116GVv6IplSFF6m`）
-  - 現行：`入試対策アプリ.html`（id `1ckzwCETIdTSXtf3pXuDcnQ0ce5LIiLRY`、12/20 01:45 版）。1つ前は `旧_入試対策アプリ_1220_0130.html`。sou3 の Drive 版：`sou3アプリ/手書き一問一答.html`（id `1xN-h3mARr6wRvAN3QbaS1Ow2ohspIo_q`、12/19 23:37 版）、1つ前は `旧_手書き一問一答_1216_2358.html`
+  - 現行：`入試対策アプリ.html`（id `1ckzwCETIdTSXtf3pXuDcnQ0ce5LIiLRY`、12/20 01:45 版）。1つ前は `旧_入試対策アプリ_1220_0130.html`。sou3 の Drive 版：`sou3アプリ/手書き一問一答.html`（id `10S4FQGKGAl3AVikmvzLKLhU4g8_zlF9M`、12/20 20:43 版。日曜メニューにも社会の声の一問一答を入れた）、1つ前は `旧_手書き一問一答_1219_2337.html`
   - 旧版は `旧_入試対策アプリ_XXXX.html` に改名して残している（`_1208不具合版` は開かない）
   - 毎晩の分析ファイルもこのフォルダ
 - 本人は Chromebook の Chrome で、ダウンロードしたファイルを開いて使う。localStorage キー `sou4-nyushi-2027`（旧 `sou4-kimatsu-2026-11` から移行）
