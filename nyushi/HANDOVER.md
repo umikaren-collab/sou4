@@ -10,7 +10,7 @@
 
 | | 入試対策アプリ（sou4） | いつものドリル＝手書き一問一答（sou3） |
 |---|---|---|
-| Drive の現行 | `入試対策アプリ.html` id `1Sh8sRmSfFrXkU5RjnwThjfGBkfjUHlGw`（**12/25 0:00 版**）／kimatsu フォルダ `1ONeDAz1gipb8JOjI7116GVv6IplSFF6m` | `sou3アプリ/手書き一問一答.html` id `14ALqyS5OrC7LSrmsIfGy0g6kG-2sE9qQ`（**12/20 22:42 版**）／フォルダ `1WjycS-0UV6gwbemYFnT-qhjXmKPrDCsC` |
+| Drive の現行 | `入試対策アプリ.html` id `1Sh8sRmSfFrXkU5RjnwThjfGBkfjUHlGw`（**12/25 0:00 版**）／kimatsu フォルダ `1ONeDAz1gipb8JOjI7116GVv6IplSFF6m` | `sou3アプリ/手書き一問一答.html` id `1icN7eJCxYSUb2qqaV_p3k-tAead8xDWn`（**12/25 0:04 版**）／フォルダ `1WjycS-0UV6gwbemYFnT-qhjXmKPrDCsC` |
 | 1つ前 | `旧_入試対策アプリ_1225_0005.html` | `旧_手書き一問一答_1220_2043.html` |
 | 予定・問題が入っている範囲 | **12/25（金）まで**（d1221〜d1225） | **WEEKS["2026-12-21"]（12/21〜12/27の週）まで** |
 
@@ -151,3 +151,4 @@
   - ① 数学・理科の考え方の問題（k≠mem）を30秒（MEMO_SEC）より速く答えて✕ → 結果の上に「⚠ ○秒で答えています。メモに式や計算を書いた？」［書いていない］［メモに書いた］。答えるまで「つぎへ」は押せない。紙の答え合わせ（moshi の drill）は対象外
   - ② ロジ先生の質問から20秒（MEMO_WAKA）以内の「わからない」→ 送らずに「先生の質問をメモに書いて考えよう」［メモに書いたことを答える］［メモに書いて考えたけど、わからない］。ロジ先生のルールにも「わからない → メモに何を書くかを1つ指定」を追加（過去問アプリも同じ）
   - 記録は store.memoChk。分析レポートの「■メモを使わずに答えた形跡」に日ごとに出る → 毎晩の確認で報告する
+  - いつものドリル（sou3）にも入れた（12/25 0:04 版、Drive id 1icN7eJCxYSUb2qqaV_p3k-tAead8xDWn、1つ前は 旧_手書き一問一答_1225_0005.html）：数学・理科の計算問題を15秒より速く答えて✕ → 25問の途中は止めずに短く表示、弱点トレーニングは「書いた／書いていない」を答えるまで止める。分析ファイルの「■メモを使わずに答えた形跡」（詳しくは sou3 の OPERATIONS.md）
