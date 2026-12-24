@@ -406,6 +406,28 @@ const MEMO_MSG="計算や分からないことは、メモに書いて考えて�
 function memoBox(){ return `<div class="hintbox memoNote" style="background:#fff6e0;border:2px solid #e0a800;font-weight:800;font-size:17px">✏️ ${MEMO_MSG}</div>`; }
 function memoOn(){ return run && run.b && run.items && run.items.length && !["mensetsu","ondoku","break","task","work","explain"].includes(run.b.type); }
 function addMemo(){ if(!memoOn()) return; const st=$("stage"); if(!st || st.querySelector(".memoNote")) return; const t=st.querySelector(".tools"); if(t) t.insertAdjacentHTML("beforebegin", memoBox()); else st.insertAdjacentHTML("beforeend", memoBox()); }
+/* メモを使わずに答えた形跡（12/24 ユーザー依頼）：
+   ① 計算が必要な問題（数学・理科の考え方の問題）を MEMO_SEC 秒より速く答えて✕
+   ② ロジ先生の質問に、質問が出てから MEMO_WAKA 秒以内に「わからない」
+   → その場で本人に「メモに書いた？」と確かめ、書いていなければ書くように指摘する。記録は store.memoChk（分析レポートに出る） */
+const MEMO_SEC=30, MEMO_WAKA=20;
+function needsMemo(it){ const sj=it._subj||(run&&run.b&&run.b.subj); return ["sugaku","rika"].includes(sj) && it.k!=="mem"; }
+function memoFast(it, sec){ return needsMemo(it) && sec!=null && sec < MEMO_SEC && !(run&&run.b&&run.b.moshi&&run.b.type==="drill"); }  /* 紙のテストの答え合わせ（moshi）は時間が意味をもたないので外す */
+function memoLog(it, sec, kind, ans){ store.memoChk=(store.memoChk||[]).concat([{ ts:Date.now(), id:it.id, subj:it._subj||run.b.subj, q:stripTags(it.q).slice(0,40), sec, kind, ans }]).slice(-300); save(); }
+function memoAsk(it, sec, kind){
+  const box=$("resBox"); if(!box) return; const nb=$("nextBtn"); if(nb){ nb.dataset.memo="1"; nb.disabled=true; }
+  box.insertAdjacentHTML("afterbegin", `<div class="res" id="memoAsk" style="border:3px solid #e0a800;background:#fff6e0"><div class="row" style="font-weight:800;font-size:17px">⚠ この問題に <b>${sec}秒</b> で答えています。</div>
+    <div class="row">計算や式が必要な問題です。<b>メモに、式や計算を書いて考えた？</b></div>
+    <div class="fix"><button class="btn" onclick="memoAns(false)">書いていない</button><button class="btn primary" onclick="memoAns(true)">✏️ メモに書いた</button></div></div>`);
+  run.memoQ={ it, sec, kind };
+}
+function memoAns(wrote){
+  const q=run.memoQ; if(!q) return; memoLog(q.it, q.sec, q.kind, wrote?"書いた":"書いていない"); run.memoQ=null;
+  const el=$("memoAsk"); if(el) el.innerHTML = wrote
+    ? `<div class="row">書いたメモを見直そう。<b>どこで止まったか</b>（式を立てる所？計算？）に、メモで印をつけてから解説へ。</div>`
+    : `<div class="row" style="font-weight:800">メモを使わずに答えたので、まちがえやすくなっています。</div><div class="row">次からは、<b>問題を読んだら、まず分かっていること・式をメモに書く</b>。今からメモに式を書いて、解説を見ながら解き直そう。</div>`;
+  const nb=$("nextBtn"); if(nb && nb.dataset.memo && !String(nb.textContent).includes("解説と確認")) nb.disabled=false;
+}
 function speakGuide(){
   addMemo();
   if(!("speechSynthesis" in window)) { const vb=$("voiceBtn"); if(vb) vb.remove(); return; }
@@ -1353,6 +1375,7 @@ function showResult(it, r, keep){
     <div class="fix"><button class="btn sm" onclick="flip()">判定がおかしい → ${ok?"✕":"〇"}にする</button><div style="flex:1"></div>
     <button class="btn primary" id="nextBtn" onclick="record(${ok})">つぎへ</button></div></div>`;
   clearTimeout(run.autoT);
+  if(!ok && memoFast(it, run.ansSec)) memoAsk(it, run.ansSec, "fast");
   if(run.loopMode){ if(ok && !r.comment) run.autoT=setTimeout(()=>{ if(run && curItem()===it) record(true); }, 900); return; }
   if(run.fixMode) return;   /* ✕の補強の確認：解説は対話でやったので、そのまま つぎへ */
   const pr=store.res[it.id], subjC=it._subj||run.b.subj;
@@ -1668,6 +1691,7 @@ function thinkPrompt(explainNow){
 ・最初の発言は、この問題を解くための最初の一歩（使う公式・用語・注目する所）を確かめる質問から始める。
 ・生徒の答えが合っていたら、短くほめて次の段階の質問へ（judge:"ok"）。
 ・ちがっていたら、まちがいを責めず、ヒントを1つ出して同じ段階をもう一度聞く（judge:"ng"）。「わからない」も ng。
+・生徒が「わからない」と言ったら、メモ（ノート）に何を書くかを1つだけ具体的に指定する（例：「35 を 10×3＋5 とメモに書いてみて」）。計算が必要な段階では「メモで計算してから答えてね」と添える。
 ・正解そのものは、生徒が自分で言うまで言わない。
 ・生徒が元の問題の答えを正しく言えたら solved を true にし、say は「考え方のまとめ」を2文で（質問はしない）。
 ${explainNow?"・【今回】生徒はこの段階で3回つまずきました。この段階の答えと理由を、やさしく2〜3文で説明してから、次の段階の質問をしてください（judge:\"explain\"）。\n":""}${FX.turns>=FX_MAXTURN-1?"・【今回が最後】生徒の答えを受けて、正解と考え方を3文以内でまとめて説明し、solved を true にしてください。\n":""}
@@ -1675,8 +1699,19 @@ ${explainNow?"・【今回】生徒はこの段階で3回つまずきました�
 ${log||"（まだなし。最初の発言をしてください）"}
 JSONのみ：{"say":"先生の発言","judge":"first|ok|ng|explain","solved":false}`;
 }
+function isWaka(s){ return /^(わから|分から|わかりません|分かりません|わかんない|しらない|知らない|\?|？)/.test(String(s||"").trim()); }
+function thinkWakaCheck(stu){
+  if(!FX || FX.memoOK || !isWaka(stu)) return false;
+  const el=Math.round((Date.now()-(FX.tLast||Date.now()))/1000); if(el>=MEMO_WAKA) return false;
+  memoLog(FX.it, el, "wakaranai", "確認した");
+  FX.memoWarn={ sec:el, stu }; thinkShow(); return true;
+}
+function thinkWakaGo(send){ const w=FX.memoWarn; FX.memoWarn=null; FX.memoOK=true; FX.wakaWarned=(FX.wakaWarned||0)+1;
+  if(send) thinkCall("メモに書いて考えたけど、わからない"); else { thinkShow(); const inp=$("fxIn"); if(inp){ try{inp.focus();}catch(e){} } } }
 async function thinkCall(stu){
   if(!FX||FX.busy) return; const my=FX;
+  if(stu!=null && thinkWakaCheck(stu)) return;
+  if(stu!=null){ my.memoOK=false; }
   if(stu!=null){ stu=String(stu).trim(); if(!stu) return; my.hist.push({s:stu}); my.turns++; }
   const explainNow = my.stuck>=3; if(explainNow){ my.stuck=0; my.expl++; }
   my.busy=true; my.err=""; thinkShow();
@@ -1684,7 +1719,7 @@ async function thinkCall(stu){
     const r=await callGeminiParts(thinkPrompt(explainNow), [], 1200, "low");
     if(FX!==my) return;
     if(!r||!r.say) throw new Error("返事を作れませんでした");
-    my.hist.push({t:String(r.say)});
+    my.hist.push({t:String(r.say)}); my.tLast=Date.now();
     if(stu!=null){ if(r.judge==="ng") my.stuck++; else my.stuck=0; }
     if(r.solved || my.turns>=FX_MAXTURN) my.solved=true;
   }catch(e){ if(FX!==my) return; my.err=e.message||String(e); if(stu!=null){ my.hist.pop(); my.turns--; } }
@@ -1694,6 +1729,9 @@ async function thinkCall(stu){
 function thinkShow(){
   if(!FX) return; const it=FX.it;
   let h=fxHead(it,"think")+`<div class="card"><div class="qtext">${it.q}</div></div>`+memoBox();
+  if(FX.memoWarn) h+=`<div class="res" style="border:3px solid #e0a800;background:#fff6e0"><div class="row" style="font-weight:800;font-size:17px">⚠ 先生の質問から <b>${FX.memoWarn.sec}秒</b> で「わからない」と答えようとしています。</div>
+    <div class="row">すぐに「わからない」にしないで、<b>先生の質問をメモに書いて、考えたことを書いてみよう</b>。途中まででも、まちがっていてもいい。書いたことを、そのまま答えにしよう。</div>
+    <div class="fix"><button class="btn" onclick="thinkWakaGo(true)">メモに書いて考えたけど、わからない</button><button class="btn primary" onclick="thinkWakaGo(false)">✏️ メモに書いたことを答える</button></div></div>`;
   if(FX.plain){
     h+=`<div class="res"><div class="row"><b>正解</b>${esc(it.a[0])}</div><div class="row">${it.exp||""}</div>
       <div class="row">${it.m==="self"?"解説を読んで、問題用紙で<b>もう一度かき直そう</b>。":"（考え方の対話には ⚙設定で Gemini のキーが必要です）解説を読んで、ノートで解き直そう。"}</div></div>
@@ -1983,6 +2021,9 @@ function analysisText(){
       t+=`・${b.title}：${s?.done?`${s.score||"済"}／${Math.round((s.sec||0)/60)}分（目安${b.min}分）${hs.length?`／これまで ${hs.join("→")}→${s.score||"済"}（${hs.length+1}回目）`:""}`:"未実施"}\n`;
       const wl=(store.work||{})[b.id]; if(wl&&wl.length) wl.forEach(x=>{ t+=`　- ${x.label}：${Math.floor(x.sec/60)}分${String(x.sec%60).padStart(2,"0")}秒（目安${x.plan}分）${x.sec>x.plan*60?" ⚠オーバー":""}${x.part?"（途中）":""}\n`; }); }); });
   try{ t+=ondReport(); }catch(e){}
+  { const M=(store.memoChk||[]); if(M.length){ t+=`\n■メモを使わずに答えた形跡（速すぎる✕・すぐの「わからない」）\n`;
+    const byDay={}; M.forEach(x=>{ const d=new Date(x.ts), k=`${d.getMonth()+1}/${d.getDate()}`; (byDay[k]=byDay[k]||[]).push(x); });
+    Object.keys(byDay).slice(-7).forEach(k=>{ const L=byDay[k]; t+=`[${k}] ${L.length}回：`+L.map(x=>`${x.kind==="fast"?"速い✕":"すぐ「わからない」"} ${x.sec}秒 ${x.q}（${x.ans}）`).join("／")+"\n"; }); } }
   try{ t+=ivReport(); }catch(e){}
   try{ t+=ivcReport(); }catch(e){}
   try{ t+=fixReport(); }catch(e){}
@@ -2030,7 +2071,7 @@ function analysisText(){
   t+=`\n■弱点の目安時間（✕1問=2分〔類似問題〕、時間がかかった1問・もう一度1問=1分）\n`;
   plan.sort((a,b)=>b[1]-a[1]).forEach(p=>t+=`${p[0]}：${p[1]}分（✕・時間切れ${p[2]}問・スピード${p[3]}問）\n`);
   t+=`合計：${plan.reduce((a,p)=>a+p[1],0)}分\n`;
-  const raw={ created:now.toISOString(), iv2:store.iv2||{}, fix:store.fix||{}, fixTalk:store.fixTalk||{}, blocks:store.blocks, explain:store.explain, sub:store.sub, ond:store.ond, ondLog:(store.ondLog||[]).slice(-200),
+  const raw={ created:now.toISOString(), iv2:store.iv2||{}, fix:store.fix||{}, fixTalk:store.fixTalk||{}, memoChk:(store.memoChk||[]).slice(-100), blocks:store.blocks, explain:store.explain, sub:store.sub, ond:store.ond, ondLog:(store.ondLog||[]).slice(-200),
     items:done.map(it=>Object.assign({id:it.id, ref:it.ref||"", subj:it._subj, q:stripTags(it.q||"").slice(0,80)}, store.res[it.id])) };
   t+=`\n----- データ（Claude読み取り用） -----\n`+JSON.stringify(raw);
   return t;

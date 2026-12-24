@@ -154,7 +154,7 @@ table.sum td,table.sum th{padding:7px 6px;border-bottom:1px solid var(--line);te
 <div id="modal" class="modal hidden"><div class="card" id="modalBody"></div></div>
 
 <script>
-const DATAVER={"at": "12/24 23:54", "note": "公立の過去問（R4〜R8）の枠を用意。問題と解答の写真が届いたら入れます"};
+const DATAVER={"at": "12/25 0:00", "note": "公立の過去問（R4〜R8）の枠を用意。問題と解答の写真が届いたら入れます"};
 const SUBJ={kokugo:"国語",sugaku:"数学",eigo:"英語",shakai:"社会",rika:"理科"};
 const TARGET={kokugo:25,sugaku:25,eigo:25,shakai:40,rika:25};
 const EXAMS=[{"id": "k2026", "short": "R8", "label": "令和8年度（2026年3月）", "school": "香川県公立", "papers": {"kokugo": {"min": 50, "full": 50, "items": []}, "sugaku": {"min": 50, "full": 50, "items": []}, "eigo": {"min": 50, "full": 50, "items": []}, "shakai": {"min": 50, "full": 50, "items": []}, "rika": {"min": 50, "full": 50, "items": []}}}, {"id": "k2025", "short": "R7", "label": "令和7年度（2025年3月）", "school": "香川県公立", "papers": {"kokugo": {"min": 50, "full": 50, "items": []}, "sugaku": {"min": 50, "full": 50, "items": []}, "eigo": {"min": 50, "full": 50, "items": []}, "shakai": {"min": 50, "full": 50, "items": []}, "rika": {"min": 50, "full": 50, "items": []}}}, {"id": "k2024", "short": "R6", "label": "令和6年度（2024年3月）", "school": "香川県公立", "papers": {"kokugo": {"min": 50, "full": 50, "items": []}, "sugaku": {"min": 50, "full": 50, "items": []}, "eigo": {"min": 50, "full": 50, "items": []}, "shakai": {"min": 50, "full": 50, "items": []}, "rika": {"min": 50, "full": 50, "items": []}}}, {"id": "k2023", "short": "R5", "label": "令和5年度（2023年3月）", "school": "香川県公立", "papers": {"kokugo": {"min": 50, "full": 50, "items": []}, "sugaku": {"min": 50, "full": 50, "items": []}, "eigo": {"min": 50, "full": 50, "items": []}, "shakai": {"min": 50, "full": 50, "items": []}, "rika": {"min": 50, "full": 50, "items": []}}}, {"id": "k2022", "short": "R4", "label": "令和4年度（2022年3月）", "school": "香川県公立", "papers": {"kokugo": {"min": 50, "full": 50, "items": []}, "sugaku": {"min": 50, "full": 50, "items": []}, "eigo": {"min": 50, "full": 50, "items": []}, "shakai": {"min": 50, "full": 50, "items": []}, "rika": {"min": 50, "full": 50, "items": []}}}];
@@ -391,6 +391,7 @@ function thinkPrompt(explainNow){
 ・最初の発言は、この問題を解くための最初の一歩（使う公式・用語・注目する所）を確かめる質問から始める。生徒の答えのどこがまちがいだったかにも触れる。
 ・生徒の答えが合っていたら、短くほめて次の段階の質問へ（judge:"ok"）。
 ・ちがっていたら、責めず、ヒントを1つ出して同じ段階をもう一度聞く（judge:"ng"）。「わからない」も ng。
+・生徒が「わからない」と言ったら、メモ（ノート）に何を書くかを1つだけ具体的に指定する（例：「35 を 10×3＋5 とメモに書いてみて」）。計算が必要な段階では「メモで計算してから答えてね」と添える。
 ・正解そのものは、生徒が自分で言うまで言わない。
 ・生徒が元の問題の答えを正しく言えたら solved を true にし、say は「考え方のまとめ」を2文で（質問はしない）。
 ${explainNow?"・【今回】生徒はこの段階で3回つまずきました。この段階の答えと理由を、やさしく2〜3文で説明してから、次の段階の質問をしてください（judge:\"explain\"）。\n":""}${FX.turns>=FX_MAXTURN-1?"・【今回が最後】正解と考え方を3文以内でまとめて説明し、solved を true にしてください。\n":""}
@@ -398,14 +399,20 @@ ${explainNow?"・【今回】生徒はこの段階で3回つまずきました�
 ${log||"（まだなし。最初の発言をしてください）"}
 JSONのみ：{"say":"先生の発言","judge":"first|ok|ng|explain","solved":false}`;
 }
+/* ロジ先生の質問から20秒以内の「わからない」は、まずメモに書いて考えるように指摘する（入試対策アプリと同じ） */
+function isWaka(s){ return /^(わから|分から|わかりません|分かりません|わかんない|しらない|知らない|\?|？)/.test(String(s||"").trim()); }
+function thinkWakaGo(send){ FX.memoWarn=null; FX.memoOK=true; if(send) thinkCall("メモに書いて考えたけど、わからない"); else { thinkShow(); const inp=$("fxIn"); if(inp){ try{inp.focus();}catch(e){} } } }
 async function thinkCall(stu){
   if(!FX||FX.busy) return; const my=FX;
+  if(stu!=null && !my.memoOK && isWaka(stu)){ const el=Math.round((Date.now()-(my.tLast||Date.now()))/1000);
+    if(el<20){ store.memoChk=(store.memoChk||[]).concat([{ts:Date.now(), id:my.it.id, sec:el, kind:"wakaranai"}]).slice(-300); save(); my.memoWarn={sec:el}; return thinkShow(); } }
+  if(stu!=null) my.memoOK=false;
   if(stu!=null){ stu=String(stu).trim(); if(!stu) return; my.hist.push({s:stu}); my.turns++; }
   const explainNow=my.stuck>=3; if(explainNow){ my.stuck=0; my.expl++; }
   my.busy=true; my.err=""; thinkShow();
   try{ const r=await callGemini(thinkPrompt(explainNow), [], 1200, "low"); if(FX!==my) return;
     if(!r||!r.say) throw new Error("返事を作れませんでした");
-    my.hist.push({t:String(r.say)}); if(stu!=null){ if(r.judge==="ng") my.stuck++; else my.stuck=0; }
+    my.hist.push({t:String(r.say)}); my.tLast=Date.now(); if(stu!=null){ if(r.judge==="ng") my.stuck++; else my.stuck=0; }
     if(r.solved || my.turns>=FX_MAXTURN) my.solved=true;
   }catch(e){ if(FX!==my) return; my.err=e.message||String(e); if(stu!=null){ my.hist.pop(); my.turns--; } }
   my.busy=false; thinkShow(); const inp=$("fxIn"); if(inp){ if(stu!=null&&!my.err) inp.value=""; try{inp.focus();}catch(e){} }
@@ -413,6 +420,9 @@ async function thinkCall(stu){
 function thinkShow(){
   if(!FX) return; const it=FX.it;
   let h=fxHead(it,"think")+`<div class="card"><div class="qtext">${it.q}</div>${figNote(it)}</div>`+memoBox();
+  if(FX.memoWarn) h+=`<div class="res" style="border:3px solid #e0a800;background:#fff6e0"><div class="row" style="font-weight:800;font-size:17px">⚠ 先生の質問から <b>${FX.memoWarn.sec}秒</b> で「わからない」と答えようとしています。</div>
+    <div class="row">すぐに「わからない」にしないで、<b>先生の質問をメモに書いて、考えたことを書いてみよう</b>。途中まででも、まちがっていてもいい。</div>
+    <div class="fix"><button class="btn" onclick="thinkWakaGo(true)">メモに書いて考えたけど、わからない</button><button class="btn primary" onclick="thinkWakaGo(false)">✏️ メモに書いたことを答える</button></div></div>`;
   if(FX.plain){
     h+=`<div class="res"><div class="row"><b>正解</b>${esc(it.a[0])}</div><div class="row">${it.exp||""}</div><div class="row">${apiKey()?"":"（考え方の対話には ⚙設定で Gemini のキーが必要です）"}解説を読んで、ノートで解き直そう。</div></div>
       <div class="tools"><div class="sp"></div><button class="btn primary" onclick="thinkDone()">解き直した → 類似問題で確認</button></div>`;
@@ -549,7 +559,8 @@ function analysisText(){
   Object.keys(store.fx).sort((a,b)=>(store.fx[b].ts||0)-(store.fx[a].ts||0)).forEach(id=>{ const f=store.fx[id], it=allX().find(x=>x.id===id); if(!it) return;
     t+=`・${f.ts?md(f.ts):""} ${it._src} ${f.k==="mem"?"✍":"💬"} ${it.tan||""}：確認${f.ok?"〇":"✕"}${f.k3?`／3回目${f.k3.ok?"〇":"✕"}`:""}${f.k3miss?`（3回目✕ ${f.k3miss}回）`:""}${f.k==="mem"?`（ノートに${f.n||0}回）`:`（やりとり${f.turns||0}回${f.expl?`・説明${f.expl}段階`:""}）`}\n`; });
   const rest=toFix(allX()); t+=`\n■まだ直していない✕：${rest.length}問\n`+rest.map(it=>`・${it._src} ${it.tan||""}`).join("\n")+"\n";
-  const raw={ created:now.toISOString(), ver:DATAVER.at, solve:store.solve, fx:store.fx, talk:store.talk, res:store.res };
+  const M=store.memoChk||[]; if(M.length) t+=`\n■ロジ先生の質問に、すぐ「わからない」（メモを使っていない形跡）：${M.length}回\n`+M.slice(-20).map(x=>`・${md(x.ts)} ${x.sec}秒 ${x.id}`).join("\n")+"\n";
+  const raw={ created:now.toISOString(), ver:DATAVER.at, solve:store.solve, fx:store.fx, talk:store.talk, res:store.res, memoChk:M };
   return t+`\n----- データ（Claude読み取り用） -----\n`+JSON.stringify(raw);
 }
 function fname(pre,ext){ const n=new Date(), z=x=>String(x).padStart(2,"0"); return `${pre}_${n.getFullYear()}${z(n.getMonth()+1)}${z(n.getDate())}_${z(n.getHours())}${z(n.getMinutes())}.${ext}`; }
