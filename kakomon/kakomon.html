@@ -154,7 +154,7 @@ table.sum td,table.sum th{padding:7px 6px;border-bottom:1px solid var(--line);te
 <div id="modal" class="modal hidden"><div class="card" id="modalBody"></div></div>
 
 <script>
-const DATAVER={"at": "12/21 0:12", "note": "公立の過去問（R4〜R8）の枠を用意。問題と解答の写真が届いたら入れます"};
+const DATAVER={"at": "12/24 23:54", "note": "公立の過去問（R4〜R8）の枠を用意。問題と解答の写真が届いたら入れます"};
 const SUBJ={kokugo:"国語",sugaku:"数学",eigo:"英語",shakai:"社会",rika:"理科"};
 const TARGET={kokugo:25,sugaku:25,eigo:25,shakai:40,rika:25};
 const EXAMS=[{"id": "k2026", "short": "R8", "label": "令和8年度（2026年3月）", "school": "香川県公立", "papers": {"kokugo": {"min": 50, "full": 50, "items": []}, "sugaku": {"min": 50, "full": 50, "items": []}, "eigo": {"min": 50, "full": 50, "items": []}, "shakai": {"min": 50, "full": 50, "items": []}, "rika": {"min": 50, "full": 50, "items": []}}}, {"id": "k2025", "short": "R7", "label": "令和7年度（2025年3月）", "school": "香川県公立", "papers": {"kokugo": {"min": 50, "full": 50, "items": []}, "sugaku": {"min": 50, "full": 50, "items": []}, "eigo": {"min": 50, "full": 50, "items": []}, "shakai": {"min": 50, "full": 50, "items": []}, "rika": {"min": 50, "full": 50, "items": []}}}, {"id": "k2024", "short": "R6", "label": "令和6年度（2024年3月）", "school": "香川県公立", "papers": {"kokugo": {"min": 50, "full": 50, "items": []}, "sugaku": {"min": 50, "full": 50, "items": []}, "eigo": {"min": 50, "full": 50, "items": []}, "shakai": {"min": 50, "full": 50, "items": []}, "rika": {"min": 50, "full": 50, "items": []}}}, {"id": "k2023", "short": "R5", "label": "令和5年度（2023年3月）", "school": "香川県公立", "papers": {"kokugo": {"min": 50, "full": 50, "items": []}, "sugaku": {"min": 50, "full": 50, "items": []}, "eigo": {"min": 50, "full": 50, "items": []}, "shakai": {"min": 50, "full": 50, "items": []}, "rika": {"min": 50, "full": 50, "items": []}}}, {"id": "k2022", "short": "R4", "label": "令和4年度（2022年3月）", "school": "香川県公立", "papers": {"kokugo": {"min": 50, "full": 50, "items": []}, "sugaku": {"min": 50, "full": 50, "items": []}, "eigo": {"min": 50, "full": 50, "items": []}, "shakai": {"min": 50, "full": 50, "items": []}, "rika": {"min": 50, "full": 50, "items": []}}}];
@@ -331,10 +331,10 @@ function startFix(src, mode){
   clearInterval(clockTimer); clockTimer=setInterval(()=>{ if(RUN) $("rClock").textContent=mmss((Date.now()-RUN.t0)/1000); },1000);
   const nm=q.filter(x=>x.k==="mem").length;
   $("stage").innerHTML = mode==="k3"
-    ? `<div class="card"><div style="font-size:19px;font-weight:800">✅ 3回目の確認（${q.length}問）</div><div class="lead">前の日までに直した問題を、<b>類似問題</b>で確かめる。✕だったら、もう一度「✕を直す」に戻ります。</div></div><div class="tools"><div class="sp"></div><button class="btn primary" onclick="fixNext()">はじめる</button></div>`
+    ? `<div class="card"><div style="font-size:19px;font-weight:800">✅ 3回目の確認（${q.length}問）</div><div class="lead">前の日までに直した問題を、<b>類似問題</b>で確かめる。✕だったら、もう一度「✕を直す」に戻ります。</div>${memoBox()}</div><div class="tools"><div class="sp"></div><button class="btn primary" onclick="fixNext()">はじめる</button></div>`
     : `<div class="card"><div style="font-size:19px;font-weight:800">✕を直す（${q.length}問）</div>
       <div class="hintbox" style="line-height:1.7">✍ <b>覚える問題 ${nm}問</b>（${esc(nick("kaki"))}）：答えを見てノートに1回 → 隠して見ずに書く。<b>3回続けて正解</b>するまで → アプリに書いて確認。<br>
-      💬 <b>考え方の問題 ${q.length-nm}問</b>（${esc(nick("logi"))}）：質問に1つずつ答えて、自分で正しい考え方にたどり着く → 類似問題で確認。<br>問題冊子を手元に置いておこう。</div></div>
+      💬 <b>考え方の問題 ${q.length-nm}問</b>（${esc(nick("logi"))}）：質問に1つずつ答えて、自分で正しい考え方にたどり着く → 類似問題で確認。<br>問題冊子を手元に置いておこう。</div>${memoBox()}</div>
       <div class="tools"><div class="sp"></div><button class="btn primary" onclick="fixNext()">はじめる</button></div>`;
 }
 function setProg(){ if(!RUN) return; $("rCount").textContent=`${Math.min(RUN.i,RUN.n)}/${RUN.n}`; $("rProg").style.width=(RUN.n?RUN.i/RUN.n*100:100)+"%"; }
@@ -412,7 +412,7 @@ async function thinkCall(stu){
 }
 function thinkShow(){
   if(!FX) return; const it=FX.it;
-  let h=fxHead(it,"think")+`<div class="card"><div class="qtext">${it.q}</div>${figNote(it)}</div>`;
+  let h=fxHead(it,"think")+`<div class="card"><div class="qtext">${it.q}</div>${figNote(it)}</div>`+memoBox();
   if(FX.plain){
     h+=`<div class="res"><div class="row"><b>正解</b>${esc(it.a[0])}</div><div class="row">${it.exp||""}</div><div class="row">${apiKey()?"":"（考え方の対話には ⚙設定で Gemini のキーが必要です）"}解説を読んで、ノートで解き直そう。</div></div>
       <div class="tools"><div class="sp"></div><button class="btn primary" onclick="thinkDone()">解き直した → 類似問題で確認</button></div>`;
@@ -435,6 +435,7 @@ function thinkDone(){
   const it=FX.it; if(FX.hist.length){ store.talk[it.id]={ts:Date.now(), turns:FX.turns, expl:FX.expl, solved:FX.solved, log:FX.hist.map(x=>x.t!=null?"先生："+x.t:"生徒："+x.s).join("\n").slice(0,2500)}; }
   RUN.turns=FX.turns; RUN.expl=FX.expl; confirmItem(vv(it,0),"conf");
 }
+function memoBox(){ return `<div class="hintbox" style="background:#fff6e0;border:2px solid #e0a800;font-weight:800;font-size:17px">✏️ 計算や分からないことは、メモに書いて考えてください。</div>`; }
 /* ---------- 確認：アプリに書く → 採点 ---------- */
 let CUR=null;
 function confirmItem(it, phase){

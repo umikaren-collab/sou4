@@ -395,12 +395,19 @@ function guideText(){
   else if(b.points) t+="まず、画面のポイントを読もう。";
   if(run.items.length && b.type!=="explain" && b.type!=="fix" && b.type!=="loop"){ const sec=Math.round(b.min*60/run.items.length);
     t+=`${run.items.length}問を${b.min}分で解きます。目安は1問${sec>=60?Math.floor(sec/60)+"分"+(sec%60?sec%60+"秒":""):sec+"秒"}。迷ったら書いて答え合わせ。止まらずに進もう。`; }
+  if(memoOn()) t+=MEMO_MSG;
   t=t.replace(/<[^>]+>/g,"").replace(/[（(]/g,"、").replace(/[）)]/g,"、").replace(/→/g,"、").replace(/〜/g,"").replace(/▶/g,"再生ボタン").replace(/／/g,"、")
      .replace(/(\d+)問/g,"$1もん").replace(/、+/g,"、").replace(/、。/g,"。").replace(/。+/g,"。").replace(/「」/g,"");
   return t;
 }
 function jaVoice(){ const vs=speechSynthesis.getVoices(); return vs.find(v=>/ja/i.test(v.lang)&&/Google|Kyoko|O-ren|Nanami/i.test(v.name))||vs.find(v=>/ja/i.test(v.lang)); }
+/* 最初の説明に「メモに書いて考える」を出す（12/24 ユーザー依頼） */
+const MEMO_MSG="計算や分からないことは、メモに書いて考えてください。";
+function memoBox(){ return `<div class="hintbox memoNote" style="background:#fff6e0;border:2px solid #e0a800;font-weight:800;font-size:17px">✏️ ${MEMO_MSG}</div>`; }
+function memoOn(){ return run && run.b && run.items && run.items.length && !["mensetsu","ondoku","break","task","work","explain"].includes(run.b.type); }
+function addMemo(){ if(!memoOn()) return; const st=$("stage"); if(!st || st.querySelector(".memoNote")) return; const t=st.querySelector(".tools"); if(t) t.insertAdjacentHTML("beforebegin", memoBox()); else st.insertAdjacentHTML("beforeend", memoBox()); }
 function speakGuide(){
+  addMemo();
   if(!("speechSynthesis" in window)) { const vb=$("voiceBtn"); if(vb) vb.remove(); return; }
   try{ speechSynthesis.cancel(); }catch(e){}
   const parts=guideText().split(/(?<=[。！？])/).map(x=>x.trim()).filter(Boolean);
@@ -1686,7 +1693,7 @@ async function thinkCall(stu){
 }
 function thinkShow(){
   if(!FX) return; const it=FX.it;
-  let h=fxHead(it,"think")+`<div class="card"><div class="qtext">${it.q}</div></div>`;
+  let h=fxHead(it,"think")+`<div class="card"><div class="qtext">${it.q}</div></div>`+memoBox();
   if(FX.plain){
     h+=`<div class="res"><div class="row"><b>正解</b>${esc(it.a[0])}</div><div class="row">${it.exp||""}</div>
       <div class="row">${it.m==="self"?"解説を読んで、問題用紙で<b>もう一度かき直そう</b>。":"（考え方の対話には ⚙設定で Gemini のキーが必要です）解説を読んで、ノートで解き直そう。"}</div></div>
