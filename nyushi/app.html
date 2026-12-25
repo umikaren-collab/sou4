@@ -428,6 +428,24 @@ function memoAns(wrote){
     : `<div class="row" style="font-weight:800">メモを使わずに答えたので、まちがえやすくなっています。</div><div class="row">次からは、<b>問題を読んだら、まず分かっていること・式をメモに書く</b>。今からメモに式を書いて、解説を見ながら解き直そう。</div>`;
   const nb=$("nextBtn"); if(nb && nb.dataset.memo && !String(nb.textContent).includes("解説と確認")) nb.disabled=false;
 }
+/* マイクが使えないときの手順（本人だけで直せるように・12/25） */
+function micHelp(name){
+  const top = name==="NotAllowedError" ? "Chrome がマイクを止めています。"
+    : name==="NotFoundError" ? "マイクが見つかりません。"
+    : name==="NotReadableError" ? "ほかのタブやアプリがマイクを使っています。"
+    : name==="Timeout" ? "マイクの許可の吹き出しが、隠れたままになっているかもしれません。" : "";
+  return `<div style="font-size:13px;line-height:1.7;margin-top:4px">${top}<br>① アドレスバーの左のアイコン（ⓘ）→「マイク」を「許可」→ ページを再読み込み（Ctrl＋R）<br>② 入試対策アプリといつものドリルを両方開いていたら、使わないほうのタブを閉じて再読み込み<br>③ Chromebook の「設定」→「デバイス」→「音声」の入力（マイク）がミュートになっていないか<br>④ それでもだめなら Chromebook を再起動</div>`;
+}
+function micMsg(e){ const n=(e&&e.name)||String(e); return `<div class="res ng"><div class="row"><b>⚠ マイクが使えません（${esc(n)}）</b></div>${micHelp(n)}</div>`; }
+/* ボタンが「判定中…」「聞いています…」のまま止まったら、40秒で押せる状態に戻す（12/25） */
+const BTN_WATCH={ ondRecBtn:"🎤 読む", ivcRecBtn:null, ivRecBtn:"🎤 答える" }, BTN_SINCE={};
+setInterval(()=>{ Object.keys(BTN_WATCH).forEach(id=>{ const b=document.getElementById(id); if(!b||!b.disabled){ delete BTN_SINCE[id]; return; }
+  BTN_SINCE[id]=BTN_SINCE[id]||Date.now(); if(Date.now()-BTN_SINCE[id]<40000) return;
+  delete BTN_SINCE[id]; b.disabled=false; b.classList.remove("warn");
+  b.textContent = BTN_WATCH[id] || (String(b.getAttribute("onclick")||"").includes("draft") ? "🎤 原稿を読む" : "🎤 話しはじめる");
+  try{ if(id==="ondRecBtn"){ ondRec=null; } if(id==="ivcRecBtn"){ ivcSt=null; } }catch(e){}
+  const m=document.getElementById(id==="ondRecBtn"?"ondMsg":id==="ivcRecBtn"?"ivcLive":"ivHeard"); if(m) m.innerHTML=`<div class="res ng"><div class="row">⚠ 判定に時間がかかって止まりました。もう一度ボタンを押してください。何度も止まるときは、ページを再読み込み（Ctrl＋R）。</div></div>`;
+}); }, 2000);
 function speakGuide(){
   addMemo();
   if(!("speechSynthesis" in window)) { const vb=$("voiceBtn"); if(vb) vb.remove(); return; }
@@ -775,7 +793,7 @@ async function ivcRecord(mode){
   if(!ivcSt){
     $("ivcLive").innerHTML="🎤 マイクを準備しています…（許可を聞かれたら「許可」）";
     try{ SRG.lang="ja-JP"; ivcSt=await recStart(); if(ivcSt.sr) srEnsure(true); ivcSt.mode=mode; }
-    catch(e){ ivcSt=null; SRG.lang="en-US"; $("ivcLive").innerHTML=`<div class="res ng"><div class="row">⚠ マイクが使えません（${esc(e.name||String(e))}）。アドレスバーの左のアイコン →「マイク」を「許可」にして、ページを開き直してください。</div></div>`; return; }
+    catch(e){ ivcSt=null; SRG.lang="en-US"; $("ivcLive").innerHTML=micMsg(e); return; }
     btn.textContent= mode==="draft" ? "■ 読み終わった" : "■ 話し終わった"; btn.classList.add("warn");
     $("ivcLive").innerHTML=`<div>🔴 録音中 <span id="ivcSec">0</span>秒</div><div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0"><div id="ivcLvl" style="height:100%;width:0;background:var(--ok)"></div></div>`;
     ivcSt.tick=setInterval(()=>{ if(!ivcSt) return; const el=(Date.now()-ivcSt.t0)/1000; if(el>=IVMAX){ ivcRecord(mode); return; } const e=$("ivcSec"); if(e) e.textContent=Math.round(el);
@@ -1691,6 +1709,7 @@ function thinkPrompt(explainNow){
 ・最初の発言は、この問題を解くための最初の一歩（使う公式・用語・注目する所）を確かめる質問から始める。
 ・生徒の答えが合っていたら、短くほめて次の段階の質問へ（judge:"ok"）。
 ・ちがっていたら、まちがいを責めず、ヒントを1つ出して同じ段階をもう一度聞く（judge:"ng"）。「わからない」も ng。
+・生徒の答えが数字や記号だけのときは、正しくても「どうやってその数を出したの？」と理由を短く聞く。理由が言えるまで次の段階に進まない。まちがいが2回続いたら、当てずっぽうにならないように「メモに式（図）を書いてから」と添える。
 ・生徒が「わからない」と言ったら、メモ（ノート）に何を書くかを1つだけ具体的に指定する（例：「35 を 10×3＋5 とメモに書いてみて」）。計算が必要な段階では「メモで計算してから答えてね」と添える。
 ・正解そのものは、生徒が自分で言うまで言わない。
 ・生徒が元の問題の答えを正しく言えたら solved を true にし、say は「考え方のまとめ」を2文で（質問はしない）。
@@ -1708,9 +1727,19 @@ function thinkWakaCheck(stu){
 }
 function thinkWakaGo(send){ const w=FX.memoWarn; FX.memoWarn=null; FX.memoOK=true; FX.wakaWarned=(FX.wakaWarned||0)+1;
   if(send) thinkCall("メモに書いて考えたけど、わからない"); else { thinkShow(); const inp=$("fxIn"); if(inp){ try{inp.focus();}catch(e){} } } }
+/* 当てずっぽうの確認（12/25）：ロジ先生の質問に続けて2回まちがえたら、3回目を送る前に止める */
+function thinkGuessCheck(stu){
+  if(!FX || FX.guessOK || isWaka(stu) || (FX.ngRun||0)<2) return false;
+  memoLog(FX.it, Math.round((Date.now()-(FX.tLast||Date.now()))/1000), "guess", "確認した");
+  FX.guessWarn={ stu }; thinkShow(); return true;
+}
+function thinkGuessGo(send){ const w=FX.guessWarn; FX.guessWarn=null; FX.guessOK=true;
+  if(send) thinkCall(w?w.stu:""); else { thinkShow(); const inp=$("fxIn"); if(inp){ try{inp.focus();}catch(e){} } } }
 async function thinkCall(stu){
   if(!FX||FX.busy) return; const my=FX;
   if(stu!=null && thinkWakaCheck(stu)) return;
+  if(stu!=null && thinkGuessCheck(stu)) return;
+  if(stu!=null){ my.guessOK=false; }
   if(stu!=null){ my.memoOK=false; }
   if(stu!=null){ stu=String(stu).trim(); if(!stu) return; my.hist.push({s:stu}); my.turns++; }
   const explainNow = my.stuck>=3; if(explainNow){ my.stuck=0; my.expl++; }
@@ -1720,7 +1749,7 @@ async function thinkCall(stu){
     if(FX!==my) return;
     if(!r||!r.say) throw new Error("返事を作れませんでした");
     my.hist.push({t:String(r.say)}); my.tLast=Date.now();
-    if(stu!=null){ if(r.judge==="ng") my.stuck++; else my.stuck=0; }
+    if(stu!=null){ if(r.judge==="ng") my.stuck++; else my.stuck=0; if(r.judge==="ng" && !isWaka(stu)) my.ngRun=(my.ngRun||0)+1; else my.ngRun=0; }
     if(r.solved || my.turns>=FX_MAXTURN) my.solved=true;
   }catch(e){ if(FX!==my) return; my.err=e.message||String(e); if(stu!=null){ my.hist.pop(); my.turns--; } }
   my.busy=false; thinkShow();
@@ -1729,6 +1758,9 @@ async function thinkCall(stu){
 function thinkShow(){
   if(!FX) return; const it=FX.it;
   let h=fxHead(it,"think")+`<div class="card"><div class="qtext">${it.q}</div></div>`+memoBox();
+  if(FX.guessWarn) h+=`<div class="res" style="border:3px solid #e0a800;background:#fff6e0"><div class="row" style="font-weight:800;font-size:17px">⚠ ちがう答えが続いています。当てずっぽうになっていない？</div>
+    <div class="row">答えを送る前に、<b>式や図をメモに書いて</b>、「<b>なぜその答えになるか</b>」も一緒に書こう。例：「y＝x＋6 の b だから 6」。</div>
+    <div class="fix"><button class="btn" onclick="thinkGuessGo(true)">メモで確かめた。このまま送る</button><button class="btn primary" onclick="thinkGuessGo(false)">✏️ 理由も書いて答え直す</button></div></div>`;
   if(FX.memoWarn) h+=`<div class="res" style="border:3px solid #e0a800;background:#fff6e0"><div class="row" style="font-weight:800;font-size:17px">⚠ 先生の質問から <b>${FX.memoWarn.sec}秒</b> で「わからない」と答えようとしています。</div>
     <div class="row">すぐに「わからない」にしないで、<b>先生の質問をメモに書いて、考えたことを書いてみよう</b>。途中まででも、まちがっていてもいい。書いたことを、そのまま答えにしよう。</div>
     <div class="fix"><button class="btn" onclick="thinkWakaGo(true)">メモに書いて考えたけど、わからない</button><button class="btn primary" onclick="thinkWakaGo(false)">✏️ メモに書いたことを答える</button></div></div>`;
@@ -2021,9 +2053,9 @@ function analysisText(){
       t+=`・${b.title}：${s?.done?`${s.score||"済"}／${Math.round((s.sec||0)/60)}分（目安${b.min}分）${hs.length?`／これまで ${hs.join("→")}→${s.score||"済"}（${hs.length+1}回目）`:""}`:"未実施"}\n`;
       const wl=(store.work||{})[b.id]; if(wl&&wl.length) wl.forEach(x=>{ t+=`　- ${x.label}：${Math.floor(x.sec/60)}分${String(x.sec%60).padStart(2,"0")}秒（目安${x.plan}分）${x.sec>x.plan*60?" ⚠オーバー":""}${x.part?"（途中）":""}\n`; }); }); });
   try{ t+=ondReport(); }catch(e){}
-  { const M=(store.memoChk||[]); if(M.length){ t+=`\n■メモを使わずに答えた形跡（速すぎる✕・すぐの「わからない」）\n`;
+  { const M=(store.memoChk||[]); if(M.length){ t+=`\n■メモを使わずに答えた形跡（速すぎる✕・すぐの「わからない」・当てずっぽう）\n`;
     const byDay={}; M.forEach(x=>{ const d=new Date(x.ts), k=`${d.getMonth()+1}/${d.getDate()}`; (byDay[k]=byDay[k]||[]).push(x); });
-    Object.keys(byDay).slice(-7).forEach(k=>{ const L=byDay[k]; t+=`[${k}] ${L.length}回：`+L.map(x=>`${x.kind==="fast"?"速い✕":"すぐ「わからない」"} ${x.sec}秒 ${x.q}（${x.ans}）`).join("／")+"\n"; }); } }
+    Object.keys(byDay).slice(-7).forEach(k=>{ const L=byDay[k]; t+=`[${k}] ${L.length}回：`+L.map(x=>`${x.kind==="fast"?"速い✕":x.kind==="guess"?"当てずっぽう（2回続けて✕）":"すぐ「わからない」"} ${x.sec}秒 ${x.q}（${x.ans}）`).join("／")+"\n"; }); } }
   try{ t+=ivReport(); }catch(e){}
   try{ t+=ivcReport(); }catch(e){}
   try{ t+=fixReport(); }catch(e){}
@@ -2218,7 +2250,9 @@ async function sayEN(text, slow){
 let MIC=null;
 async function getMic(){
   if(MIC && MIC.stream.getAudioTracks().some(t=>t.readyState==="live")) return MIC;
-  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  /* 許可の吹き出しが隠れたままなどで止まらないように、8秒で時間切れにする（12/25） */
+  const stream=await Promise.race([ navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}),
+    new Promise((_,ng)=>setTimeout(()=>{ const e=new Error("マイクの準備が8秒で終わりませんでした"); e.name="Timeout"; ng(e); }, 8000)) ]);
   const ac=new (window.AudioContext||window.webkitAudioContext)();
   const src=ac.createMediaStreamSource(stream), pr=ac.createScriptProcessor(4096,1,1);
   MIC={ stream, ac, src, pr, sink:null }; pr.onaudioprocess=e=>{ if(MIC.sink) MIC.sink.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
@@ -2344,7 +2378,7 @@ function ondShow(auto, marks, resHtml){
 async function ondRecToggle(){
   const btn=$("ondRecBtn");
   if(!ondRec){ ondStopAudio();
-    try{ ondRec=await recStart(); }catch(e){ $("ondMsg").innerHTML="⚠ マイクが使えません："+esc(e.name||String(e)); ondRec=null; return; }
+    try{ ondRec=await recStart(); }catch(e){ $("ondMsg").innerHTML=micMsg(e); ondRec=null; return; }
     btn.textContent="■ 読み終わった"; btn.classList.add("warn"); $("ondHeard").innerHTML=`<span id="ondHeardTxt">（聞いています…）</span> <span style="display:inline-block;width:120px;height:8px;background:#eee;border-radius:4px;vertical-align:middle;margin-left:6px"><span id="ondLv" style="display:block;height:8px;width:0;background:var(--ok);border-radius:4px"></span></span>`;
     ondRec.lv=setInterval(()=>{
       if(ondRec && !ondRec.gotSR && useSR() && (ondRec.peakNow||0)>0.05){ ondRec.voiceAt=ondRec.voiceAt||Date.now();
@@ -2406,7 +2440,7 @@ function ondWordShow(auto, res){
 }
 async function ondWordRec(){
   const btn=$("ondRecBtn");
-  if(!ondRec){ ondStopAudio(); try{ ondRec=await recStart(); }catch(e){ $("ondMsg").innerHTML="⚠ マイクが使えません："+esc(e.name||String(e)); ondRec=null; return; }
+  if(!ondRec){ ondStopAudio(); try{ ondRec=await recStart(); }catch(e){ $("ondMsg").innerHTML=micMsg(e); ondRec=null; return; }
     btn.textContent="■ 言い終わった"; btn.classList.add("warn"); $("ondHeard").innerHTML=`<span id="ondHeardTxt">（聞いています…）</span>`; ondRec.timer=setTimeout(()=>{ if(ondRec) ondWordRec(); }, 8000); return; }
   clearTimeout(ondRec.timer); btn.disabled=true; btn.textContent="判定中…";
   const st=await recStop(ondRec); ondRec=null;
