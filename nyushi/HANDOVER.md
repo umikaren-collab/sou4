@@ -10,8 +10,8 @@
 
 | | 入試対策アプリ（sou4） | いつものドリル＝手書き一問一答（sou3） |
 |---|---|---|
-| Drive の現行 | `入試対策アプリ.html` id `1Sh8sRmSfFrXkU5RjnwThjfGBkfjUHlGw`（**12/25 0:00 版**）／kimatsu フォルダ `1ONeDAz1gipb8JOjI7116GVv6IplSFF6m` | `sou3アプリ/手書き一問一答.html` id `1icN7eJCxYSUb2qqaV_p3k-tAead8xDWn`（**12/25 0:04 版**）／フォルダ `1WjycS-0UV6gwbemYFnT-qhjXmKPrDCsC` |
-| 1つ前 | `旧_入試対策アプリ_1225_0005.html` | `旧_手書き一問一答_1220_2043.html` |
+| Drive の現行 | `入試対策アプリ.html` id `1A87EBZLyzvTDAE0_enO115OpaXkPG3SN`（**12/25 23:24 版**）／kimatsu フォルダ `1ONeDAz1gipb8JOjI7116GVv6IplSFF6m` | `sou3アプリ/手書き一問一答.html` id `1icN7eJCxYSUb2qqaV_p3k-tAead8xDWn`（**12/25 0:04 版**）／フォルダ `1WjycS-0UV6gwbemYFnT-qhjXmKPrDCsC` |
+| 1つ前 | `旧_入試対策アプリ_1225_2330.html` | `旧_手書き一問一答_1220_2043.html` |
 | 予定・問題が入っている範囲 | **12/25（金）まで**（d1221〜d1225） | **WEEKS["2026-12-21"]（12/21〜12/27の週）まで** |
 
 ### 受験校（12/20 ユーザー）
@@ -144,7 +144,7 @@
 ## 8. 過去問アプリ（12/21 追加・別アプリ）
 
 - 公立（香川県）の過去問 R4〜R8 の5年分・5教科。あとで追加するかもしれない（ユーザー）。私立の過去問は今は入れない
-- 置き場所：Drive「過去問アプリ」フォルダ（1udLK2ke0P6vsZ8qCaNFmYJXxFFHNalon）の 過去問アプリ.html（id 1_QJhFSZt9fPgv_T4t2HzHY88Iw89ogBR、12/25 0:00 版）。GitHub sou4 の kakomon/（README.md に形式と手順）
+- 置き場所：Drive「過去問アプリ」フォルダ（1udLK2ke0P6vsZ8qCaNFmYJXxFFHNalon）の 過去問アプリ.html（id 1wW-nxx12uiOEjMGR-8seT-3c-QGM3n3J、12/25 23:24 版）。GitHub sou4 の kakomon/（README.md に形式と手順）
 - 流れ：ユーザーが問題・解答の写真を同じフォルダに入れる → Claude が読んで exams/k20YY.json → 本人が「解く」で時間を計って紙で解く → 答案の写真を Claude が採点して marks/ → ビルド・入れ替え → アプリで✕を直す（✍／💬→類似問題）→ 3回目の確認
 - 分析ファイル：過去問_分析_YYYYMMDD_HHMM.txt（同じフォルダ）。毎晩の「今日の確認」で入試_分析と一緒に読む
 - 共有：localStorage nyushi-shared-v1.kakomon。入試対策アプリが読んで、過去問の✕を弱点に入れる（kakoItems・kakoSync）。いつものドリル（sou3）はまだ。過去問の問題 id は kk で始める
