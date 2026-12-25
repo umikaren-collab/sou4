@@ -1942,7 +1942,7 @@ const ONDOKU = [
 }
 ];
 
-const DATAVER={at:"12/25 23:35", note:"12/26・12/27 を1/6の第5回診断に合わせた（日本の経済・運動とエネルギー・円）。面接25分、塾の宿題20分。当てずっぽうの確認とマイクの直し。" };
+const DATAVER={at:"12/25 23:38", note:"12/26・12/27 を1/6の第5回診断に合わせた（日本の経済・運動とエネルギー・円）。面接25分、塾の宿題20分。当てずっぽうの確認とマイクの直し。" };
 
 /* 面接の質問 */
 const MENSETSU = [
@@ -3940,7 +3940,8 @@ const BTN_WATCH={ ondRecBtn:"🎤 読む", ivcRecBtn:null, ivRecBtn:"🎤 答え
 setInterval(()=>{ Object.keys(BTN_WATCH).forEach(id=>{ const b=document.getElementById(id); if(!b||!b.disabled){ delete BTN_SINCE[id]; return; }
   BTN_SINCE[id]=BTN_SINCE[id]||Date.now(); if(Date.now()-BTN_SINCE[id]<40000) return;
   delete BTN_SINCE[id]; b.disabled=false; b.classList.remove("warn");
-  b.textContent = BTN_WATCH[id] || (String(b.getAttribute("onclick")||"").includes("draft") ? "🎤 原稿を読む" : "🎤 話しはじめる");
+  const oc=String(b.getAttribute("onclick")||"");
+  b.textContent = oc.includes("ondWordRec") ? "🎤 言う" : oc.includes("draft") ? "🎤 原稿を読む" : oc.includes("ivcRecord") ? "🎤 話しはじめる" : (BTN_WATCH[id]||"🎤 もう一度");
   try{ if(id==="ondRecBtn"){ ondRec=null; } if(id==="ivcRecBtn"){ ivcSt=null; } }catch(e){}
   const m=document.getElementById(id==="ondRecBtn"?"ondMsg":id==="ivcRecBtn"?"ivcLive":"ivHeard"); if(m) m.innerHTML=`<div class="res ng"><div class="row">⚠ 判定に時間がかかって止まりました。もう一度ボタンを押してください。何度も止まるときは、ページを再読み込み（Ctrl＋R）。</div></div>`;
 }); }, 2000);
@@ -5746,14 +5747,18 @@ async function sayEN(text, slow){
 /* ---------- 録音（WAV）＋ 聞き取り ---------- */
 /* マイクはページを開いている間ずっと1回だけ取得して使い回す（ファイルで開くと Chrome が許可を覚えないため） */
 let MIC=null;
+var MIC_TIMEOUT=15000;   /* 初めての許可で考える時間もあるので15秒 */
 async function getMic(){
   if(MIC && MIC.stream.getAudioTracks().some(t=>t.readyState==="live")) return MIC;
-  /* 許可の吹き出しが隠れたままなどで止まらないように、8秒で時間切れにする（12/25） */
-  const stream=await Promise.race([ navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}),
-    new Promise((_,ng)=>setTimeout(()=>{ const e=new Error("マイクの準備が8秒で終わりませんでした"); e.name="Timeout"; ng(e); }, 8000)) ]);
+  /* 許可の吹き出しが隠れたままなどで止まらないように、15秒で時間切れにする（12/25） */
+  const stream=await new Promise((ok,ng)=>{ let done=false;
+    const t=setTimeout(()=>{ if(done) return; done=true; const e=new Error("マイクの準備が終わりませんでした"); e.name="Timeout"; ng(e); }, MIC_TIMEOUT);
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})
+      .then(st=>{ if(done){ try{ st.getTracks().forEach(x=>x.stop()); }catch(e){} return; } done=true; clearTimeout(t); ok(st); })   /* 時間切れのあとに許可されたら止めておく（次に押せば使える） */
+      .catch(e=>{ if(done) return; done=true; clearTimeout(t); ng(e); }); });
   const ac=new (window.AudioContext||window.webkitAudioContext)();
   const src=ac.createMediaStreamSource(stream), pr=ac.createScriptProcessor(4096,1,1);
-  MIC={ stream, ac, src, pr, sink:null }; pr.onaudioprocess=e=>{ if(MIC.sink) MIC.sink.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+  MIC={ stream, ac, src, pr, sink:null }; pr.onaudioprocess=e=>{ if(MIC && MIC.sink) MIC.sink.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
   src.connect(pr); pr.connect(ac.destination); return MIC;
 }
 /* 端末の聞き取りは1回だけ開始して、音読している間ずっと動かしたままにする（start のたびに許可を聞かれるため） */
